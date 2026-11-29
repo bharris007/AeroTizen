@@ -9,7 +9,6 @@ import {
   RADAR_LOAD_WATCHDOG_MS,
   resetRadarImageQueue,
 } from "../../../services/radar/radarImageLoader";
-import { MAX_RADAR_FRAMES, RADAR_PLAY_STEP_MS } from "../../../services/radar/radarTimeline";
 import { MAX_RADAR_IMAGE_HEIGHT, MAX_RADAR_IMAGE_WIDTH } from "../../../services/radar/rainViewer";
 import { createStore } from "../../../shared/state/createStore";
 import { renderWithEnglish } from "../../../test/renderWithEnglish";
@@ -102,6 +101,58 @@ test("shows nothing until a pane is expanded", () => {
   const env = environment({ expanded: null });
   const { container } = renderWithEnglish(<FamilyExpanded env={env} timeFormat="12" unit="F" />);
   expect(container.querySelector("[data-family-overlay]")).toBeNull();
+});
+
+test("a second Back on Home cannot leave a hidden second radar instance", () => {
+  const env = environment({
+    active: true,
+    expanded: null,
+    page: "family",
+    weatherFocus: "view",
+    weatherRadar: true,
+  });
+  const radarMap = {
+    ...createStore({ frames: [], host: "", status: "loading" as const }),
+    dispose() {},
+    watch: vi.fn(() => () => undefined),
+  };
+  const view = {
+    ...env,
+    runtime: { ...env.runtime, radarMap },
+    settings: createStore({ performanceMode: true, radarView: null }),
+  } as unknown as typeof env;
+  const ui = (
+    <div>
+      <FamilyBoard env={view} shown timeFormat="12" />
+      <FamilyExpanded env={view} timeFormat="12" unit="F" />
+    </div>
+  );
+  const { container, rerender } = renderWithEnglish(ui);
+
+  expect(container.querySelectorAll("[data-family-radar-map]")).toHaveLength(1);
+  expect(container.querySelector("[data-family-radar-map]")?.getAttribute("data-radar-chrome")).toBe("card");
+
+  // Simulate the Tizen leftover: a stray card map left in a clipped column far down the page.
+  const leftover = document.createElement("div");
+  leftover.setAttribute("data-family-radar-map", "");
+  leftover.setAttribute("data-radar-chrome", "card");
+  leftover.setAttribute("data-testid", "leaked-radar");
+  leftover.style.top = "2900px";
+  container.querySelector("[data-family-weather-view]")?.append(leftover);
+  expect(container.querySelectorAll("[data-family-radar-map]").length).toBeGreaterThan(1);
+
+  // A second Back on Home (already collapsed) must prune the leftover so only one map remains.
+  view.state.set({ ...view.state.getSnapshot(), expanded: null });
+  rerender(
+    <div>
+      <FamilyBoard env={view} shown timeFormat="12" />
+      <FamilyExpanded env={view} timeFormat="12" unit="F" />
+    </div>,
+  );
+
+  expect(container.querySelectorAll("[data-family-radar-map]")).toHaveLength(1);
+  expect(container.querySelector("[data-testid='leaked-radar']")).toBeNull();
+  expect(container.querySelector("[data-family-radar-map]")?.getAttribute("data-radar-chrome")).toBe("card");
 });
 
 test("full-screen weather shows current conditions, details, hours and days", () => {
@@ -228,26 +279,14 @@ const finishQueuedImages = (root: ParentNode, extra: readonly HTMLImageElement[]
   }
 };
 
-test("full-screen radar never autoplays, enforces <= 6 frames and 1 in-flight load, and releases images on exit", async () => {
+test("full-screen radar is live-only: one latest image, no play or timeline, and releases images on exit", async () => {
   vi.useFakeTimers();
   resetRadarImageQueue();
   const width = vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(1920);
   const height = vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(1080);
-  const loaderImages: HTMLImageElement[] = [];
-  const OriginalImage = window.Image;
-  vi.stubGlobal(
-    "Image",
-    class extends OriginalImage {
-      constructor() {
-        super();
-        loaderImages.push(this);
-      }
-    },
-  );
   const stopWatch = vi.fn();
   try {
     const nowSec = Math.floor(NOON / 1000);
-    // Feed 10 frames to verify the UI strictly enforces MAX_RADAR_FRAMES (6).
     const frames = Array.from({ length: 10 }, (_, index) => ({
       kind: "past" as const,
       path: "/v2/radar/f" + index,
@@ -255,9 +294,7 @@ test("full-screen radar never autoplays, enforces <= 6 frames and 1 in-flight lo
     }));
     const env = environment({
       expanded: "weather",
-      radarLite: false,
-      radarPlaying: false,
-      weatherFocus: "timeline",
+      weatherFocus: "zoomIn",
       weatherRadar: true,
     });
     const radarMap = {
@@ -283,52 +320,30 @@ test("full-screen radar never autoplays, enforces <= 6 frames and 1 in-flight lo
     expect(imgWidth).toBeLessThanOrEqual(MAX_RADAR_IMAGE_WIDTH);
     expect(imgHeight).toBeLessThanOrEqual(MAX_RADAR_IMAGE_HEIGHT);
     expect(container.querySelectorAll("canvas")).toHaveLength(0);
-    expect(container.querySelectorAll("[data-radar-tick]")).toHaveLength(MAX_RADAR_FRAMES);
+    expect(container.querySelector("[data-family-radar-timeline]")).toBeNull();
+    expect(container.querySelector("[data-family-radar-play]")).toBeNull();
+    expect(container.querySelector("[data-family-radar-lite-toggle]")).toBeNull();
     expect(container.querySelector("[data-family-radar-legend]")).not.toBeNull();
     expect(container.querySelector("[data-family-radar-marker]")).not.toBeNull();
-    expect(container.querySelector("[data-family-radar-when]")?.textContent).toMatch(/CST|GMT-6/);
-    expect(container.querySelector("[data-family-radar-timeline]")?.getAttribute("data-radar-playing")).toBe("false");
+    expect(container.querySelector("[data-radar-reference]")).not.toBeNull();
     expect(activeRadarImageLoads()).toBeLessThanOrEqual(1);
+    expect(mapNode?.getAttribute("data-radar-frame")).toBe(String(nowSec));
 
-    // Finish static latest frame load: no animation frames preloaded on open, zero autoplay.
     await act(() => {
       finishQueuedImages(container);
     });
-    expect(loaderImages).toHaveLength(0);
-    vi.advanceTimersByTime(RADAR_PLAY_STEP_MS * 4);
+    expect(container.querySelectorAll("[data-radar-slot]")).toHaveLength(1);
+    vi.advanceTimersByTime(10 * 60 * 1000);
     expect(env.commandRadar).not.toHaveBeenCalledWith({ type: "tick" });
 
-    // Pressing Play begins sequential loading (<= 1 in flight) and waits for frames to settle.
-    await act(() => {
-      env.state.set({ ...env.state.getSnapshot(), radarPlaying: true });
-    });
-    expect(activeRadarImageLoads()).toBe(1);
-    expect(container.querySelector("[data-family-radar-timeline]")?.getAttribute("data-radar-buffering")).toBe("true");
-    expect(container.querySelector("[data-family-radar-progress]")?.textContent).toContain("Loading frames");
-    vi.advanceTimersByTime(RADAR_PLAY_STEP_MS * 3);
-    expect(env.commandRadar).not.toHaveBeenCalledWith({ type: "tick" });
-
-    // Finish sequential animation loads: buffering clears and playback advances.
-    await act(() => {
-      finishQueuedImages(container, loaderImages);
-    });
-    expect(container.querySelector("[data-family-radar-timeline]")?.getAttribute("data-radar-preload-ready")).toBe(
-      "true",
-    );
-    expect(container.querySelector("[data-family-radar-timeline]")?.getAttribute("data-radar-buffering")).toBe("false");
-    vi.advanceTimersByTime(RADAR_PLAY_STEP_MS * 3);
-    expect(env.commandRadar).toHaveBeenCalledWith({ type: "tick" });
-
-    // Snapshot img nodes before exit so we verify src attributes are cleared on unmount.
     const mountedImages = [...container.querySelectorAll("img")];
-    expect(mountedImages.length).toBeLessThanOrEqual(3);
+    expect(mountedImages.length).toBe(3);
     unmount();
     expect(stopWatch).toHaveBeenCalledTimes(1);
     expect(activeRadarImageLoads()).toBe(0);
     expect(queuedRadarImageLoads()).toBe(0);
     expect(mountedImages.every((image) => image.getAttribute("src") === null)).toBe(true);
   } finally {
-    vi.unstubAllGlobals();
     width.mockRestore();
     height.mockRestore();
     vi.useRealTimers();
@@ -336,7 +351,7 @@ test("full-screen radar never autoplays, enforces <= 6 frames and 1 in-flight lo
   }
 });
 
-test("full-screen radar Lite mode mounts only 1 basemap + 1 static radar img and 8s watchdog falls back cleanly", async () => {
+test("full-screen radar shows unavailable after the 8s watchdog and keeps a Try again control", async () => {
   vi.useFakeTimers();
   resetRadarImageQueue();
   const width = vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(1920);
@@ -349,9 +364,7 @@ test("full-screen radar Lite mode mounts only 1 basemap + 1 static radar img and
     ];
     const env = environment({
       expanded: "weather",
-      radarLite: true,
-      radarPlaying: false,
-      weatherFocus: "lite",
+      weatherFocus: "zoomIn",
       weatherRadar: true,
     });
     const radarMap = {
@@ -371,47 +384,19 @@ test("full-screen radar Lite mode mounts only 1 basemap + 1 static radar img and
     } as unknown as typeof env;
     const { container, unmount } = renderWithEnglish(<FamilyExpanded env={view} timeFormat="12" unit="F" />);
 
-    // Lite mode mounts strictly 2 <img> elements (1 basemap + 1 latest radar), 0 <canvas>, and no scrubber.
-    expect(container.querySelectorAll("img")).toHaveLength(2);
+    expect(container.querySelectorAll("img")).toHaveLength(3);
     expect(container.querySelectorAll("canvas")).toHaveLength(0);
     expect(container.querySelector("[data-family-radar-track]")).toBeNull();
-    expect(container.querySelector("[data-family-radar-lite-toggle]")?.getAttribute("aria-pressed")).toBe("true");
+    expect(container.querySelector("[data-family-radar-lite-toggle]")).toBeNull();
 
-    // If the initial static frame stalls past 8 seconds, the watchdog aborts and shows unavailable.
     await act(() => {
       vi.advanceTimersByTime(RADAR_LOAD_WATCHDOG_MS);
     });
     expect(screen.getByText("Live radar is unavailable")).toBeDefined();
+    expect(container.querySelector("[data-family-radar-retry]")).not.toBeNull();
     expect(activeRadarImageLoads()).toBe(0);
     expect(queuedRadarImageLoads()).toBe(0);
-
-    // Switching out of Lite mode and stalling during Play triggers the 8s fallback back to Lite mode.
     unmount();
-    const animEnv = environment({
-      expanded: "weather",
-      radarLite: false,
-      radarPlaying: false,
-      weatherFocus: "timeline",
-      weatherRadar: true,
-    });
-    const animView = {
-      ...animEnv,
-      runtime: { ...animEnv.runtime, radarMap },
-      settings: createStore({ performanceMode: false }),
-    } as unknown as typeof animEnv;
-    const animRender = renderWithEnglish(<FamilyExpanded env={animView} timeFormat="12" unit="F" />);
-    await act(() => {
-      finishQueuedImages(animRender.container);
-    });
-    await act(() => {
-      animEnv.state.set({ ...animEnv.state.getSnapshot(), radarPlaying: true });
-    });
-    await act(() => {
-      vi.advanceTimersByTime(RADAR_LOAD_WATCHDOG_MS);
-    });
-    expect(animEnv.commandRadar).toHaveBeenCalledWith({ lite: true, type: "setLite" });
-    expect(activeRadarImageLoads()).toBe(0);
-    animRender.unmount();
   } finally {
     width.mockRestore();
     height.mockRestore();

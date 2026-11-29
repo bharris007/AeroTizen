@@ -1,13 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 
-import {
-  createRadarSequenceLoader,
-  loadRadarImage,
-  RADAR_LOAD_WATCHDOG_MS,
-  type RadarSequenceFrame,
-  releaseRadarImage,
-} from "../../../services/radar/radarImageLoader";
-import { MAX_RADAR_FRAMES, type TimelineEntry } from "../../../services/radar/radarTimeline";
+import { enforceSingleRadarMap } from "../../../services/radar/enforceSingleRadarMap";
+import { loadRadarImage, RADAR_LOAD_WATCHDOG_MS, releaseRadarImage } from "../../../services/radar/radarImageLoader";
+import type { TimelineEntry } from "../../../services/radar/radarTimeline";
 import {
   baseMapImageUrl,
   boundedRadarImageSize,
@@ -19,8 +14,9 @@ import {
   radarOverlay,
   radarViewportBbox,
   rainViewerSingleImageUrl,
+  referenceMapImageUrl,
 } from "../../../services/radar/rainViewer";
-import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
+import { useStore } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import text from "../../../shared/styles/text.module.css";
 import type { HomeEnvironment } from "../../types";
@@ -28,24 +24,16 @@ import type { HomeEnvironment } from "../../types";
 import styles from "./FamilyRadarMap.module.css";
 
 const MEASURE_ATTEMPTS = 2;
-
-export interface RadarPreloadProgress {
-  readonly loadedFrames: number;
-  readonly ready: boolean;
-  readonly timedOut: boolean;
-  readonly totalFrames: number;
-}
-
-const prefersReducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
+const REFERENCE_LOAD_TIMEOUT_MS = 6000;
 
 const shortPlaceName = (label: string) => {
   const comma = label.indexOf(",");
   return comma > 0 ? label.slice(0, comma).trim() : label.trim();
 };
 
-// Lightweight single-image precipitation radar over one static muted basemap.
-// Renders at most 1 basemap <img> + 1 visible radar <img> (2 alternating slots during playback),
-// zero tile grids, zero <canvas>, sequential 1-in-flight loads, and an 8-second watchdog.
+// Live-only single-image radar: 1 basemap + 1 reference overlay + 1 latest radar frame.
+// The catalog refreshes every 10 minutes and the newest image is swapped in place.
+// No playback, no history, no Lite toggle. Zoom/pan, load timeout, and Try again stay.
 export const FamilyRadarMap = ({
   chrome = "card",
   enabled,
@@ -54,14 +42,9 @@ export const FamilyRadarMap = ({
   frameIndex,
   label,
   latitude,
-  lite = false,
-  loadAnimation = false,
   longitude,
-  onLoadTimeout,
-  onPreloadChange,
   placeLatitude,
   placeLongitude,
-  playing = false,
   updated = "",
   zoom,
 }: {
@@ -72,49 +55,35 @@ export const FamilyRadarMap = ({
   frameIndex: number;
   label: string;
   latitude: number;
-  lite?: boolean;
-  loadAnimation?: boolean;
   longitude: number;
-  onLoadTimeout?: () => void;
-  onPreloadChange?: (progress: RadarPreloadProgress) => void;
   placeLatitude?: number;
   placeLongitude?: number;
-  playing?: boolean;
   updated?: string;
   zoom: number;
 }) => {
   const { t } = useTranslation();
-  const performanceMode = useStoreSelector(env.settings, (settings) => settings.performanceMode);
   const map = useStore(env.runtime.radarMap);
-  const [reduceMotion] = useState(prefersReducedMotion);
   const [size, setSize] = useState({ height: 0, width: 0 });
   const [baseReady, setBaseReady] = useState(false);
+  const [referenceReady, setReferenceReady] = useState(false);
   const [initialTimedOut, setInitialTimedOut] = useState(false);
   const [radarFailed, setRadarFailed] = useState(false);
   const [retryGeneration, setRetryGeneration] = useState(0);
-  const [displaySlot, setDisplaySlot] = useState<{
-    active: 0 | 1;
-    frameId: string | null;
-    ready: boolean;
-    src: string;
-  }>({ active: 0, frameId: null, ready: false, src: "" });
-
-  const sequenceLoader = useMemo(() => createRadarSequenceLoader(), []);
-  const sequence = useStore(sequenceLoader);
+  const [display, setDisplay] = useState<{ frameId: string | null; ready: boolean; src: string }>({
+    frameId: null,
+    ready: false,
+    src: "",
+  });
 
   const frameRef = useRef<HTMLDivElement>(null);
   const baseImgRef = useRef<HTMLImageElement>(null);
-  const slot0Ref = useRef<HTMLImageElement>(null);
-  const slot1Ref = useRef<HTMLImageElement>(null);
-  const slotSrcRef = useRef<[string, string]>(["", ""]);
-  const slotLoadedRef = useRef<[boolean, boolean]>([false, false]);
-  const displaySlotRef = useRef(displaySlot);
-  displaySlotRef.current = displaySlot;
-  const timeoutNotifiedRef = useRef(false);
-
-  const softFade = !lite && !performanceMode && !reduceMotion;
-
-  useEffect(() => () => sequenceLoader.dispose(), [sequenceLoader]);
+  const referenceImgRef = useRef<HTMLImageElement>(null);
+  const radarImgRef = useRef<HTMLImageElement>(null);
+  const radarSrcRef = useRef("");
+  const radarLoadedRef = useRef(false);
+  const displayRef = useRef(display);
+  displayRef.current = display;
+  const radarCancelRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (!enabled) {
@@ -122,6 +91,13 @@ export const FamilyRadarMap = ({
     }
     return env.runtime.radarMap.watch();
   }, [enabled, env.runtime.radarMap]);
+
+  useLayoutEffect(() => {
+    const node = frameRef.current;
+    if (node) {
+      enforceSingleRadarMap(node);
+    }
+  });
 
   useLayoutEffect(() => {
     const node = frameRef.current;
@@ -147,7 +123,6 @@ export const FamilyRadarMap = ({
     };
   }, [enabled, zoom]);
 
-  const cappedEntries = useMemo(() => entries.slice(0, MAX_RADAR_FRAMES), [entries]);
   const overlay = radarOverlay(zoom, latitude, longitude);
   const nexrad = overlay.kind === "nexrad";
   const imageSize = useMemo(() => boundedRadarImageSize(size.width, size.height), [size.height, size.width]);
@@ -160,6 +135,12 @@ export const FamilyRadarMap = ({
       return "";
     }
     return baseMapImageUrl(bbox, imageSize);
+  }, [bbox, enabled, imageSize]);
+  const referenceSrc = useMemo(() => {
+    if (!enabled || !bbox || imageSize.width <= 0 || imageSize.height <= 0) {
+      return "";
+    }
+    return referenceMapImageUrl(bbox, imageSize);
   }, [bbox, enabled, imageSize]);
 
   const placement = useMemo(
@@ -186,8 +167,8 @@ export const FamilyRadarMap = ({
     [bbox, imageSize, latitude, longitude, map.host, overlay.rvZoom],
   );
 
-  const clampedIndex = cappedEntries.length === 0 ? 0 : Math.max(0, Math.min(cappedEntries.length - 1, frameIndex));
-  const activeEntry = cappedEntries[clampedIndex] ?? null;
+  const clampedIndex = entries.length === 0 ? 0 : Math.max(0, Math.min(entries.length - 1, frameIndex));
+  const activeEntry = entries[clampedIndex] ?? null;
   const activeSrc = enabled ? entrySrc(activeEntry) : "";
   const viewKey = [
     latitude.toFixed(4),
@@ -198,55 +179,41 @@ export const FamilyRadarMap = ({
     overlay.kind,
   ].join(":");
 
-  const radarCancelRef = useRef<(() => void) | null>(null);
-
-  const clearRadarSlots = useCallback(() => {
+  const clearRadar = useCallback(() => {
     if (radarCancelRef.current) {
       const stop = radarCancelRef.current;
       radarCancelRef.current = null;
       stop();
     }
-    releaseRadarImage(slot0Ref.current);
-    releaseRadarImage(slot1Ref.current);
-    slotSrcRef.current = ["", ""];
-    slotLoadedRef.current = [false, false];
+    releaseRadarImage(radarImgRef.current);
+    radarSrcRef.current = "";
+    radarLoadedRef.current = false;
   }, []);
 
-  // Reset radar slots whenever disabled or the map viewport/zoom/overlay changes.
-  // Never clear the basemap here: the basemap effect owns its own lifecycle when baseSrc changes.
   const previousViewRef = useRef(viewKey);
   useLayoutEffect(() => {
     const viewChanged = previousViewRef.current !== viewKey;
     previousViewRef.current = viewKey;
     if (!enabled || viewChanged) {
-      clearRadarSlots();
-      sequenceLoader.cancel();
+      clearRadar();
       setInitialTimedOut(false);
       setRadarFailed(false);
-      setDisplaySlot({ active: 0, frameId: null, ready: false, src: "" });
+      setDisplay({ frameId: null, ready: false, src: "" });
     }
-  }, [clearRadarSlots, enabled, sequenceLoader, viewKey]);
+  }, [clearRadar, enabled, viewKey]);
 
   useEffect(
     () => () => {
-      clearRadarSlots();
+      clearRadar();
       releaseRadarImage(baseImgRef.current);
+      const reference = referenceImgRef.current;
+      if (reference) {
+        reference.removeAttribute("src");
+      }
     },
-    [clearRadarSlots],
+    [clearRadar],
   );
 
-  // Drop the second radar slot immediately when entering Lite mode.
-  useEffect(() => {
-    if (!lite) {
-      return;
-    }
-    sequenceLoader.cancel();
-    releaseRadarImage(slot1Ref.current);
-    slotSrcRef.current[1] = "";
-    slotLoadedRef.current[1] = false;
-  }, [lite, sequenceLoader]);
-
-  // Load the single static basemap <img> through the 1-in-flight queue.
   useEffect(() => {
     const image = baseImgRef.current;
     if (!enabled || !baseSrc || !image) {
@@ -270,33 +237,68 @@ export const FamilyRadarMap = ({
     };
   }, [baseSrc, enabled, retryGeneration]);
 
-  // Load the active single radar frame into the visible (or inactive swap) <img> slot.
+  // Load the reference overlay outside the 1-in-flight radar queue so it cannot stall the frame.
+  useEffect(() => {
+    const image = referenceImgRef.current;
+    if (!enabled || !referenceSrc || !image) {
+      setReferenceReady(false);
+      if (image) {
+        image.removeAttribute("src");
+      }
+      return;
+    }
+    setReferenceReady(false);
+    let settled = false;
+    const finish = (loaded: boolean) => {
+      if (!settled) {
+        settled = true;
+        setReferenceReady(loaded);
+      }
+    };
+    const onLoad = () => finish(image.naturalWidth > 0);
+    const onError = () => finish(false);
+    image.addEventListener("load", onLoad);
+    image.addEventListener("error", onError);
+    image.setAttribute("src", referenceSrc);
+    if (image.complete && image.naturalWidth > 0) {
+      finish(true);
+    }
+    const timer = window.setTimeout(() => finish(false), REFERENCE_LOAD_TIMEOUT_MS);
+    return () => {
+      settled = true;
+      window.clearTimeout(timer);
+      image.removeEventListener("load", onLoad);
+      image.removeEventListener("error", onError);
+      image.removeAttribute("src");
+    };
+  }, [enabled, referenceSrc, retryGeneration]);
+
+  // Load or swap the single latest radar image in place.
   useEffect(() => {
     if (!enabled || initialTimedOut || !activeEntry || !activeSrc) {
       return;
     }
-    const current = displaySlotRef.current;
+    const current = displayRef.current;
     if (current.ready && current.src === activeSrc) {
       return;
     }
-    const targetSlot: 0 | 1 = !lite && current.ready && current.active === 0 ? 1 : 0;
-    const targetImage = targetSlot === 0 ? slot0Ref.current : slot1Ref.current;
-    if (!targetImage) {
+    const image = radarImgRef.current;
+    if (!image) {
       return;
     }
-    if (slotSrcRef.current[targetSlot] === activeSrc && slotLoadedRef.current[targetSlot]) {
+    if (radarSrcRef.current === activeSrc && radarLoadedRef.current) {
       setRadarFailed(false);
       setInitialTimedOut(false);
-      setDisplaySlot({ active: targetSlot, frameId: activeEntry.id, ready: true, src: activeSrc });
+      setDisplay({ frameId: activeEntry.id, ready: true, src: activeSrc });
       return;
     }
-    if (slotSrcRef.current[targetSlot] === activeSrc) {
-      releaseRadarImage(targetImage);
+    if (radarSrcRef.current === activeSrc) {
+      releaseRadarImage(image);
     }
-    slotSrcRef.current[targetSlot] = activeSrc;
-    slotLoadedRef.current[targetSlot] = false;
+    radarSrcRef.current = activeSrc;
+    radarLoadedRef.current = false;
     let active = true;
-    const cancel = loadRadarImage(targetImage, activeSrc, {
+    const cancel = loadRadarImage(image, activeSrc, {
       onSettled(loaded) {
         if (radarCancelRef.current === cancel) {
           radarCancelRef.current = null;
@@ -304,12 +306,12 @@ export const FamilyRadarMap = ({
         if (!active) {
           return;
         }
-        slotLoadedRef.current[targetSlot] = loaded;
+        radarLoadedRef.current = loaded;
         if (loaded) {
           setRadarFailed(false);
           setInitialTimedOut(false);
-          setDisplaySlot({ active: targetSlot, frameId: activeEntry.id, ready: true, src: activeSrc });
-        } else if (!displaySlotRef.current.ready) {
+          setDisplay({ frameId: activeEntry.id, ready: true, src: activeSrc });
+        } else if (!displayRef.current.ready) {
           setRadarFailed(true);
         }
       },
@@ -322,7 +324,7 @@ export const FamilyRadarMap = ({
       }
       cancel();
     };
-  }, [activeEntry, activeSrc, enabled, initialTimedOut, lite, retryGeneration, viewKey]);
+  }, [activeEntry, activeSrc, enabled, initialTimedOut, retryGeneration, viewKey]);
 
   // 8s from open/retry/pan (not from size flicker) so a hung image cannot sit forever.
   // Keep any basemap that already arrived; only abort the stalled radar request.
@@ -332,7 +334,7 @@ export const FamilyRadarMap = ({
       return;
     }
     const timer = window.setTimeout(() => {
-      if (displaySlotRef.current.ready) {
+      if (displayRef.current.ready) {
         return;
       }
       if (radarCancelRef.current) {
@@ -351,89 +353,13 @@ export const FamilyRadarMap = ({
     setRetryGeneration((current) => current + 1);
   };
 
-  // Sequentially warm the remaining <= 5 frames ONLY after the user asks to animate (never in Lite mode).
-  const animationFrames = useMemo((): readonly RadarSequenceFrame[] => {
-    if (!enabled || lite || !loadAnimation || cappedEntries.length < 2) {
-      return [];
-    }
-    return cappedEntries.map((entry) => ({ id: entry.id, src: entrySrc(entry) })).filter((item) => Boolean(item.src));
-  }, [cappedEntries, enabled, entrySrc, lite, loadAnimation]);
-
-  const initialFrameIdRef = useRef<string | null>(null);
-  const animationFramesRef = useRef(animationFrames);
-  animationFramesRef.current = animationFrames;
-  const animationPlanKey = animationFrames.map((item) => item.id + "=" + item.src).join("|");
-  useEffect(() => {
-    timeoutNotifiedRef.current = false;
-    const planned = animationFramesRef.current;
-    if (!enabled || lite || !loadAnimation || planned.length === 0) {
-      initialFrameIdRef.current = null;
-      sequenceLoader.cancel();
-      return;
-    }
-    const alreadyReadyId = displaySlotRef.current.ready ? displaySlotRef.current.frameId : null;
-    initialFrameIdRef.current = alreadyReadyId;
-    const remaining = alreadyReadyId ? planned.filter((item) => item.id !== alreadyReadyId) : planned;
-    if (remaining.length === 0) {
-      sequenceLoader.cancel();
-      return;
-    }
-    sequenceLoader.load(remaining);
-    return () => sequenceLoader.cancel();
-  }, [animationPlanKey, enabled, lite, loadAnimation, sequenceLoader]);
-
-  // When the 8s sequence watchdog fires, fall back cleanly to static latest frame (Lite mode).
-  useEffect(() => {
-    if (!sequence.timedOut || timeoutNotifiedRef.current) {
-      return;
-    }
-    timeoutNotifiedRef.current = true;
-    onLoadTimeout?.();
-  }, [onLoadTimeout, sequence.timedOut]);
-
-  // Report sequence progress to parent playback controller.
-  const totalFrames = enabled && !lite && loadAnimation && size.width > 0 && size.height > 0 ? cappedEntries.length : 0;
-  const baseCount =
-    totalFrames > 0 &&
-    initialFrameIdRef.current &&
-    cappedEntries.some((entry) => entry.id === initialFrameIdRef.current)
-      ? 1
-      : 0;
-  const loadedFrames = totalFrames === 0 ? 0 : Math.min(totalFrames, baseCount + sequence.loadedFrames);
-  const preloadReady =
-    totalFrames > 0 && !sequence.timedOut && (sequence.totalFrames === 0 ? baseCount >= totalFrames : sequence.ready);
-
-  const progressRef = useRef<RadarPreloadProgress>({
-    loadedFrames: -1,
-    ready: false,
-    timedOut: false,
-    totalFrames: -1,
-  });
-  useEffect(() => {
-    if (!onPreloadChange) {
-      return;
-    }
-    const previous = progressRef.current;
-    if (
-      previous.loadedFrames === loadedFrames &&
-      previous.totalFrames === totalFrames &&
-      previous.ready === preloadReady &&
-      previous.timedOut === sequence.timedOut
-    ) {
-      return;
-    }
-    const next = { loadedFrames, ready: preloadReady, timedOut: sequence.timedOut, totalFrames };
-    progressRef.current = next;
-    onPreloadChange(next);
-  }, [loadedFrames, onPreloadChange, preloadReady, sequence.timedOut, totalFrames]);
-
   const marker = useMemo(
     () => radarMarkerPercent(placeLatitude ?? latitude, placeLongitude ?? longitude, bbox),
     [bbox, latitude, longitude, placeLatitude, placeLongitude],
   );
 
   const statusText = (() => {
-    if (displaySlot.ready) {
+    if (display.ready) {
       return "";
     }
     if (initialTimedOut || radarFailed || (!nexrad && map.status === "unavailable")) {
@@ -443,7 +369,7 @@ export const FamilyRadarMap = ({
   })();
 
   const catalogStatus = (() => {
-    if (displaySlot.ready) {
+    if (display.ready) {
       return "ready";
     }
     if (initialTimedOut || radarFailed) {
@@ -453,13 +379,6 @@ export const FamilyRadarMap = ({
       return "ready";
     }
     return map.status;
-  })();
-
-  const transitionMode = (() => {
-    if (!softFade) {
-      return "none";
-    }
-    return playing ? "play" : "scrub";
   })();
 
   const placementStyle = {
@@ -481,12 +400,7 @@ export const FamilyRadarMap = ({
       data-radar-source={overlay.kind}
       data-radar-zoom={zoom}
       data-radar-renderer="single-image"
-      data-radar-lite={lite ? "true" : "false"}
       data-radar-image-size={imageSize.width + "x" + imageSize.height}
-      data-radar-preload-loaded={loadedFrames}
-      data-radar-preload-total={totalFrames}
-      data-radar-preload-ready={preloadReady ? "true" : "false"}
-      data-radar-transition={transitionMode}
     >
       {enabled ? (
         <div class={styles.layers} aria-hidden="true">
@@ -502,36 +416,35 @@ export const FamilyRadarMap = ({
             />
           </div>
           <div class={styles.atmosphere} />
+          <div class={styles.reference}>
+            <img
+              ref={referenceImgRef}
+              class={styles.referenceImage}
+              alt=""
+              draggable={false}
+              decoding="async"
+              data-radar-reference
+              data-visible={referenceReady ? "true" : "false"}
+            />
+          </div>
           <div class={styles.radarStage}>
             <img
-              ref={slot0Ref}
+              ref={radarImgRef}
               class={styles.radarImage}
               style={placementStyle}
               alt=""
               draggable={false}
               decoding="async"
               data-radar-slot="0"
-              data-visible={displaySlot.ready && displaySlot.active === 0 ? "true" : "false"}
+              data-visible={display.ready ? "true" : "false"}
             />
-            {!lite ? (
-              <img
-                ref={slot1Ref}
-                class={styles.radarImage}
-                style={placementStyle}
-                alt=""
-                draggable={false}
-                decoding="async"
-                data-radar-slot="1"
-                data-visible={displaySlot.ready && displaySlot.active === 1 ? "true" : "false"}
-              />
-            ) : null}
           </div>
           <div class={styles.vignette} />
-          {bbox && marker.visible ? (
+          {marker.visible ? (
             <div
               class={styles.marker}
               data-family-radar-marker
-              style={{ left: marker.leftPercent.toFixed(2) + "%", top: marker.topPercent.toFixed(2) + "%" }}
+              style={{ left: marker.leftPercent + "%", top: marker.topPercent + "%" }}
             >
               <span class={styles.markerHalo} />
               <span class={styles.markerDot} />

@@ -232,21 +232,22 @@ test("the weather radar control toggles live radar on the card and in full scree
   expect(home.state.getSnapshot().weatherFocus).toBe("zoomOut");
   press(home, KEY.DOWN);
   expect(home.state.getSnapshot().weatherFocus).toBe("pan");
+  // Down from pan stays on pan; there is no Lite toggle, span, or timeline.
   press(home, KEY.DOWN);
-  expect(home.state.getSnapshot().weatherFocus).toBe("lite");
-  press(home, KEY.DOWN);
-  expect(home.state.getSnapshot().weatherFocus).toBe("span");
-  press(home, KEY.DOWN);
-  expect(home.state.getSnapshot().weatherFocus).toBe("timeline");
-  // Down on the timeline stays on the timeline without trapping focus.
-  press(home, KEY.DOWN);
-  expect(home.state.getSnapshot().weatherFocus).toBe("timeline");
+  expect(home.state.getSnapshot().weatherFocus).toBe("pan");
   ok(home);
   expect(home.state.getSnapshot()).toMatchObject({
     expanded: "weather",
-    radarPlaying: true,
-    weatherFocus: "timeline",
+    radarPanning: true,
+    radarPlaying: false,
+    weatherFocus: "pan",
     weatherRadar: true,
+  });
+  press(home, KEY.BACK);
+  expect(home.state.getSnapshot()).toMatchObject({
+    expanded: "weather",
+    radarPanning: false,
+    weatherFocus: "pan",
   });
   press(home, KEY.BACK);
   expect(home.state.getSnapshot()).toMatchObject({
@@ -266,20 +267,18 @@ test("full-screen radar pans and zooms with the remote and saves that view", () 
   expect(home.state.getSnapshot()).toMatchObject({
     radarPanning: false,
     radarPlaying: false,
-    weatherFocus: "timeline",
+    weatherFocus: "zoomIn",
     weatherRadar: true,
   });
 
-  // Left/Right on the timeline scrubs frames; it does not pan until pan mode is on.
+  // Left/Right do not pan until pan mode is on.
   press(home, KEY.RIGHT);
   expect(home.settings.getSnapshot().radarView).toBeNull();
-  expect(home.state.getSnapshot()).toMatchObject({ expanded: "weather", radarFrame: 7, radarPlaying: false });
+  expect(home.state.getSnapshot()).toMatchObject({ expanded: "weather", radarPlaying: false });
 
-  press(home, KEY.UP);
-  expect(home.state.getSnapshot().weatherFocus).toBe("span");
-  press(home, KEY.UP);
-  expect(home.state.getSnapshot().weatherFocus).toBe("lite");
-  press(home, KEY.UP);
+  press(home, KEY.DOWN);
+  expect(home.state.getSnapshot().weatherFocus).toBe("zoomOut");
+  press(home, KEY.DOWN);
   expect(home.state.getSnapshot().weatherFocus).toBe("pan");
   ok(home);
   expect(home.state.getSnapshot().radarPanning).toBe(true);
@@ -384,33 +383,7 @@ test("the split weather radar card pans and zooms with the remote and saves that
   expect(home.state.getSnapshot().selected).toBe("family-weather");
 });
 
-test("the radar timeline plays, scrubs, and switches between one hour and the full range", () => {
-  const home = controller();
-  home.toggleWeatherRadar();
-  home.expandPane("weather");
-  home.commandRadar({ count: 8, nowIndex: 6, type: "sync" });
-  // Opens paused directly on the timeline.
-  expect(home.state.getSnapshot()).toMatchObject({ radarPlaying: false, weatherFocus: "timeline" });
-  press(home, KEY.ENTER);
-  expect(home.state.getSnapshot()).toMatchObject({ radarPlaying: true, weatherFocus: "timeline" });
-  press(home, KEY.RIGHT);
-  expect(home.state.getSnapshot()).toMatchObject({ radarFrame: 7, radarPlaying: false });
-  press(home, KEY.LEFT);
-  press(home, KEY.LEFT);
-  expect(home.state.getSnapshot()).toMatchObject({ radarFrame: 5, radarPlaying: false });
-  press(home, KEY.ENTER);
-  expect(home.state.getSnapshot().radarPlaying).toBe(true);
-  home.commandRadar({ type: "tick" });
-  expect(home.state.getSnapshot().radarFrame).toBe(6);
-  press(home, KEY.UP);
-  expect(home.state.getSnapshot().weatherFocus).toBe("span");
-  press(home, KEY.RIGHT);
-  expect(home.state.getSnapshot()).toMatchObject({ radarFrame: null, radarPlaying: false, radarSpan: 2 });
-  press(home, KEY.LEFT);
-  expect(home.state.getSnapshot().radarSpan).toBe(1);
-});
-
-test("radar card play bar and Samsung media keys control playback without ever autoplaying", () => {
+test("full-screen and card radar ignore media keys and never start playback", () => {
   const home = controller();
   home.bridge.focus();
   home.toggleWeatherRadar();
@@ -422,89 +395,26 @@ test("radar card play bar and Samsung media keys control playback without ever a
     weatherFocus: "view",
   });
 
-  // Down from the radar card reaches the card Play/Pause bar; OK toggles play, Left/Right scrubs.
   press(home, KEY.DOWN);
-  expect(home.state.getSnapshot().weatherFocus).toBe("timeline");
-  ok(home);
-  expect(home.state.getSnapshot().radarPlaying).toBe(true);
-  press(home, KEY.LEFT);
-  expect(home.state.getSnapshot()).toMatchObject({ radarFrame: 4, radarPlaying: false });
-  press(home, KEY.BACK);
   expect(home.state.getSnapshot().weatherFocus).toBe("view");
-
-  // Samsung hardware media keys play, pause, and toggle on the card and in full screen.
   press(home, KEY.MEDIA_PLAY);
-  expect(home.state.getSnapshot().radarPlaying).toBe(true);
-  press(home, KEY.MEDIA_PLAY);
-  expect(home.state.getSnapshot().radarPlaying).toBe(true);
   press(home, KEY.MEDIA_PAUSE);
-  expect(home.state.getSnapshot().radarPlaying).toBe(false);
   press(home, KEY.MEDIA_PLAY_PAUSE);
   home.bridge.keyup(KEY.MEDIA_PLAY_PAUSE);
-  expect(home.state.getSnapshot().radarPlaying).toBe(true);
+  expect(home.state.getSnapshot().radarPlaying).toBe(false);
 
-  // Expanding to full screen resets playback to paused (never autoplays).
   ok(home);
   expect(home.state.getSnapshot()).toMatchObject({
     expanded: "weather",
     radarPlaying: false,
-    weatherFocus: "timeline",
+    weatherFocus: "zoomIn",
   });
   press(home, KEY.MEDIA_PLAY_PAUSE);
   home.bridge.keyup(KEY.MEDIA_PLAY_PAUSE);
-  expect(home.state.getSnapshot().radarPlaying).toBe(true);
-  press(home, KEY.MEDIA_PAUSE);
-  expect(home.state.getSnapshot().radarPlaying).toBe(false);
   press(home, KEY.MEDIA_PLAY);
-  expect(home.state.getSnapshot().radarPlaying).toBe(true);
+  expect(home.state.getSnapshot().radarPlaying).toBe(false);
   press(home, KEY.BACK);
   expect(home.state.getSnapshot()).toMatchObject({ expanded: null, radarPlaying: false });
-});
-
-test("defaults to static Lite mode on Tizen TVs and toggles cleanly between Lite and 6-frame playback", () => {
-  const host = window as { tizen?: unknown };
-  const hadTizen = "tizen" in host;
-  const previousTizen = host.tizen;
-  host.tizen = {};
-  try {
-    const home = controller();
-    expect(home.state.getSnapshot().radarLite).toBe(true);
-    home.bridge.focus();
-    home.toggleWeatherRadar();
-    home.expandPane("weather");
-    home.commandRadar({ count: 6, nowIndex: 5, type: "sync" });
-    expect(home.state.getSnapshot()).toMatchObject({
-      expanded: "weather",
-      radarLite: true,
-      radarPlaying: false,
-      weatherFocus: "lite",
-    });
-
-    // Playback and scrubbing are ignored while in Lite mode.
-    home.commandRadar({ type: "play" });
-    home.commandRadar({ delta: -1, type: "scrub" });
-    expect(home.state.getSnapshot()).toMatchObject({ radarFrame: null, radarPlaying: false });
-
-    // OK on the focused Lite toggle switches to 6-frame animation mode on the timeline.
-    ok(home);
-    expect(home.state.getSnapshot()).toMatchObject({
-      radarLite: false,
-      radarPlaying: false,
-      weatherFocus: "timeline",
-    });
-    ok(home);
-    expect(home.state.getSnapshot().radarPlaying).toBe(true);
-    press(home, KEY.LEFT);
-    expect(home.state.getSnapshot()).toMatchObject({ radarFrame: 4, radarPlaying: false });
-    press(home, KEY.BACK);
-    expect(home.state.getSnapshot()).toMatchObject({ expanded: null, radarPlaying: false });
-  } finally {
-    if (hadTizen) {
-      host.tizen = previousTizen;
-    } else {
-      delete host.tizen;
-    }
-  }
 });
 
 test("the calendar's day control changes the Home pane's day and OK returns to today", () => {

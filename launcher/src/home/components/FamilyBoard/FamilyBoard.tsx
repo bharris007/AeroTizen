@@ -1,4 +1,7 @@
+import { useLayoutEffect } from "preact/hooks";
+
 import type { TimeFormat } from "../../../contracts/preferences";
+import { enforceSingleRadarMap } from "../../../services/radar/enforceSingleRadarMap";
 import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
 import { todayNumber } from "../../family/calendarEvents";
 import { FAMILY_RADAR_KEY } from "../../state/createHomeController";
@@ -29,6 +32,11 @@ export const FamilyBoard = ({
   const selected = useStoreSelector(env.state, (state) => state.selected);
   const active = useStoreSelector(env.state, (state) => state.active);
   const radarRevealed = weatherRadar || (active && selected === FAMILY_RADAR_KEY);
+  useLayoutEffect(() => {
+    if (shown && expanded === null) {
+      enforceSingleRadarMap(document.querySelector("[data-radar-chrome='card']"));
+    }
+  });
   return (
     <div
       class={styles.board}

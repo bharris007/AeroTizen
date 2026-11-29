@@ -22,6 +22,8 @@ const EARTH_RADIUS_METERS = 6_378_137;
 const WORLD_METERS = 2 * Math.PI * EARTH_RADIUS_METERS;
 const ESRI_DARK_EXPORT =
   "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/export";
+const ESRI_DARK_REFERENCE =
+  "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/export";
 const IEM_NEXRAD_WMS = "https://mesonet.agron.iastate.edu/cgi-bin/wms/nexrad/n0q.cgi";
 const MAX_PROJECTED_LATITUDE = 85;
 const MARKER_EDGE_MARGIN_PERCENT = 4;
@@ -194,6 +196,18 @@ export const baseMapImageUrl = (bbox: RadarViewportBbox, size: RadarImageSize) =
   "," +
   size.height +
   "&format=jpg&f=image";
+
+// One transparent reference PNG at the same extent: state lines, places, and major roads.
+// Companion to World_Dark_Gray_Base. Small (~8 KB) so it stays within the one-extra-image budget.
+export const referenceMapImageUrl = (bbox: RadarViewportBbox, size: RadarImageSize) =>
+  ESRI_DARK_REFERENCE +
+  "?bbox=" +
+  formatBbox(bbox) +
+  "&bboxSR=3857&imageSR=3857&size=" +
+  size.width +
+  "," +
+  size.height +
+  "&format=png&f=image";
 
 // One single 512x512 smooth RainViewer composite PNG centered on (latitude, longitude).
 export const rainViewerSingleImageUrl = (

@@ -214,7 +214,6 @@ export const createHomeController = (
   });
   let timer: number | undefined;
   let enterDown = false;
-  let mediaPlayPauseDown = false;
   let started = false;
   const cancelPress = () => {
     if (timer !== undefined) {
@@ -222,7 +221,6 @@ export const createHomeController = (
     }
     timer = undefined;
     enterDown = false;
-    mediaPlayPauseDown = false;
   };
   const update = (patch: Partial<HomeState>) =>
     transaction(() => {
@@ -398,7 +396,6 @@ export const createHomeController = (
   };
   const expandPane = (pane: FamilyPane) => {
     const current = state.getSnapshot();
-    const initialRadarFocus = current.radarLite ? "lite" : "timeline";
     update({
       calendarFocus: "grid",
       calendarStart: clampDay(current.calendarDay, current.calendarSpan),
@@ -407,7 +404,7 @@ export const createHomeController = (
       radarPanning: false,
       radarPlaying: false,
       selected: pane === "weather" ? "family-weather" : "family-calendar",
-      weatherFocus: pane === "weather" && current.weatherRadar ? initialRadarFocus : "view",
+      weatherFocus: pane === "weather" && current.weatherRadar ? "zoomIn" : "view",
     });
     focus();
   };
@@ -651,20 +648,9 @@ export const createHomeController = (
   const familyKey = (code: number, delta: number) => {
     const current = state.getSnapshot();
     const horizontal = code === K.LEFT || code === K.RIGHT;
-    if (code !== K.MEDIA_PLAY_PAUSE) {
-      mediaPlayPauseDown = false;
-    }
+    // Playback was removed; swallow TV media keys so they cannot start a frame load.
     const radarVisible = current.weatherRadar && (current.expanded === "weather" || current.expanded === null);
     if (radarVisible && MEDIA_KEY_CODES.includes(code)) {
-      if (code === K.MEDIA_PLAY_PAUSE) {
-        if (mediaPlayPauseDown) {
-          return true;
-        }
-        mediaPlayPauseDown = true;
-        commandRadar({ type: "play" });
-        return true;
-      }
-      commandRadar({ playing: code === K.MEDIA_PLAY, type: "setPlaying" });
       return true;
     }
     if (MEDIA_KEY_CODES.includes(code)) {
@@ -739,58 +725,11 @@ export const createHomeController = (
             update({ radarPanning: true, weatherFocus: "pan" });
           } else if (code === K.UP) {
             update({ weatherFocus: "zoomOut" });
-          } else if (code === K.DOWN) {
-            update({ weatherFocus: "lite" });
-          }
-          return true;
-        }
-        if (current.weatherRadar && current.weatherFocus === "lite") {
-          if (code === K.ENTER) {
-            toggleRadarLite();
-          } else if (code === K.UP) {
-            update({ weatherFocus: "pan" });
-          } else if (code === K.DOWN && !current.radarLite) {
-            update({ weatherFocus: "span" });
-          }
-          return true;
-        }
-        if (current.weatherRadar && current.weatherFocus === "span") {
-          if (code === K.LEFT) {
-            commandRadar({ span: 1, type: "span" });
-          } else if (code === K.RIGHT) {
-            commandRadar({ span: 2, type: "span" });
-          } else if (code === K.UP) {
-            update({ weatherFocus: "lite" });
-          } else if (code === K.DOWN) {
-            update({ weatherFocus: "timeline" });
-          }
-          return true;
-        }
-        if (current.weatherRadar && current.weatherFocus === "timeline") {
-          if (code === K.LEFT) {
-            commandRadar({ delta: -1, type: "scrub" });
-          } else if (code === K.RIGHT) {
-            commandRadar({ delta: 1, type: "scrub" });
-          } else if (code === K.ENTER) {
-            commandRadar({ type: "play" });
-          } else if (code === K.UP) {
-            update({ weatherFocus: "span" });
           }
           return true;
         }
         if (current.weatherRadar) {
-          if (current.radarLite) {
-            update({ weatherFocus: "lite" });
-            return true;
-          }
-          if (code === K.LEFT) {
-            commandRadar({ delta: -1, type: "scrub" });
-          } else if (code === K.RIGHT) {
-            commandRadar({ delta: 1, type: "scrub" });
-          } else if (code === K.ENTER) {
-            commandRadar({ type: "play" });
-          }
-          update({ weatherFocus: "timeline" });
+          update({ weatherFocus: "pan" });
           return true;
         }
         if (code === K.UP) {
@@ -895,30 +834,11 @@ export const createHomeController = (
         }
         return true;
       }
-      if (current.weatherFocus === "timeline") {
-        if (code === K.ENTER && enterDown) {
-          return true;
-        }
-        if (code === K.ENTER) {
-          enterDown = true;
-          commandRadar({ type: "play" });
-        } else if (code === K.LEFT) {
-          commandRadar({ delta: -1, type: "scrub" });
-        } else if (code === K.RIGHT) {
-          commandRadar({ delta: 1, type: "scrub" });
-        } else if (code === K.UP || code === K.BACK || code === K.ESC) {
-          update({ weatherFocus: "view" });
-        }
-        return true;
-      }
       if (code === K.UP) {
         update({ weatherFocus: "pan" });
         return true;
       }
       if (code === K.DOWN) {
-        if (!current.radarLite) {
-          update({ weatherFocus: "timeline" });
-        }
         return true;
       }
     }
@@ -1015,10 +935,6 @@ export const createHomeController = (
       select(all[target][Math.max(0, Math.min(all[target].length - 1, column))]);
     });
   const keyup = (code: number) => {
-    if (code === K.MEDIA_PLAY_PAUSE) {
-      mediaPlayPauseDown = false;
-      return;
-    }
     if (code !== K.ENTER) {
       return;
     }
