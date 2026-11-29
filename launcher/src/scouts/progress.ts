@@ -23,11 +23,17 @@ export interface AdventureItem {
 
 export interface ChecklistModel {
   readonly adventureId: string;
+  readonly doneCount: number;
+  readonly firstName: string;
   readonly hidden: boolean;
   readonly imageUrl?: string;
+  readonly isRequired: boolean;
   readonly name: string;
   readonly pending: boolean;
   readonly percentCompleted: number;
+  readonly pinned: boolean;
+  readonly rankId: string;
+  readonly rankName: string;
   readonly requirements: readonly RequirementItem[];
   readonly status: AdventureStatus;
   readonly youthId: string;
@@ -48,9 +54,11 @@ export interface YouthColumnModel {
   readonly firstName: string;
   readonly percentCompleted: number;
   readonly pinned: readonly AdventureItem[];
+  readonly pinnedCount: number;
   readonly rankId: string;
   readonly rankName: string;
   readonly required: readonly AdventureItem[];
+  readonly requiredDone: number;
   readonly youthId: string;
 }
 
@@ -100,19 +108,19 @@ export const boardModel = (progress: ScoutsProgress, pins: ScoutsPins): readonly
         pinned.push(toItem(adventure, tileKey(youth.youthId, adventure.adventureId), true));
       }
     }
-    const done = electives.filter(
-      (adventure) => adventure.status === "Completed" || adventure.status === "Awarded",
-    ).length;
+    const earned = (adventure: AdventureProgress) => adventure.status === "Completed" || adventure.status === "Awarded";
     return {
       allKey: allElectivesKey(youth.youthId),
-      electiveDone: done,
+      electiveDone: electives.filter(earned).length,
       electiveRequired: rank?.electivesRequired ?? 2,
       firstName: youth.firstName,
       percentCompleted: rank?.percentCompleted ?? 0,
       pinned,
+      pinnedCount: pinned.length,
       rankId: rank?.rankId ?? "",
       rankName: rank?.rankName ?? "",
       required: required.map((adventure) => toItem(adventure, tileKey(youth.youthId, adventure.adventureId), false)),
+      requiredDone: required.filter(earned).length,
       youthId: youth.youthId,
     };
   });
@@ -145,6 +153,7 @@ const findAdventure = (progress: ScoutsProgress, youthId: string, adventureId: s
 
 export const checklistModel = (
   progress: ScoutsProgress,
+  pins: ScoutsPins,
   youthId: string,
   adventureId: string,
 ): ChecklistModel | null => {
@@ -159,19 +168,27 @@ export const checklistModel = (
   const hidden =
     found.adventure.requirementsHidden === true ||
     (found.adventure.requirements ?? []).some((item) => item.placeholder === true);
+  const shown = requirements.map((item, index) => ({
+    key: requirementKey(index),
+    requirementName: item.requirementName,
+    requirementNumber: item.requirementNumber,
+    status: item.status,
+    ...(item.dateCompleted ? { dateCompleted: item.dateCompleted } : {}),
+  }));
+  const rank = activeRank(found.youth);
   return {
     adventureId,
-    hidden: hidden && requirements.length === 0,
+    doneCount: shown.filter((item) => item.status === "Completed" || item.status === "Approved").length,
+    firstName: found.youth.firstName,
+    hidden: hidden && shown.length === 0,
+    isRequired: found.adventure.isRequired,
     name: found.adventure.adventureName,
-    pending: !hidden && requirements.length === 0,
+    pending: !hidden && shown.length === 0,
     percentCompleted: found.adventure.percentCompleted,
-    requirements: requirements.map((item, index) => ({
-      key: requirementKey(index),
-      requirementName: item.requirementName,
-      requirementNumber: item.requirementNumber,
-      status: item.status,
-      ...(item.dateCompleted ? { dateCompleted: item.dateCompleted } : {}),
-    })),
+    pinned: pinnedIds(pins, youthId).includes(adventureId),
+    rankId: rank?.rankId ?? "",
+    rankName: rank?.rankName ?? "",
+    requirements: shown,
     status: found.adventure.status,
     youthId,
     ...(found.adventure.imageUrl ? { imageUrl: found.adventure.imageUrl } : {}),
@@ -185,6 +202,32 @@ export const formatScoutDate = (day: string, language: string) => {
   }
   const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
   return new Intl.DateTimeFormat(language, { day: "numeric", month: "short", year: "numeric" }).format(date);
+};
+
+export const formatSynced = (
+  iso: string | null,
+  language: string,
+  now: number,
+): { readonly key: "scouts.lastSynced" | "scouts.notSynced" | "scouts.syncedToday"; readonly time: string } => {
+  if (!iso) {
+    return { key: "scouts.notSynced", time: "" };
+  }
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return { key: "scouts.lastSynced", time: iso };
+  }
+  const today = new Date(now);
+  const sameDay =
+    date.getFullYear() === today.getFullYear() &&
+    date.getMonth() === today.getMonth() &&
+    date.getDate() === today.getDate();
+  if (sameDay) {
+    return {
+      key: "scouts.syncedToday",
+      time: new Intl.DateTimeFormat(language, { hour: "numeric", minute: "2-digit" }).format(date),
+    };
+  }
+  return { key: "scouts.lastSynced", time: formatSyncTime(iso, language) };
 };
 
 export const formatSyncTime = (iso: string, language: string) => {

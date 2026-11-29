@@ -23,6 +23,8 @@ test.afterEach(async ({ page }) => {
 test("Scouts opens from the header and a requirement list stays view only", async ({ page }) => {
   await page.goto("/");
   await page.waitForFunction(() => window.AeroTizen && window.Scouts);
+  // Radar sits on the weather card, so Up reaches radar and a second Up reaches the header.
+  await page.keyboard.press("ArrowUp");
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("ArrowLeft");
   await expect(page.locator("#scouts-shortcut")).toHaveAttribute("data-focused", "true");
@@ -38,7 +40,7 @@ test("Scouts opens from the header and a requirement list stays view only", asyn
   await test.step("the remote opens Bears on Bikes and cannot check a requirement", async () => {
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowDown");
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");

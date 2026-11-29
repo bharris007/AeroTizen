@@ -1,6 +1,7 @@
 import type { Translate } from "../../shared/i18n/createTranslations";
 import { AdventureTile } from "../AdventureTile/AdventureTile";
 import type { YouthColumnModel } from "../progress";
+import { ProgressRing } from "../ProgressRing/ProgressRing";
 import { RankMark } from "../RankMark/RankMark";
 
 import styles from "./YouthColumn.module.css";
@@ -18,49 +19,60 @@ export const YouthColumn = ({
 }) => (
   <section class={styles.column} data-youth={column.youthId} aria-label={column.firstName}>
     <div class={styles.card}>
-      <div class={styles.identity}>
-        <RankMark rankId={column.rankId} />
-        <div class={styles.identityText}>
+      <div class={styles.header}>
+        <div class={styles.rankBadge}>
+          <ProgressRing id={"rank-" + column.youthId} percent={column.percentCompleted} size={150} stroke={10} />
+          <span class={styles.rankMark}>
+            <RankMark rankId={column.rankId} />
+          </span>
+          <span class={styles.percent}>{String(Math.round(column.percentCompleted * 100)) + "%"}</span>
+        </div>
+        <div>
           <h2 class={styles.name}>{column.firstName}</h2>
           <p class={styles.rank}>{column.rankName}</p>
+          <p class={styles.stat}>
+            {t("scouts.rankLine", {
+              done: column.requiredDone,
+              earned: column.electiveDone,
+              electives: column.electiveRequired,
+              total: column.required.length,
+            })}
+          </p>
         </div>
-        <p class={styles.percent}>{String(Math.round(column.percentCompleted * 100)) + "%"}</p>
       </div>
-      <div class={styles.track} aria-hidden="true">
-        <div class={styles.fill} style={{ width: String(Math.round(column.percentCompleted * 100)) + "%" }} />
-      </div>
-      <h3 class={styles.heading}>{t("scouts.required")}</h3>
-      <div class={styles.tiles}>
-        {column.required.map((item) => (
-          <div class={styles.slot} key={item.key}>
-            <AdventureTile item={item} selected={selected === item.key} onActivate={onActivate} />
-          </div>
-        ))}
-      </div>
-      <div class={styles.headingRow}>
-        <h3 class={styles.heading}>{t("scouts.electives")}</h3>
-        <span class={styles.badge}>
-          {t("scouts.electiveCount", { done: column.electiveDone, required: column.electiveRequired })}
+      <div class={styles.label}>
+        <h3>{t("scouts.required")}</h3>
+        <span class={styles.pill}>
+          {t("scouts.requiredRatio", { done: column.requiredDone, total: column.required.length })}
         </span>
       </div>
-      {column.pinned.length === 0 ? (
-        <p class={styles.empty}>{t("scouts.nonePinned")}</p>
-      ) : (
-        <div class={styles.tiles}>
-          {column.pinned.map((item) => (
-            <div class={styles.slot} key={item.key}>
-              <AdventureTile item={item} selected={selected === item.key} onActivate={onActivate} />
-            </div>
-          ))}
+      <div class={styles.grid}>
+        {column.required.map((item) => (
+          <AdventureTile key={item.key} item={item} selected={selected === item.key} t={t} onActivate={onActivate} />
+        ))}
+      </div>
+      <div class={styles.label}>
+        <h3>{t("scouts.electives")}</h3>
+        <span class={styles.pill}>
+          {t("scouts.electivePick", {
+            earned: column.electiveDone,
+            picked: column.pinnedCount,
+            required: column.electiveRequired,
+          })}
+        </span>
+      </div>
+      <div class={styles.grid}>
+        {column.pinned.map((item) => (
+          <AdventureTile key={item.key} item={item} selected={selected === item.key} t={t} onActivate={onActivate} />
+        ))}
+        <div
+          class={styles.add + (selected === column.allKey ? " " + styles.addFocused : "")}
+          role="button"
+          data-focused={selected === column.allKey ? "true" : undefined}
+          onClick={() => onActivate(column.allKey)}
+        >
+          {t("scouts.addElective")}
         </div>
-      )}
-      <div
-        class={styles.all}
-        role="button"
-        data-focused={selected === column.allKey ? "true" : undefined}
-        onClick={() => onActivate(column.allKey)}
-      >
-        {t("scouts.allElectives")}
       </div>
     </div>
   </section>

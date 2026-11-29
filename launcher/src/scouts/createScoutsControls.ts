@@ -200,6 +200,20 @@ export const createScoutsControls = ({
       }
       const snapshot = data();
       if (current.screen === "checklist") {
+        if (code === keys.ENTER) {
+          if (hold !== undefined) {
+            return;
+          }
+          hold = timers.setTimeout(() => {
+            hold = undefined;
+            held = true;
+            const latest = ui.getSnapshot();
+            if (latest.screen === "checklist" && latest.youthId && latest.adventureId) {
+              client.togglePin(latest.youthId, latest.adventureId);
+            }
+          }, holdMs);
+          return;
+        }
         if (back) {
           const elective = parseElectiveKey(current.returnKey);
           if (elective) {
@@ -220,7 +234,7 @@ export const createScoutsControls = ({
         }
         const model =
           current.youthId && current.adventureId
-            ? checklistModel(snapshot.progress, current.youthId, current.adventureId)
+            ? checklistModel(snapshot.progress, snapshot.pins, current.youthId, current.adventureId)
             : null;
         const direction = directionFor(code, keys);
         if (model && (direction === "up" || direction === "down")) {

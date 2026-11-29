@@ -27,17 +27,17 @@ test("remote movement crosses from Huck to Jonah and returns from the source row
   expect(cursor.selected).toBe(columns[0].required[0].key);
   step("right");
   step("right");
-  step("right");
   expect(cursor.selected).toBe(columns[1].required[0].key);
   step("down");
   step("down");
-  expect(cursor.selected).toBe(tileKey("14440049", "118"));
   step("down");
+  expect(cursor.selected).toBe(tileKey("14440049", "118"));
+  step("right");
   expect(cursor.selected).toBe(columns[1].allKey);
   step("down");
   expect(cursor.selected).toBe("source");
   step("up");
-  expect(cursor.selected).toBe(columns[1].allKey);
+  expect(cursor.selected).toBe(tileKey("14440049", "118"));
 });
 
 test("elective and requirement lists stop at their edges", () => {

@@ -1,9 +1,14 @@
+import { Check, Pin, Star } from "lucide-preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 
 import type { Translate } from "../../shared/i18n/createTranslations";
+import { Icon } from "../../shared/icons/Icon/Icon";
 import { type ChecklistModel, formatScoutDate, statusLabel } from "../progress";
+import { ProgressRing } from "../ProgressRing/ProgressRing";
 
 import styles from "./AdventureChecklist.module.css";
+
+const done = (status: string) => status === "Completed" || status === "Approved";
 
 export const AdventureChecklist = ({
   language,
@@ -23,45 +28,90 @@ export const AdventureChecklist = ({
       node.scrollIntoView({ block: "nearest" });
     }
   }, [selected]);
+  const statusKey = model.status === "Started" ? "scouts.inProgress" : statusLabel(model.status);
   return (
-    <section class={styles.checklist} aria-label={model.name}>
-      <div class={styles.summary}>
-        <div class={styles.art} aria-hidden="true">
-          {model.imageUrl ? <img src={model.imageUrl} alt="" /> : <span>{model.name.slice(0, 1)}</span>}
+    <div class={styles.wrap}>
+      <section class={styles.hero}>
+        <div class={styles.big}>
+          <ProgressRing id={"check-" + model.adventureId} percent={model.percentCompleted} size={300} stroke={14} />
+          <span class={styles.face}>
+            {model.imageUrl ? <img src={model.imageUrl} alt="" /> : <span>{model.name.slice(0, 1)}</span>}
+          </span>
+          <span class={styles.percent}>{String(Math.round(model.percentCompleted * 100)) + "%"}</span>
         </div>
-        <div class={styles.summaryText}>
-          <h2 class={styles.name}>{model.name}</h2>
-          <p class={styles.status}>
-            <span>{String(Math.round(model.percentCompleted * 100)) + "%"}</span>
-            <span class={styles.dot} aria-hidden="true" />
-            <span>{t(statusLabel(model.status))}</span>
-          </p>
-          <p class={styles.viewOnly}>{t("scouts.viewOnly")}</p>
+        <p class={styles.who}>
+          {t(model.isRequired ? "scouts.whoseRequired" : "scouts.whoseElective", { name: model.firstName })}
+        </p>
+        <h2 class={styles.adventure}>{model.name}</h2>
+        <div class={styles.chips}>
+          <span class={styles.chip}>{t(statusKey)}</span>
+          {model.pinned ? (
+            <span class={styles.chip}>
+              <Icon icon={Pin} />
+              {t("scouts.pinnedTag")}
+            </span>
+          ) : null}
         </div>
-        <div class={styles.track} aria-hidden="true">
-          <div class={styles.fill} style={{ width: String(Math.round(model.percentCompleted * 100)) + "%" }} />
+        <div class={styles.legend}>
+          <span>
+            <span class={styles.swatchDone}>
+              <Icon icon={Check} />
+            </span>
+            {t("scouts.done")}
+          </span>
+          <span>
+            <span class={styles.swatchApproved}>
+              <Icon icon={Star} />
+            </span>
+            {t("scouts.leaderApproved")}
+          </span>
+          <span>
+            <span class={styles.swatchTodo} />
+            {t("scouts.toDo")}
+          </span>
         </div>
-      </div>
-      {model.hidden ? <p class={styles.note}>{t("scouts.requirementsHidden")}</p> : null}
-      {model.pending ? <p class={styles.note}>{t("scouts.requirementsPending")}</p> : null}
-      <div class={styles.list} ref={list}>
-        {model.requirements.map((item) => (
-          <div
-            class={styles.requirement}
-            key={item.key}
-            data-requirement={item.requirementNumber}
-            data-focused={selected === item.key ? "true" : undefined}
-            data-status={item.status}
-          >
-            <span class={styles.number}>{item.requirementNumber}</span>
-            <p class={styles.text}>{item.requirementName}</p>
-            <div class={styles.meta}>
-              <span>{t(statusLabel(item.status))}</span>
-              {item.dateCompleted ? <span>{formatScoutDate(item.dateCompleted, language)}</span> : null}
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
+      </section>
+      <section class={styles.listCard} aria-label={model.name}>
+        <div class={styles.listHead}>
+          <h2>{t("scouts.requirementsHeading")}</h2>
+          <span class={styles.pill}>
+            {t("scouts.requirementsDone", { done: model.doneCount, total: model.requirements.length })}
+          </span>
+        </div>
+        {model.hidden ? <p class={styles.note}>{t("scouts.requirementsHidden")}</p> : null}
+        {model.pending ? <p class={styles.note}>{t("scouts.requirementsPending")}</p> : null}
+        <div class={styles.list} ref={list}>
+          {model.requirements.map((item) => {
+            const complete = done(item.status);
+            const approved = item.status === "Approved";
+            const focused = selected === item.key;
+            const mark = approved ? styles.numberApproved : styles.numberDone;
+            const label = approved ? "scouts.leaderApproved" : "scouts.completed";
+            return (
+              <div
+                key={item.key}
+                class={styles.row + (complete ? " " + styles.rowDone : "") + (focused ? " " + styles.rowFocused : "")}
+                data-requirement={item.requirementNumber}
+                data-focused={focused ? "true" : undefined}
+                data-status={item.status}
+              >
+                <span class={complete ? mark : styles.number}>
+                  {approved ? <Icon icon={Star} /> : null}
+                  {!approved && complete ? <Icon icon={Check} /> : null}
+                  {complete ? null : item.requirementNumber}
+                </span>
+                <p class={styles.text}>{item.requirementName}</p>
+                <div class={styles.meta}>
+                  <span>{complete ? t(label) : t("scouts.notStarted")}</span>
+                  {item.dateCompleted ? (
+                    <span class={styles.date}>{formatScoutDate(item.dateCompleted, language)}</span>
+                  ) : null}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </div>
   );
 };
