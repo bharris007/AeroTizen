@@ -38,6 +38,18 @@
   }
 }
 
+/* A card with a badge near its corner gets a smaller sprig set further out on the corner. */
+[data-clear-of-badge="true"] > .sprig {
+  left: -22px;
+  width: 70px;
+  height: 52px;
+}
+
+[dir="rtl"] [data-clear-of-badge="true"] > .sprig {
+  left: auto;
+  right: -22px;
+}
+
 [dir="rtl"] .hairline {
   transform: scaleX(-1);
 }

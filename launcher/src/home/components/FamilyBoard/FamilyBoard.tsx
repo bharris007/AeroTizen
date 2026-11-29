@@ -85,7 +85,7 @@ export const FamilyBoard = ({
           timeFormat={timeFormat}
           timeZone={forecast.timeZone}
         />
-        {HOME_CHRISTMAS_TOUCH && <HomeChristmasHolly />}
+        {HOME_CHRISTMAS_TOUCH && <HomeChristmasHolly clearOfBadge />}
         <FamilyDayControl
           day={todayNumber(now, forecast.timeZone) + dayOffset}
           dayOffset={dayOffset}

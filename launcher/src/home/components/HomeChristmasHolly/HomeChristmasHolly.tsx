@@ -5,8 +5,8 @@ const LEAF_PATH =
 
 // A small holly sprig on a Home card's corner over a faint gold hairline along its top.
 // Static paint only.
-export const HomeChristmasHolly = () => (
-  <div class={styles.holly} aria-hidden="true" data-home-christmas="holly">
+export const HomeChristmasHolly = ({ clearOfBadge = false }: { clearOfBadge?: boolean }) => (
+  <div class={styles.holly} aria-hidden="true" data-home-christmas="holly" data-clear-of-badge={clearOfBadge}>
     <span class={styles.hairline} />
     <svg class={styles.sprig} viewBox="0 0 64 48">
       <defs>
