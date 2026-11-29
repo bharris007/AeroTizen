@@ -1,0 +1,11 @@
+/* Tucked along the card's top edge, outside the card so its rounded clip does not cut it
+   and low enough to stay inside the Home viewport's clip. */
+.garland {
+  position: absolute;
+  top: -10px;
+  left: 0;
+  z-index: 4;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
