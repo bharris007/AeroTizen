@@ -1,0 +1,157 @@
+@keyframes flood {
+  from {
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.82;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    transform: translate3d(-700px, 0, 0) rotate(18deg);
+  }
+  to {
+    transform: translate3d(2500px, 0, 0) rotate(18deg);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+  16% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  26% {
+    transform: scale(1);
+  }
+  80% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.04);
+    opacity: 0;
+  }
+}
+
+.line,
+.finale {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The single full-screen layer: warm gold light that swells and fades. */
+.flood {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  background: radial-gradient(
+    ellipse 1100px 760px at 50% 54%,
+    rgba(255, 224, 146, 0.6) 0%,
+    rgba(255, 192, 92, 0.34) 48%,
+    rgba(255, 160, 60, 0.18) 100%
+  );
+  animation: flood 2.4s ease-out both;
+  will-change: opacity;
+
+  /* A narrow band of light, not a second full-screen layer. */
+  &::after {
+    content: "";
+    position: absolute;
+    top: -260px;
+    left: 0;
+    width: 360px;
+    height: 1600px;
+    background: linear-gradient(
+      to right,
+      rgba(255, 246, 214, 0) 0%,
+      rgba(255, 246, 214, 0.55) 50%,
+      rgba(255, 246, 214, 0) 100%
+    );
+    animation: shimmer 1.4s ease-in-out 0.15s both;
+    will-change: transform;
+  }
+}
+
+.banner {
+  position: absolute;
+  top: 330px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  animation: pop 2.3s ease-out both;
+}
+
+.win {
+  margin: 0;
+  font-family: var(--christmas-display);
+  font-size: 200px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff4d6;
+  text-shadow:
+    0 6px 0 #b9792a,
+    0 12px 40px rgba(90, 40, 0, 0.7);
+
+  [dir="rtl"] & {
+    font-style: normal;
+  }
+}
+
+.full {
+  margin: 8px 0 0;
+  font-family: var(--christmas-numerals);
+  font-size: 54px;
+  font-weight: 600;
+  color: #fff8ec;
+  text-shadow: 0 3px 18px rgba(70, 30, 0, 0.85);
+}
+
+/* The whole card earns a longer, brighter flood and a second pass of light. */
+.finale {
+  .flood {
+    background: radial-gradient(
+      ellipse 1300px 900px at 50% 50%,
+      rgba(255, 232, 160, 0.72) 0%,
+      rgba(255, 196, 96, 0.44) 50%,
+      rgba(255, 164, 64, 0.26) 100%
+    );
+    animation-duration: 4.2s;
+  }
+
+  .flood::after {
+    animation-iteration-count: 2;
+  }
+
+  .banner {
+    animation-duration: 4.1s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flood {
+    display: none;
+  }
+
+  .banner {
+    animation: none;
+  }
+}

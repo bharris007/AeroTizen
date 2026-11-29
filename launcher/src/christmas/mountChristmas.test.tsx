@@ -3,6 +3,7 @@ import { expect, test, vi } from "vitest";
 
 import type { MessageKey } from "../shared/i18n/catalogues";
 
+import { BINGO_BURST_MS, BINGO_LINE_CELEBRATION_MS } from "./createChristmasControls";
 import { mountChristmas } from "./mountChristmas";
 
 const translate = (key: MessageKey) => key;
@@ -48,6 +49,66 @@ test("Christmas Mode renders nothing until opened, then shows the countdown", as
     [...host.querySelectorAll("[data-christmas-unit]")].map((unit) => unit.getAttribute("data-christmas-unit")),
   ).toEqual(["days", "hours", "minutes"]);
   expect(minutes()).toContain("01");
+  expect(host.querySelector("[data-christmas-bingo-button]")?.getAttribute("aria-label")).toBe("christmas.bingo");
+  expect(host.textContent).not.toContain("christmas.exit");
+});
+
+test("the Bingo card shows saved checks calm, then stamps, glows and clears each burst after it flies", async ({
+  onTestFinished,
+}) => {
+  vi.useFakeTimers();
+  const host = document.createElement("div");
+  document.body.append(host);
+  const saved = new Map([["aerotizen.christmas.bingo-2026", "[0,1,2,3]"]]);
+  const storage = { getItem: (key: string) => saved.get(key) ?? null, setItem: vi.fn() };
+  let mounted: ReturnType<typeof mountChristmas> | undefined;
+  await act(() => {
+    mounted = mountChristmas(host, translate, () => new Date(2026, 11, 20, 19, 0).getTime(), window, storage);
+  });
+  const { bridge, dispose } = mounted as ReturnType<typeof mountChristmas>;
+  onTestFinished(() => {
+    dispose();
+    host.remove();
+    vi.useRealTimers();
+  });
+  await act(() => {
+    bridge.open();
+    bridge.move("left");
+    bridge.select();
+  });
+  const squares = () => [...host.querySelectorAll("[data-bingo-square]")];
+  const where = (attribute: string) =>
+    squares()
+      .map((square, index) => (square.getAttribute(attribute) === "true" ? index : -1))
+      .filter((index) => index >= 0);
+  expect(squares()).toHaveLength(25);
+  expect(host.querySelector("[data-christmas-countdown]")).toBeNull();
+  expect(where("data-focused")).toEqual([0]);
+  expect(where("aria-checked")).toEqual([0, 1, 2, 3, 12]);
+  expect(where("data-glowing")).toEqual([]);
+
+  await act(() => {
+    [1, 2, 3, 4].forEach(() => bridge.move("right"));
+    bridge.select();
+  });
+  expect(where("data-focused")).toEqual([4]);
+  expect(where("aria-checked")).toEqual([0, 1, 2, 3, 4, 12]);
+  expect(where("data-glowing")).toEqual([0, 1, 2, 3, 4]);
+  expect(squares()[4].querySelectorAll("[data-bingo-burst]")).toHaveLength(1);
+  expect(host.querySelector("[data-bingo-celebration]")?.textContent).toContain("christmas.bingoWin");
+
+  await act(() => {
+    vi.advanceTimersByTime(BINGO_BURST_MS);
+  });
+  expect(host.querySelectorAll("[data-bingo-burst]")).toHaveLength(0);
+  await act(() => {
+    vi.advanceTimersByTime(BINGO_LINE_CELEBRATION_MS);
+  });
+  expect(host.querySelector("[data-bingo-celebration]")).toBeNull();
+  expect(where("data-glowing")).toEqual([0, 1, 2, 3, 4]);
+
+  await act(() => bridge.back());
+  expect(host.querySelector("[data-christmas-bingo-button]")?.getAttribute("data-focused")).toBe("true");
 });
 
 test("the owner wakes on the next minute boundary and celebrates at midnight", async ({ onTestFinished }) => {
