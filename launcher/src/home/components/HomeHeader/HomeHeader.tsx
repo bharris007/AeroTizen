@@ -1,4 +1,4 @@
-import { Settings } from "lucide-preact";
+import { Settings, Tent } from "lucide-preact";
 
 import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
@@ -48,6 +48,16 @@ export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
           title={t("christmas.mode")}
         >
           <ChristmasTreeIcon />
+        </HomeControl>
+        <HomeControl
+          env={env}
+          id="scouts-shortcut"
+          controlKey="scouts-shortcut"
+          className={styles.shortcut}
+          preserveSelection
+          title={t("scouts.title")}
+        >
+          <Icon icon={Tent} />
         </HomeControl>
         <NetworkStatus status={env.status} />
       </div>

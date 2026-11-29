@@ -12,6 +12,7 @@ import type { ClockService, HomeBridge, LauncherConfig, SettingsBridge } from ".
 import type { NativeNavigation, NativeNavigationCommands } from "../../contracts/nativeNavigation";
 import type { PlatformOverrides } from "../../contracts/platformOverrides";
 import type { SettingsService } from "../../contracts/preferences";
+import type { ScoutsBridge } from "../../contracts/scouts";
 import type { NetworkService, WeatherService } from "../../contracts/status";
 import type { Translate } from "../../shared/i18n/createTranslations";
 
@@ -59,5 +60,6 @@ declare global {
     Backgrounds: LauncherPlatform["backgrounds"];
     Christmas?: ChristmasControls;
     Fireplace?: FireplaceControls;
+    Scouts?: ScoutsBridge;
   }
 }

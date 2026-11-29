@@ -1,0 +1,152 @@
+export const ELECTIVE_COLUMNS = 4;
+export const SOURCE_ADDRESS_KEY = "source-address";
+export const SOURCE_KEY = "source";
+export const SOURCE_TOKEN_KEY = "source-token";
+export const TILE_COLUMNS = 3;
+
+export interface NavCell {
+  readonly column: number;
+  readonly key: string;
+  readonly row: number;
+  readonly youthIndex: number;
+}
+
+export interface BoardColumn {
+  readonly allKey: string;
+  readonly pinnedKeys: readonly string[];
+  readonly requiredKeys: readonly string[];
+  readonly youthId: string;
+}
+
+export type GridDirection = "down" | "left" | "right" | "up";
+
+export const tileKey = (youthId: string, adventureId: string) => "tile:" + youthId + ":" + adventureId;
+export const allElectivesKey = (youthId: string) => "all:" + youthId;
+export const electiveKey = (youthId: string, adventureId: string) => "elective:" + youthId + ":" + adventureId;
+export const requirementKey = (index: number) => "requirement:" + String(index);
+
+const splitKey = (prefix: string, key: string) => {
+  if (!key.startsWith(prefix)) {
+    return null;
+  }
+  const rest = key.slice(prefix.length);
+  const split = rest.indexOf(":");
+  if (split <= 0 || split === rest.length - 1) {
+    return null;
+  }
+  return { adventureId: rest.slice(split + 1), youthId: rest.slice(0, split) };
+};
+
+export const parseTileKey = (key: string) => splitKey("tile:", key);
+export const parseElectiveKey = (key: string) => splitKey("elective:", key);
+export const parseAllKey = (key: string) => (key.startsWith("all:") && key.length > 4 ? key.slice(4) : null);
+
+export const boardCells = (columns: readonly BoardColumn[]): readonly NavCell[] => {
+  let requiredRows = 1;
+  for (const column of columns) {
+    requiredRows = Math.max(requiredRows, Math.ceil(column.requiredKeys.length / TILE_COLUMNS));
+  }
+  const cells: NavCell[] = [];
+  columns.forEach((column, youthIndex) => {
+    column.requiredKeys.forEach((key, index) => {
+      cells.push({
+        column: index % TILE_COLUMNS,
+        key,
+        row: Math.floor(index / TILE_COLUMNS),
+        youthIndex,
+      });
+    });
+    column.pinnedKeys.forEach((key, index) => {
+      cells.push({ column: index, key, row: requiredRows, youthIndex });
+    });
+    cells.push({ column: 0, key: column.allKey, row: requiredRows + 1, youthIndex });
+  });
+  cells.push({ column: 0, key: SOURCE_KEY, row: requiredRows + 2, youthIndex: 0 });
+  return cells;
+};
+
+const nearest = (cells: readonly NavCell[], column: number) =>
+  cells.reduce((best, cell) => (Math.abs(cell.column - column) < Math.abs(best.column - column) ? cell : best));
+
+export const moveBoard = (
+  cells: readonly NavCell[],
+  selected: string,
+  direction: GridDirection,
+  originYouthIndex: number,
+): { readonly originYouthIndex: number; readonly selected: string } => {
+  const current = cells.find((cell) => cell.key === selected) ?? cells[0];
+  if (!current) {
+    return { originYouthIndex, selected };
+  }
+  if (direction === "left" || direction === "right") {
+    if (current.key === SOURCE_KEY) {
+      return { originYouthIndex, selected: current.key };
+    }
+    const row = cells
+      .filter((cell) => cell.row === current.row && cell.key !== SOURCE_KEY)
+      .slice()
+      .sort((first, second) => first.youthIndex - second.youthIndex || first.column - second.column);
+    const index = row.findIndex((cell) => cell.key === current.key);
+    const next = row[index + (direction === "left" ? -1 : 1)];
+    return next
+      ? { originYouthIndex: next.youthIndex, selected: next.key }
+      : { originYouthIndex: current.youthIndex, selected: current.key };
+  }
+  const youthIndex = current.key === SOURCE_KEY ? originYouthIndex : current.youthIndex;
+  const columnRows = cells
+    .filter((cell) => cell.youthIndex === youthIndex)
+    .map((cell) => cell.row)
+    .filter((row, index, rows) => rows.indexOf(row) === index)
+    .sort((first, second) => first - second);
+  const source = cells.find((cell) => cell.key === SOURCE_KEY);
+  const sourceRow = source?.row ?? columnRows[columnRows.length - 1] + 1;
+  const rows = columnRows.concat(sourceRow);
+  const currentRow = current.key === SOURCE_KEY ? sourceRow : current.row;
+  const nextRow =
+    direction === "up"
+      ? rows
+          .slice()
+          .reverse()
+          .find((row) => row < currentRow)
+      : rows.find((row) => row > currentRow);
+  if (nextRow === undefined) {
+    return { originYouthIndex: youthIndex, selected: current.key };
+  }
+  if (nextRow === sourceRow) {
+    return { originYouthIndex: youthIndex, selected: SOURCE_KEY };
+  }
+  const next = nearest(
+    cells.filter((cell) => cell.youthIndex === youthIndex && cell.row === nextRow),
+    current.column,
+  );
+  return { originYouthIndex: youthIndex, selected: next.key };
+};
+
+export const moveGrid = (keys: readonly string[], selected: string, direction: GridDirection, columns: number) => {
+  if (keys.length === 0) {
+    return selected;
+  }
+  const index = Math.max(0, keys.indexOf(selected));
+  const row = Math.floor(index / columns);
+  const column = index % columns;
+  const lastRow = Math.floor((keys.length - 1) / columns);
+  if (direction === "left" || direction === "right") {
+    const next = index + (direction === "left" ? -1 : 1);
+    return next >= 0 && Math.floor(next / columns) === row && keys[next] ? keys[next] : keys[index];
+  }
+  const nextRow = row + (direction === "up" ? -1 : 1);
+  if (nextRow < 0 || nextRow > lastRow) {
+    return keys[index];
+  }
+  const nextIndex = Math.min(keys.length - 1, nextRow * columns + column);
+  return keys[nextIndex];
+};
+
+export const moveList = (keys: readonly string[], selected: string, direction: "down" | "up") => {
+  if (keys.length === 0) {
+    return selected;
+  }
+  const index = Math.max(0, keys.indexOf(selected));
+  const next = keys[index + (direction === "up" ? -1 : 1)];
+  return next ?? keys[index];
+};

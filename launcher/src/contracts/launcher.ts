@@ -93,6 +93,7 @@ export interface NavigationHandlers {
 export interface RemoteKeyHandler {
   isActive(): boolean;
   keydown(code: number, event: Pick<KeyboardEvent, "preventDefault">): void;
+  keyup?(code: number): void;
   subscribe?(listener: () => void): () => void;
 }
 export interface SettingsBridge {

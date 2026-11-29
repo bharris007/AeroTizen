@@ -12,6 +12,7 @@ import {
   refreshAccessToken,
   revokeToken,
 } from "./google.js";
+import { createScouts } from "./scouts.js";
 import { createKeys, decryptJson, encryptJson, randomId, signState, verifyState } from "./tokenCrypto.js";
 
 const CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -36,8 +37,8 @@ export const DEFAULT_PUBLIC_URL = "https://aerotizen-cal.vercel.app";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
   "Access-Control-Max-Age": "86400",
 };
 
@@ -122,6 +123,7 @@ const cookieValue = (request, name) => {
 };
 
 export const createRelay = ({ env, fetchImpl, now = () => Date.now(), store }) => {
+  const scouts = createScouts({ env, now, store });
   const endpoints = googleEndpoints(env);
   const publicUrl = (env.PUBLIC_URL || DEFAULT_PUBLIC_URL).replace(/\/$/, "");
   const redirectUri = publicUrl + "/api/google/callback";
@@ -458,6 +460,9 @@ export const createRelay = ({ env, fetchImpl, now = () => Date.now(), store }) =
     }
     if (path === "health" && method === "GET") {
       return json(200, { google: googleReady(), ok: true });
+    }
+    if (parts[0] === "scouts") {
+      return scouts.handle(request, parts.slice(1), method);
     }
     if (path === "ics" && method === "POST") {
       return proxyCalendar(request);

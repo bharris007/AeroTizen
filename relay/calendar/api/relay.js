@@ -5,4 +5,5 @@ const handle = createRelay({ env: process.env, fetchImpl: (...args) => fetch(...
 
 export const GET = handle;
 export const POST = handle;
+export const PUT = handle;
 export const OPTIONS = handle;

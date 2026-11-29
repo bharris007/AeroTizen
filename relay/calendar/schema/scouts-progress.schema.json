@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aerotizen-cal.vercel.app/schema/scouts-progress",
+  "title": "Scouts progress",
+  "description": "Daily sync payload for AeroTizen Scouts. Modeled on Scoutbook's youth adventures, ranks and requirements responses, and tolerant of text scraped from those pages. Unknown fields are ignored. Requirements may be omitted until a later sync. PUT /api/scouts/progress accepts this document.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["youth"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "syncStatus": {
+      "description": "The server sets ok on a normal write. Send partial when some adventures were unreadable. seed is reserved for the shipped fallback.",
+      "enum": ["ok", "partial", "seed"]
+    },
+    "syncedAt": {
+      "description": "Ignored on write. The server records the time it accepted the payload.",
+      "type": ["string", "null"]
+    },
+    "youth": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/youth" }
+    }
+  },
+  "$defs": {
+    "youth": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["youthId", "firstName", "ranks"],
+      "properties": {
+        "youthId": { "description": "Scoutbook youth id, as a string.", "type": "string" },
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "ranks": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Oldest first. The TV shows the first rank that is not awarded.",
+          "items": { "$ref": "#/$defs/rank" }
+        }
+      }
+    },
+    "rank": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["rankName", "adventures"],
+      "properties": {
+        "rankId": { "type": "string" },
+        "rankName": { "type": "string" },
+        "percentCompleted": { "$ref": "#/$defs/percent" },
+        "status": { "$ref": "#/$defs/adventureStatus" },
+        "awardedDate": { "$ref": "#/$defs/day" },
+        "electivesRequired": {
+          "description": "How many electives the rank requires. Defaults to 2.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "adventures": { "type": "array", "items": { "$ref": "#/$defs/adventure" } }
+      }
+    },
+    "adventure": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["adventureId", "adventureName"],
+      "properties": {
+        "adventureId": { "description": "Scoutbook adventureId when known. Pins use this id.", "type": "string" },
+        "adventureName": { "type": "string" },
+        "rankId": { "type": "string" },
+        "isRequired": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "percentCompleted": { "$ref": "#/$defs/percent" },
+        "status": { "$ref": "#/$defs/adventureStatus" },
+        "dateCompleted": { "$ref": "#/$defs/day" },
+        "markedDateCompleted": { "$ref": "#/$defs/day" },
+        "leaderApprovedDate": { "$ref": "#/$defs/day" },
+        "awarded": { "type": "boolean" },
+        "awardedDate": { "$ref": "#/$defs/day" },
+        "requirementsHidden": {
+          "description": "True when the real requirements are hidden, as with Archery. The TV shows a placeholder instead of inventing them.",
+          "type": "boolean"
+        },
+        "requirements": { "type": "array", "items": { "$ref": "#/$defs/requirement" } }
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["requirementName"],
+      "properties": {
+        "requirementId": { "type": "string" },
+        "listNumber": { "type": "string" },
+        "requirementNumber": { "type": "string" },
+        "requirementName": {
+          "description": "Full requirement text. Empty when placeholder is true.",
+          "type": "string"
+        },
+        "sortOrder": { "type": "integer" },
+        "isCompleted": { "type": "boolean" },
+        "status": { "enum": ["NotStarted", "Completed", "Approved", "not started", "completed", "approved"] },
+        "dateCompleted": { "$ref": "#/$defs/day" },
+        "leaderApprovedDate": { "$ref": "#/$defs/day" },
+        "placeholder": { "type": "boolean" }
+      }
+    },
+    "percent": {
+      "description": "0–1 as in Scoutbook, or 0–100 from page text. 88 and 0.88 are the same.",
+      "type": ["number", "string"]
+    },
+    "adventureStatus": {
+      "description": "Canonical values are NotStarted, Started, Completed and Awarded. Page words such as 'not started' are accepted.",
+      "type": "string"
+    },
+    "day": {
+      "description": "Calendar day, YYYY-MM-DD. A longer ISO timestamp is trimmed to the day.",
+      "type": "string"
+    }
+  }
+}

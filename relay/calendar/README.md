@@ -3,7 +3,7 @@
 A small Vercel project that lets a phone add calendars to the launcher without typing on
 the TV. Production: <https://aerotizen-cal.vercel.app>. The logic lives in `lib/app.js`
 (`createRelay`) so it can run against an in-memory store in tests; `api/relay.js` wires it
-to Vercel Blob.
+to Vercel Blob. The same project serves Cub Scout progress. See [SCOUTS.md](SCOUTS.md).
 
 ## Pairing
 
@@ -42,7 +42,9 @@ to Vercel Blob.
 
 Production environment variables (never commit them):
 
-- `BLOB_READ_WRITE_TOKEN`: private Vercel Blob store, set by Vercel.
+- `BLOB_READ_WRITE_TOKEN`: private Vercel Blob store, set by Vercel. Scouts progress
+  uses the same store. See [SCOUTS.md](SCOUTS.md) for `SCOUTS_SYNC_SECRET` and
+  `SCOUTS_PINS_TOKEN`.
 - `CALENDAR_TOKEN_KEY`: 32 random bytes, base64, used to encrypt stored sign-ins and
   sign OAuth state. Changing it signs every TV out of Google.
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: a Google OAuth "Web application" client

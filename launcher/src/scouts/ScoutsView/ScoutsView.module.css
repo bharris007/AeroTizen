@@ -1,0 +1,68 @@
+.screen {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  padding: 36px 64px 28px;
+  background: #07090d;
+  color: #f4f6fb;
+  font-family: var(--font-ui, "SamsungOne", "Roboto", Arial, sans-serif);
+}
+
+.top {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 22px;
+}
+
+.title {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 500;
+}
+
+.sync,
+.offline {
+  margin: 0;
+  margin-left: 24px;
+  color: rgba(244, 246, 251, 0.7);
+  font-size: 20px;
+}
+
+.hint {
+  margin: 0;
+  margin-left: auto;
+  color: rgba(244, 246, 251, 0.7);
+  font-size: 20px;
+}
+
+.columns {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.source {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  margin-top: 16px;
+  padding: 0 18px;
+  border-radius: 16px;
+  color: rgba(244, 246, 251, 0.7);
+  font-size: 18px;
+  cursor: pointer;
+
+  &[data-focused="true"] {
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.95);
+  }
+}
+
+.sourceHost {
+  margin-left: 12px;
+  color: #f4f6fb;
+}
