@@ -2,6 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/s/:pair",
+      "destination": "/api/relay?route=spotify/start&pair=:pair"
+    },
+    {
       "source": "/api/:path*",
       "destination": "/api/relay?route=:path*"
     },

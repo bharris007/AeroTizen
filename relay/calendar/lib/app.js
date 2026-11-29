@@ -13,6 +13,7 @@ import {
   revokeToken,
 } from "./google.js";
 import { createScouts } from "./scouts.js";
+import { createSpotify } from "./spotify.js";
 import { createKeys, decryptJson, encryptJson, randomId, signState, verifyState } from "./tokenCrypto.js";
 
 const CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -448,6 +449,8 @@ export const createRelay = ({ env, fetchImpl, now = () => Date.now(), store }) =
     });
   };
 
+  const spotify = createSpotify({ env, fetchImpl, now, store, cryptoKeys, publicUrl });
+
   const route = async (request) => {
     const url = new URL(request.url);
     const parts = (url.searchParams.get("route") || url.pathname.replace(/^\/api\/?/, ""))
@@ -457,6 +460,9 @@ export const createRelay = ({ env, fetchImpl, now = () => Date.now(), store }) =
     const path = parts.join("/");
     if (method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS });
+    }
+    if (parts[0] === "spotify") {
+      return spotify(path, method, url, request);
     }
     if (path === "health" && method === "GET") {
       return json(200, { google: googleReady(), ok: true });

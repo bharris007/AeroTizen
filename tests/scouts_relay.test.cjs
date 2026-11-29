@@ -174,6 +174,13 @@ test("malformed progress is rejected and does not replace the seed", async () =>
   assert.equal(state.progress.youth.length, 2);
 });
 
+test("the live Spotify routes answer and stay unconfigured without a client id", async () => {
+  const { call } = await setup();
+  const health = await (await call("GET", "spotify/health")).json();
+  assert.deepEqual(health, { configured: false, ok: true });
+  assert.equal((await call("GET", "spotify/token")).status, 503);
+});
+
 test("calendar pairing still answers beside the scouts routes", async () => {
   const { call } = await setup();
   const secret = "0123456789abcdef0123456789abcdef";

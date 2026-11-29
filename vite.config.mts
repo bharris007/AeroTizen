@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 
 import preact from "@preact/preset-vite";
+import { readFileSync } from "node:fs";
 import { cp, mkdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,6 +10,7 @@ import type { Plugin } from "vite";
 import { build, defineConfig } from "vite";
 
 import launcherBrowser from "./launcher-browser.json" with { type: "json" };
+import { readScoutsPinsToken } from "./tools/scouts-pins-token.js";
 
 const root = fileURLToPath(new URL("./", import.meta.url));
 const source = path.join(root, "launcher");
@@ -168,11 +170,16 @@ const developmentEntry: Plugin = {
   },
 };
 
+const scoutsPinsToken = readScoutsPinsToken(process.env, () =>
+  readFileSync(path.join(root, "scouts.local.json"), "utf8"),
+);
+
 export default defineConfig(({ mode }) => {
   const output = path.join(root, "dist", outputNames[mode] ?? "launcher");
   return {
     root: source,
     base: "./",
+    define: { "import.meta.env.SCOUTS_PINS_TOKEN": JSON.stringify(scoutsPinsToken) },
     publicDir: false,
     css: {
       transformer: "lightningcss",

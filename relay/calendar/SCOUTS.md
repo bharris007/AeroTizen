@@ -118,8 +118,8 @@ vercel deploy --prod
 
 `BLOB_READ_WRITE_TOKEN` is already set by the connected Blob store. Do not create
 a second store. Generate both secrets as long random strings. The sync secret
-stays with the bot that writes progress. The pins token is what the TV stores
-under **Scouts → Data source**.
+stays with the bot that writes progress. The pins token is baked into the TV
+build, below.
 
 ```sh
 curl -sS -X PUT https://aerotizen-cal.vercel.app/api/scouts/progress \
@@ -135,7 +135,23 @@ Check the result with `curl -sS https://aerotizen-cal.vercel.app/api/scouts/sync
 Build the widget from the repository root, then install it the same way as any
 other local launcher build ([manage installation](../../docs/manage-installation.md)):
 
+The pins token is compiled into the widget, so nobody has to type it with the
+remote. `npm run build` reads it from the `SCOUTS_PINS_TOKEN` environment
+variable, or, if that is unset, from a gitignored `scouts.local.json` in the
+repository root:
+
+```json
+{ "pinsToken": "the same value as SCOUTS_PINS_TOKEN" }
+```
+
+The environment variable wins when both are set. A missing file and an empty
+variable leave the token blank, and pin changes then stay on the TV until one
+is provided. Do not commit `scouts.local.json`.
+
 ```sh
+# either of these, then build
+export SCOUTS_PINS_TOKEN="the relay's pins token"
+# or: printf '%s\n' '{ "pinsToken": "the relay pins token" }' > scouts.local.json
 npm run build
 aerotizen discover
 aerotizen --tv 192.168.4.150 install ./dist/launcher
@@ -148,6 +164,7 @@ prefer whatever `discover` prints if the address has moved again.
 
 The TV's default API address is `https://aerotizen-cal.vercel.app`. It caches the
 last good state, so the seed still shows before the first sync and while the TV
-is offline. The last sync time is on the Scouts screen. Put the pins token in
-**Data source** on that screen (OK on the bottom row) so pin changes are saved
-to the relay. Until then, pins stay on the TV.
+is offline. The last sync time is on the Scouts screen. **Data source** (OK on
+the bottom row) is an override: it starts filled with the token from the build.
+Change it to use a different token. Clear it and press Back to return to the
+token that was built in.

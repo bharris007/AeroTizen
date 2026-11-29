@@ -1,7 +1,8 @@
 import type { Store } from "../shared/state/createStore";
 import { createStore } from "../shared/state/createStore";
 
-import { parseCache, PINS_TOKEN_LIMIT, SCOUTS_CACHE_KEY, type ScoutsStorage, serializeCache } from "./cache";
+import { BUILD_SCOUTS_PINS_TOKEN } from "./buildToken";
+import { effectivePinsToken, parseCache, SCOUTS_CACHE_KEY, type ScoutsStorage, serializeCache } from "./cache";
 import type { ScoutsPins, ScoutsProgress } from "./model";
 import { cleanApiBaseUrl, normalizePins, normalizeProgress } from "./normalize";
 import { togglePin } from "./pins";
@@ -91,7 +92,7 @@ export const createScoutsClient = ({
       publish({
         ...snapshot,
         apiBaseUrl: cleanApiBaseUrl(apiBaseUrl, snapshot.apiBaseUrl),
-        pinsToken: pinsToken.trim().slice(0, PINS_TOKEN_LIMIT),
+        pinsToken: effectivePinsToken(pinsToken, BUILD_SCOUTS_PINS_TOKEN),
       });
       void refresh();
     },
