@@ -452,6 +452,17 @@ test("live full-screen radar unmounts the card so only one radar instance is on 
   expect(liveMaps[0]?.getAttribute("data-radar-chrome")).toBe("full");
   expect(container.querySelector("[data-radar-chrome='card']")).toBeNull();
   expect(container.querySelector("[data-family-overlay='weather']")).not.toBeNull();
+  expect(container.querySelector("[data-family-board]")?.hasAttribute("hidden")).toBe(true);
+
+  for (let step = 0; step < 4; step += 1) {
+    view.state.set({ ...view.state.getSnapshot(), expanded: null });
+    rerender(ui);
+    view.state.set({ ...view.state.getSnapshot(), expanded: "weather" });
+    rerender(ui);
+    expect(container.querySelectorAll("[data-family-radar-map]")).toHaveLength(1);
+    expect(container.querySelector("[data-family-radar-map]")?.getAttribute("data-radar-chrome")).toBe("full");
+    expect(container.querySelector("[data-radar-chrome='card']")).toBeNull();
+  }
 
   view.state.set({ ...view.state.getSnapshot(), expanded: null });
   rerender(

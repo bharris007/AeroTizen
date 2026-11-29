@@ -1,4 +1,5 @@
 import { CloudSun, Radar } from "lucide-preact";
+import { useLayoutEffect, useRef } from "preact/hooks";
 
 import type { TemperatureUnit, TimeFormat } from "../../../contracts/preferences";
 import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
@@ -33,16 +34,37 @@ export const FamilyExpanded = ({
   const focus = useStoreSelector(env.state, (state) => state.calendarFocus);
   const weatherRadar = useStoreSelector(env.state, (state) => state.weatherRadar);
   const weatherFocus = useStoreSelector(env.state, (state) => state.weatherFocus);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  // Tizen's older Chromium can leave a leftover FamilyRadarFull in the overlay
+  // after live is toggled or reopened; keep only the current copy.
+  useLayoutEffect(() => {
+    if (expanded !== "weather") {
+      document.querySelectorAll("[data-family-overlay='weather']").forEach((node) => {
+        node.remove();
+      });
+      return;
+    }
+    const root = overlayRef.current;
+    if (!root) {
+      return;
+    }
+    const copies = root.querySelectorAll("[data-family-expanded='radar']");
+    copies.forEach((node, index) => {
+      if (index < copies.length - 1) {
+        node.remove();
+      }
+    });
+  });
   if (!expanded) {
     return null;
   }
   const weather = weatherRadar ? (
-    <FamilyRadarFull env={env} focus={weatherFocus} forecast={forecast} timeFormat={timeFormat} />
+    <FamilyRadarFull key="live-radar" env={env} focus={weatherFocus} forecast={forecast} timeFormat={timeFormat} />
   ) : (
     <FamilyWeatherFull forecast={forecast} now={now} timeFormat={timeFormat} unit={unit} />
   );
   return (
-    <div class={styles.overlay} data-family-overlay={expanded} role="dialog" aria-modal="true">
+    <div ref={overlayRef} class={styles.overlay} data-family-overlay={expanded} role="dialog" aria-modal="true">
       {expanded === "weather" ? weather : null}
       {expanded === "calendar" ? (
         <FamilyCalendarFull
