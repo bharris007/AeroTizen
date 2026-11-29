@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from "preact/hooks";
+
 import { useStore } from "../../shared/hooks/useStore";
 import type { Translate } from "../../shared/i18n/createTranslations";
 import type { Store } from "../../shared/state/createStore";
@@ -7,6 +9,7 @@ import type { ScoutsControls, ScoutsUiState } from "../createScoutsControls";
 import { ElectivesBoard } from "../ElectivesBoard/ElectivesBoard";
 import { NightSky } from "../NightSky/NightSky";
 import { boardModel, checklistModel, electiveItems, formatSynced } from "../progress";
+import { revealFocused } from "../revealFocused";
 import { SourceEditor } from "../SourceEditor/SourceEditor";
 import { YouthColumn } from "../YouthColumn/YouthColumn";
 
@@ -26,8 +29,25 @@ export const ScoutsView = ({
   translate: Translate;
   ui: Store<ScoutsUiState>;
 }) => {
+  const board = useRef<HTMLDivElement>(null);
   const screen = useStore(ui);
   const data = useStore(client);
+  useLayoutEffect(() => {
+    if (!screen.open || screen.screen !== "board") {
+      return;
+    }
+    const node = board.current?.querySelector('[data-focused="true"]');
+    if (board.current && node instanceof HTMLElement) {
+      const next = revealFocused(
+        board.current.getBoundingClientRect(),
+        node.getBoundingClientRect(),
+        board.current.scrollTop,
+        board.current.scrollLeft,
+      );
+      board.current.scrollTop = next.top;
+      board.current.scrollLeft = next.left;
+    }
+  }, [screen.open, screen.screen, screen.selected]);
   if (!screen.open) {
     return null;
   }
@@ -71,7 +91,7 @@ export const ScoutsView = ({
         </div>
       </div>
       {screen.screen === "board" && (
-        <div class={styles.columns}>
+        <div class={styles.columns} ref={board}>
           {columns.map((column) => (
             <YouthColumn
               key={column.youthId}

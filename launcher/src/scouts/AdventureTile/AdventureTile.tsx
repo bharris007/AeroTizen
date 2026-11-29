@@ -1,4 +1,4 @@
-import { Check } from "lucide-preact";
+import { Check, Pin } from "lucide-preact";
 
 import type { Translate } from "../../shared/i18n/createTranslations";
 import { Icon } from "../../shared/icons/Icon/Icon";
@@ -13,11 +13,13 @@ export const AdventureTile = ({
   item,
   onActivate,
   selected,
+  showPin = false,
   t,
 }: {
   item: AdventureItem;
   onActivate(key: string): void;
   selected: boolean;
+  showPin?: boolean;
   t: Translate;
 }) => {
   const idle = item.percentCompleted <= 0 && !finished(item);
@@ -41,6 +43,11 @@ export const AdventureTile = ({
             <span class={styles.letter}>{item.name.slice(0, 1)}</span>
           )}
         </span>
+        {showPin && item.pinned ? (
+          <span class={styles.pin} data-pinned="true" aria-hidden="true">
+            <Icon icon={Pin} />
+          </span>
+        ) : null}
       </span>
       <span class={styles.name}>{item.name}</span>
       {finished(item) ? (

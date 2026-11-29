@@ -1,3 +1,4 @@
+import { act } from "@testing-library/preact";
 import { expect, test, vi } from "vitest";
 
 import { createTranslations } from "../../shared/i18n/createTranslations";
@@ -47,7 +48,7 @@ const renderScouts = (screen: ScoutsUiState["screen"], extra: Partial<ScoutsUiSt
       ui={ui}
     />,
   );
-  return { controls, view };
+  return { controls, data, view };
 };
 
 test("the board shows both scouts, their ranks and the pinned electives", () => {
@@ -80,4 +81,25 @@ test("a checklist shows the requirement text and a hidden adventure stays a plac
   const archery = renderScouts("checklist", { adventureId: "aol-archery", youthId: "14440047" });
   expect(archery.view.container.textContent ?? "").toContain("Requirements for this adventure are not shown.");
   expect(archery.view.container.querySelector("[data-requirement]")).toBeNull();
+});
+
+test("the picker marks pinned electives and updates the pin when the list changes", async () => {
+  const { data, view } = renderScouts("electives", { selected: "elective:14440047:154", youthId: "14440047" });
+  const pinned = (id: string) => view.container.querySelector('[data-adventure="' + id + '"] [data-pinned="true"]');
+  expect(pinned("154")).toBeTruthy();
+  expect(pinned("160")).toBeTruthy();
+  expect(pinned("aol-archery")).toBeNull();
+  await act(() => {
+    data.set({
+      ...data.getSnapshot(),
+      pins: {
+        schemaVersion: 1,
+        youth: [{ adventureIds: ["160", "aol-archery", "aol-bb-gun", "aol-fishing"], youthId: "14440047" }],
+      },
+    });
+  });
+  expect(pinned("154")).toBeNull();
+  expect(pinned("160")).toBeTruthy();
+  expect(pinned("aol-archery")).toBeTruthy();
+  expect(pinned("aol-fishing")).toBeTruthy();
 });
