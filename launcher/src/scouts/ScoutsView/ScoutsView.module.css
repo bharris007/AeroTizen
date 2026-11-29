@@ -7,62 +7,122 @@
   z-index: 120;
   display: flex;
   flex-direction: column;
-  padding: 36px 64px 28px;
-  background: #07090d;
-  color: #f4f6fb;
+  padding: 48px 96px 36px;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 115%, rgba(255, 120, 40, 0.28), transparent 70%),
+    linear-gradient(180deg, #08121d 0%, #0c1c22 55%, #0e2420 100%);
+  color: #f3ead9;
   font-family: var(--font-ui, "SamsungOne", "Roboto", Arial, sans-serif);
 }
 
 .top {
+  position: relative;
+  z-index: 1;
   display: flex;
-  align-items: baseline;
-  margin-bottom: 22px;
+  align-items: center;
+  height: 72px;
+  margin-bottom: 30px;
 }
 
 .title {
   margin: 0;
-  font-size: 40px;
-  font-weight: 500;
+  font-size: 46px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
 }
 
-.sync,
-.offline {
-  margin: 0;
-  margin-left: 24px;
-  color: rgba(244, 246, 251, 0.7);
-  font-size: 20px;
+.sub {
+  margin: 6px 0 0 20px;
+  color: #9fb0a8;
+  font-size: 26px;
 }
 
-.hint {
-  margin: 0;
+.icons {
+  display: flex;
+  align-items: center;
   margin-left: auto;
-  color: rgba(244, 246, 251, 0.7);
-  font-size: 20px;
+}
+
+.icon,
+.iconOn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 66px;
+  height: 66px;
+  margin-left: 14px;
+  border-radius: 20px;
+
+  svg {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+.icon {
+  color: #7f918a;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.iconOn {
+  color: #1a0f06;
+  background: #ff9a45;
+}
+
+.clock {
+  margin-left: 18px;
+  color: #9fb0a8;
+  font-size: 30px;
+  font-weight: 600;
 }
 
 .columns {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex: 1 1 auto;
   min-height: 0;
 }
 
-.source {
+.foot {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  height: 52px;
   margin-top: 16px;
-  padding: 0 18px;
-  border-radius: 16px;
-  color: rgba(244, 246, 251, 0.7);
-  font-size: 18px;
-  cursor: pointer;
+  color: #8fa199;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.sync {
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
 
   &[data-focused="true"] {
-    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.95);
+    box-shadow: 0 0 0 3px #ff8a3d;
   }
 }
 
-.sourceHost {
-  margin-left: 12px;
-  color: #f4f6fb;
+.dot {
+  width: 12px;
+  height: 12px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: #6fd39a;
+}
+
+.keys {
+  margin-left: auto;
+
+  kbd {
+    margin: 0 8px;
+    padding: 1px 10px;
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    border-radius: 8px;
+    color: #f3ead9;
+    font-family: inherit;
+    font-weight: 600;
+  }
 }

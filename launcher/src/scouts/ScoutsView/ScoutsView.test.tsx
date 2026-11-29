@@ -63,7 +63,8 @@ test("the board shows both scouts, their ranks and the pinned electives", () => 
   expect(text).toContain("Knife Safety");
   expect(text).toContain("Bears on Bikes");
   expect(text).toContain("Waiting for the first sync");
-  expect(text).toContain("aerotizen-cal.vercel.app");
+  expect(text).toContain("Pack 290");
+  expect(text).toContain("+ Add elective");
 });
 
 test("a checklist shows the requirement text and a hidden adventure stays a placeholder", () => {
@@ -71,7 +72,7 @@ test("a checklist shows the requirement text and a hidden adventure stays a plac
   const bikesText = bikes.view.container.textContent ?? "";
   expect(bikesText).toContain("Show how to properly wear a bicycle helmet.");
   expect(bikesText).toContain("Demonstrate how to operate brakes.");
-  expect(bikes.view.getByText("View only")).toBeTruthy();
+  expect(bikesText).toContain("View only");
   expect(bikes.view.container.querySelector('[data-requirement="5"]')?.getAttribute("data-status")).toBe("Completed");
   bikes.view.unmount();
 

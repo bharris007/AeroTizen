@@ -22,18 +22,18 @@ test("the working rank skips an awarded rank and counts finished electives", () 
 });
 
 test("a checklist keeps requirement text and treats hidden adventures as placeholders", () => {
-  const bikes = checklistModel(SCOUTS_SEED_PROGRESS, "14440049", "118");
+  const bikes = checklistModel(SCOUTS_SEED_PROGRESS, SCOUTS_SEED_PINS, "14440049", "118");
   expect(bikes?.name).toBe("Bears on Bikes");
   expect(bikes?.requirements[0].requirementName).toBe("Show how to properly wear a bicycle helmet.");
   expect(bikes?.requirements[4]).toMatchObject({ dateCompleted: "2026-11-27", status: "Completed" });
   expect(bikes?.hidden).toBe(false);
   expect(bikes?.pending).toBe(false);
 
-  const archery = checklistModel(SCOUTS_SEED_PROGRESS, "14440047", "aol-archery");
+  const archery = checklistModel(SCOUTS_SEED_PROGRESS, SCOUTS_SEED_PINS, "14440047", "aol-archery");
   expect(archery?.hidden).toBe(true);
   expect(archery?.requirements).toEqual([]);
 
-  const cycling = checklistModel(SCOUTS_SEED_PROGRESS, "14440047", "154");
+  const cycling = checklistModel(SCOUTS_SEED_PROGRESS, SCOUTS_SEED_PINS, "14440047", "154");
   expect(cycling?.pending).toBe(true);
 });
 

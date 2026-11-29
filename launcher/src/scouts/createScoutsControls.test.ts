@@ -63,7 +63,7 @@ test("arrows open a checklist and Back closes it without changing a requirement"
   const { KEY } = launcherConfig;
   press(controls, KEY.RIGHT);
   press(controls, KEY.RIGHT);
-  press(controls, KEY.RIGHT);
+  press(controls, KEY.DOWN);
   press(controls, KEY.DOWN);
   press(controls, KEY.DOWN);
   press(controls, KEY.ENTER);

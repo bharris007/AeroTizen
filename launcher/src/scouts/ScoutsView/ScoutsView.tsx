@@ -5,11 +5,15 @@ import { AdventureChecklist } from "../AdventureChecklist/AdventureChecklist";
 import type { ScoutsClient } from "../createScoutsClient";
 import type { ScoutsControls, ScoutsUiState } from "../createScoutsControls";
 import { ElectivesBoard } from "../ElectivesBoard/ElectivesBoard";
-import { boardModel, checklistModel, electiveItems, endpointHost, formatSyncTime } from "../progress";
+import { NightSky } from "../NightSky/NightSky";
+import { boardModel, checklistModel, electiveItems, formatSynced } from "../progress";
 import { SourceEditor } from "../SourceEditor/SourceEditor";
 import { YouthColumn } from "../YouthColumn/YouthColumn";
 
 import styles from "./ScoutsView.module.css";
+
+const clockLabel = (language: string) =>
+  new Intl.DateTimeFormat(language, { hour: "numeric", minute: "2-digit" }).format(new Date());
 
 export const ScoutsView = ({
   client,
@@ -29,13 +33,15 @@ export const ScoutsView = ({
   }
   const language = document.documentElement.lang || "en";
   const columns = boardModel(data.progress, data.pins);
+  const active = columns.find((column) => column.youthId === screen.youthId);
   const checklist =
     screen.screen === "checklist" && screen.youthId && screen.adventureId
-      ? checklistModel(data.progress, screen.youthId, screen.adventureId)
+      ? checklistModel(data.progress, data.pins, screen.youthId, screen.adventureId)
       : null;
   const electives =
     screen.screen === "electives" && screen.youthId ? electiveItems(data.progress, data.pins, screen.youthId) : [];
-  const electiveName = columns.find((column) => column.youthId === screen.youthId)?.firstName ?? "";
+  const synced = formatSynced(data.progress.syncedAt, language, Date.now());
+  const subtitle = checklist === null ? translate("scouts.pack") : checklist.firstName + " · " + checklist.rankName;
   return (
     <div
       id="scouts"
@@ -44,19 +50,25 @@ export const ScoutsView = ({
       aria-label={translate("scouts.title")}
       data-scouts-screen={screen.screen}
     >
+      <NightSky />
       <div class={styles.top}>
         <h1 class={styles.title}>{translate("scouts.title")}</h1>
-        <p
-          class={styles.sync}
-          data-scouts-sync={data.progress.syncStatus}
-          data-offline={data.offline ? "true" : "false"}
-        >
-          {data.progress.syncedAt
-            ? translate("scouts.lastSynced", { time: formatSyncTime(data.progress.syncedAt, language) })
-            : translate("scouts.notSynced")}
-        </p>
-        {data.offline && data.progress.syncedAt ? <p class={styles.offline}>{translate("scouts.offline")}</p> : null}
-        <p class={styles.hint}>{translate("scouts.exit")}</p>
+        <p class={styles.sub}>{subtitle}</p>
+        <div class={styles.icons} aria-hidden="true">
+          <span class={styles.icon}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+              <path d="M12 3 7.2 9h3.2L6 15h3l-4 6h14l-4-6h3l-4.4-6H16z" />
+              <path d="m12 2 .7 1.4 1.6.2-1.2 1 .4 1.6L12 5.4 10.5 6.2l.4-1.6-1.2-1 1.6-.2z" />
+            </svg>
+          </span>
+          <span class={styles.iconOn}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+              <path d="M12 3 3 20h18L12 3Z" />
+              <path d="M12 10 8.2 20M12 10 15.8 20" />
+            </svg>
+          </span>
+          <span class={styles.clock}>{clockLabel(language)}</span>
+        </div>
       </div>
       {screen.screen === "board" && (
         <div class={styles.columns}>
@@ -74,7 +86,7 @@ export const ScoutsView = ({
       {screen.screen === "electives" && (
         <ElectivesBoard
           items={electives}
-          name={electiveName}
+          name={active?.firstName ?? ""}
           selected={screen.selected}
           t={translate}
           onActivate={controls.activate}
@@ -93,17 +105,46 @@ export const ScoutsView = ({
           onToken={(value) => controls.setDraft(screen.draftAddress, value)}
         />
       )}
-      {screen.screen === "board" && (
+      <div class={styles.foot}>
         <div
-          class={styles.source}
-          role="button"
-          data-focused={screen.selected === "source" ? "true" : undefined}
-          onClick={() => controls.activate("source")}
+          class={styles.sync}
+          role={screen.screen === "board" ? "button" : undefined}
+          data-scouts-sync={data.progress.syncStatus}
+          data-offline={data.offline ? "true" : "false"}
+          data-focused={screen.screen === "board" && screen.selected === "source" ? "true" : undefined}
+          onClick={screen.screen === "board" ? () => controls.activate("source") : undefined}
         >
-          <span>{translate("scouts.source")}</span>
-          <span class={styles.sourceHost}>{endpointHost(data.apiBaseUrl)}</span>
+          <span class={styles.dot} aria-hidden="true" />
+          <span>
+            {synced.time ? translate(synced.key, { time: synced.time }) : translate(synced.key)}
+            {data.offline && data.progress.syncedAt ? " · " + translate("scouts.offline") : ""}
+            {screen.screen === "checklist" ? " · " + translate("scouts.viewOnly") : ""}
+          </span>
         </div>
-      )}
+        <div class={styles.keys}>
+          {screen.screen === "checklist" ? (
+            <span>
+              <kbd>{translate("scouts.keyBack")}</kbd>
+              {translate("scouts.hintBackTo")}
+              {checklist?.pinned ? (
+                <span>
+                  <kbd>{translate("scouts.keyHold")}</kbd>
+                  {translate("scouts.hintUnpin")}
+                </span>
+              ) : null}
+            </span>
+          ) : (
+            <span>
+              <kbd>{translate("scouts.keyOk")}</kbd>
+              {translate("scouts.hintOpen")}
+              <kbd>{translate("scouts.keyHold")}</kbd>
+              {translate("scouts.hintPin")}
+              <kbd>{translate("scouts.keyBack")}</kbd>
+              {translate("scouts.hintExit")}
+            </span>
+          )}
+        </div>
+      </div>
     </div>
   );
 };

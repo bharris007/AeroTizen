@@ -38,7 +38,7 @@ test("Scouts opens from the header and a requirement list stays view only", asyn
   await test.step("the remote opens Bears on Bikes and cannot check a requirement", async () => {
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowDown");
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");

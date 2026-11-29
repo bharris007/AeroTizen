@@ -2,7 +2,7 @@ export const ELECTIVE_COLUMNS = 4;
 export const SOURCE_ADDRESS_KEY = "source-address";
 export const SOURCE_KEY = "source";
 export const SOURCE_TOKEN_KEY = "source-token";
-export const TILE_COLUMNS = 3;
+export const TILE_COLUMNS = 2;
 
 export interface NavCell {
   readonly column: number;
@@ -56,12 +56,23 @@ export const boardCells = (columns: readonly BoardColumn[]): readonly NavCell[] 
         youthIndex,
       });
     });
-    column.pinnedKeys.forEach((key, index) => {
-      cells.push({ column: index, key, row: requiredRows, youthIndex });
+    const electiveKeys = column.pinnedKeys.concat(column.allKey);
+    electiveKeys.forEach((key, index) => {
+      cells.push({
+        column: index % TILE_COLUMNS,
+        key,
+        row: requiredRows + Math.floor(index / TILE_COLUMNS),
+        youthIndex,
+      });
     });
-    cells.push({ column: 0, key: column.allKey, row: requiredRows + 1, youthIndex });
   });
-  cells.push({ column: 0, key: SOURCE_KEY, row: requiredRows + 2, youthIndex: 0 });
+  let lastRow = requiredRows;
+  for (const cell of cells) {
+    if (cell.row > lastRow) {
+      lastRow = cell.row;
+    }
+  }
+  cells.push({ column: 0, key: SOURCE_KEY, row: lastRow + 1, youthIndex: 0 });
   return cells;
 };
 
