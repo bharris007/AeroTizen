@@ -108,30 +108,39 @@ test("moves from the header to Family and between its columns", () => {
   expect(home.state.getSnapshot()).toMatchObject({ page: "family", selected: "family-tab" });
 });
 
-test("the Christmas shortcut sits between the gear and the tabs and opens Christmas Mode", () => {
+test("the Scouts shortcut sits beside Christmas and opens the Scouts screen", () => {
   const home = controller();
-  const open = vi.fn();
-  window.Christmas = { close() {}, isOpen: () => false, open };
+  const openChristmas = vi.fn();
+  const openScouts = vi.fn();
+  window.Christmas = { close() {}, isOpen: () => false, open: openChristmas };
+  window.Scouts = { close() {}, isOpen: () => false, open: openScouts };
   try {
     home.bridge.focus();
     press(home, KEY.UP);
     press(home, KEY.UP);
     expect(home.state.getSnapshot().selected).toBe("family-tab");
     press(home, KEY.LEFT);
+    expect(home.state.getSnapshot().selected).toBe("scouts-shortcut");
+    press(home, KEY.LEFT);
     expect(home.state.getSnapshot().selected).toBe("christmas-shortcut");
     press(home, KEY.LEFT);
     expect(home.state.getSnapshot().selected).toBe("gear");
     press(home, KEY.RIGHT);
     expect(home.state.getSnapshot().selected).toBe("christmas-shortcut");
-
     ok(home);
-    expect(open).toHaveBeenCalledOnce();
-    expect(home.state.getSnapshot()).toMatchObject({ page: "family", selected: "christmas-shortcut" });
+    expect(openChristmas).toHaveBeenCalledOnce();
+
+    press(home, KEY.RIGHT);
+    expect(home.state.getSnapshot().selected).toBe("scouts-shortcut");
+    ok(home);
+    expect(openScouts).toHaveBeenCalledOnce();
+    expect(home.state.getSnapshot()).toMatchObject({ page: "family", selected: "scouts-shortcut" });
 
     press(home, KEY.RIGHT);
     expect(home.state.getSnapshot().selected).toBe("family-tab");
   } finally {
     window.Christmas = undefined;
+    window.Scouts = undefined;
   }
 });
 

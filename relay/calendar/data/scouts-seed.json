@@ -1,0 +1,535 @@
+{
+  "pins": {
+    "schemaVersion": 1,
+    "youth": [
+      {
+        "adventureIds": ["154", "160"],
+        "youthId": "14440047"
+      },
+      {
+        "adventureIds": ["118"],
+        "youthId": "14440049"
+      }
+    ]
+  },
+  "progress": {
+    "schemaVersion": 1,
+    "syncStatus": "seed",
+    "syncedAt": null,
+    "youth": [
+      {
+        "firstName": "Huck",
+        "ranks": [
+          {
+            "adventures": [],
+            "electivesRequired": 2,
+            "percentCompleted": 1,
+            "rankId": "webelos",
+            "rankName": "Webelos",
+            "status": "Awarded",
+            "awardedDate": "2026-05-04"
+          },
+          {
+            "adventures": [
+              {
+                "adventureId": "151",
+                "adventureName": "Bobcat (AOL)",
+                "isRequired": true,
+                "percentCompleted": 0.88,
+                "sortOrder": 1,
+                "status": "Started"
+              },
+              {
+                "adventureId": "64",
+                "adventureName": "Outdoor Adventurer",
+                "isRequired": true,
+                "percentCompleted": 1,
+                "sortOrder": 2,
+                "status": "Awarded"
+              },
+              {
+                "adventureId": "162",
+                "adventureName": "Personal Fitness",
+                "isRequired": true,
+                "percentCompleted": 0.75,
+                "sortOrder": 3,
+                "status": "Started"
+              },
+              {
+                "adventureId": "aol-citizenship",
+                "adventureName": "Citizenship",
+                "isRequired": true,
+                "percentCompleted": 1,
+                "sortOrder": 4,
+                "status": "Awarded"
+              },
+              {
+                "adventureId": "aol-first-aid",
+                "adventureName": "First Aid",
+                "isRequired": true,
+                "percentCompleted": 0,
+                "sortOrder": 5,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "aol-duty-to-god",
+                "adventureName": "Duty to God",
+                "isRequired": true,
+                "percentCompleted": 0,
+                "sortOrder": 6,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "aol-archery",
+                "adventureName": "Archery",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 7,
+                "status": "NotStarted",
+                "requirementsHidden": true,
+                "requirements": [
+                  {
+                    "isCompleted": false,
+                    "placeholder": true,
+                    "requirementName": "",
+                    "requirementNumber": "1",
+                    "sortOrder": 1,
+                    "status": "NotStarted"
+                  }
+                ]
+              },
+              {
+                "adventureId": "aol-bb-gun",
+                "adventureName": "BB Gun",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 8,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "aol-champions-for-nature",
+                "adventureName": "Champions for Nature",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 9,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "154",
+                "adventureName": "Cycling",
+                "isRequired": false,
+                "percentCompleted": 0.28,
+                "sortOrder": 10,
+                "status": "Started"
+              },
+              {
+                "adventureId": "75",
+                "adventureName": "Engineer",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 11,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "aol-estimations",
+                "adventureName": "Estimations",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 12,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "aol-fishing",
+                "adventureName": "Fishing",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 13,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "aol-high-tech-outdoors",
+                "adventureName": "High Tech Outdoors",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 14,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "aol-into-the-wild",
+                "adventureName": "Into the Wild",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 15,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "aol-into-the-woods",
+                "adventureName": "Into the Woods",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 16,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "160",
+                "adventureName": "Knife Safety",
+                "isRequired": false,
+                "percentCompleted": 1,
+                "sortOrder": 17,
+                "status": "Awarded"
+              },
+              {
+                "adventureId": "aol-paddle-craft",
+                "adventureName": "Paddle Craft",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 18,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "aol-race-time",
+                "adventureName": "Race Time",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 19,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "aol-slingshot",
+                "adventureName": "Slingshot",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 20,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "aol-summertime-fun",
+                "adventureName": "Summertime Fun",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 21,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "aol-swimming",
+                "adventureName": "Swimming",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 22,
+                "status": "NotStarted"
+              }
+            ],
+            "electivesRequired": 2,
+            "percentCompleted": 0.25,
+            "rankId": "arrow-of-light",
+            "rankName": "Arrow of Light",
+            "status": "Started"
+          }
+        ],
+        "youthId": "14440047"
+      },
+      {
+        "firstName": "Jonah",
+        "ranks": [
+          {
+            "adventures": [],
+            "electivesRequired": 2,
+            "percentCompleted": 1,
+            "rankId": "wolf",
+            "rankName": "Wolf",
+            "status": "Awarded",
+            "awardedDate": "2026-05-04"
+          },
+          {
+            "adventures": [
+              {
+                "adventureId": "119",
+                "adventureName": "Bobcat (Bear)",
+                "isRequired": true,
+                "percentCompleted": 0.88,
+                "sortOrder": 1,
+                "status": "Started"
+              },
+              {
+                "adventureId": "115",
+                "adventureName": "Bear Habitat",
+                "isRequired": true,
+                "percentCompleted": 1,
+                "sortOrder": 2,
+                "status": "Awarded"
+              },
+              {
+                "adventureId": "bear-strong",
+                "adventureName": "Bear Strong",
+                "isRequired": true,
+                "percentCompleted": 1,
+                "sortOrder": 3,
+                "status": "Awarded"
+              },
+              {
+                "adventureId": "bear-paws-for-action",
+                "adventureName": "Paws for Action",
+                "isRequired": true,
+                "percentCompleted": 0,
+                "sortOrder": 4,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "bear-standing-tall",
+                "adventureName": "Standing Tall",
+                "isRequired": true,
+                "percentCompleted": 0,
+                "sortOrder": 5,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "bear-fellowship",
+                "adventureName": "Fellowship",
+                "isRequired": true,
+                "percentCompleted": 0,
+                "sortOrder": 6,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "118",
+                "adventureName": "Bears on Bikes",
+                "isRequired": false,
+                "percentCompleted": 0.14,
+                "sortOrder": 7,
+                "status": "Started",
+                "requirements": [
+                  {
+                    "isCompleted": false,
+                    "requirementId": "118-1",
+                    "requirementName": "Show how to properly wear a bicycle helmet.",
+                    "requirementNumber": "1",
+                    "sortOrder": 1,
+                    "status": "NotStarted"
+                  },
+                  {
+                    "isCompleted": false,
+                    "requirementId": "118-2",
+                    "requirementName": "Decide what you should wear when riding the bike.",
+                    "requirementNumber": "2",
+                    "sortOrder": 2,
+                    "status": "NotStarted"
+                  },
+                  {
+                    "isCompleted": false,
+                    "requirementId": "118-3",
+                    "requirementName": "Demonstrate proper hand signals.",
+                    "requirementNumber": "3",
+                    "sortOrder": 3,
+                    "status": "NotStarted"
+                  },
+                  {
+                    "isCompleted": false,
+                    "requirementId": "118-4",
+                    "requirementName": "Demonstrate how to adjust saddle height.",
+                    "requirementNumber": "4",
+                    "sortOrder": 4,
+                    "status": "NotStarted"
+                  },
+                  {
+                    "isCompleted": true,
+                    "requirementId": "118-5",
+                    "requirementName": "Demonstrate how to operate brakes.",
+                    "requirementNumber": "5",
+                    "sortOrder": 5,
+                    "status": "Completed",
+                    "dateCompleted": "2026-11-27"
+                  },
+                  {
+                    "isCompleted": false,
+                    "requirementId": "118-6",
+                    "requirementName": "Learn how to use a pump to inflate the tires. Discuss why riding with low-pressure or flat tires is unsafe and can cause damage to your bike.",
+                    "requirementNumber": "6",
+                    "sortOrder": 6,
+                    "status": "NotStarted"
+                  },
+                  {
+                    "isCompleted": false,
+                    "requirementId": "118-7",
+                    "requirementName": "With your family, den, or pack, follow the buddy system and go on a 30-minute bike ride.",
+                    "requirementNumber": "7",
+                    "sortOrder": 7,
+                    "status": "NotStarted"
+                  }
+                ]
+              },
+              {
+                "adventureId": "bear-a-bear-goes-fishing",
+                "adventureName": "A Bear Goes Fishing",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 8,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "112",
+                "adventureName": "Archery",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 9,
+                "status": "NotStarted",
+                "requirementsHidden": true,
+                "requirements": [
+                  {
+                    "isCompleted": false,
+                    "placeholder": true,
+                    "requirementName": "",
+                    "requirementNumber": "1",
+                    "sortOrder": 1,
+                    "status": "NotStarted"
+                  }
+                ]
+              },
+              {
+                "adventureId": "bear-bb",
+                "adventureName": "BB (Bears)",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 10,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "bear-balancing-bears",
+                "adventureName": "Balancing Bears",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 11,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "bear-baloo-the-builder",
+                "adventureName": "Baloo the Builder",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 12,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "bear-bears-afloat",
+                "adventureName": "Bears Afloat",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 13,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "bear-champions-for-nature",
+                "adventureName": "Champions for Nature (Bear)",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 14,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "bear-chef-tech",
+                "adventureName": "Chef Tech",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 15,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "bear-critter-care",
+                "adventureName": "Critter Care",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 16,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "bear-forensics",
+                "adventureName": "Forensics",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 17,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "bear-lets-camp",
+                "adventureName": "Let's Camp (Bear)",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 18,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "bear-marble-madness",
+                "adventureName": "Marble Madness",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 19,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "bear-race-time",
+                "adventureName": "Race Time (Bear)",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 20,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "bear-roaring-laughter",
+                "adventureName": "Roaring Laughter",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 21,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "bear-salmon-run",
+                "adventureName": "Salmon Run",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 22,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "bear-slingshot",
+                "adventureName": "Slingshot (Bear)",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 23,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "bear-summertime-fun",
+                "adventureName": "Summertime Fun (Bear)",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 24,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "bear-super-science",
+                "adventureName": "Super Science",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 25,
+                "status": "NotStarted"
+              },
+              {
+                "adventureId": "bear-whittling",
+                "adventureName": "Whittling",
+                "isRequired": false,
+                "percentCompleted": 0,
+                "sortOrder": 26,
+                "status": "NotStarted"
+              }
+            ],
+            "electivesRequired": 2,
+            "percentCompleted": 0.25,
+            "rankId": "bear",
+            "rankName": "Bear",
+            "status": "Started"
+          }
+        ],
+        "youthId": "14440049"
+      }
+    ]
+  }
+}

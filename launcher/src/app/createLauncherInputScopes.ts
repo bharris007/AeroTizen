@@ -6,11 +6,12 @@ interface KeyTargets {
   fireplace: RemoteKeyHandler;
   home: Pick<HomeBridge, "inputScope">;
   inputs: RemoteKeyHandler;
+  scouts: RemoteKeyHandler;
   settings: Pick<SettingsBridge, "inputScope">;
 }
 
 // Existing screen controllers remain adapters while their controls adopt scoped actions.
-export const createLauncherInputScopes = ({ christmas, fireplace, home, inputs, settings }: KeyTargets) => {
+export const createLauncherInputScopes = ({ christmas, fireplace, home, inputs, scouts, settings }: KeyTargets) => {
   const overlay = (handler: RemoteKeyHandler) =>
     createInputScope({
       isActive: handler.isActive,
@@ -18,9 +19,18 @@ export const createLauncherInputScopes = ({ christmas, fireplace, home, inputs, 
       handle(event) {
         if (event.phase === "down") {
           handler.keydown(event.code, event.nativeEvent);
+        } else {
+          handler.keyup?.(event.code);
         }
         return "native";
       },
     });
-  return [overlay(christmas), overlay(fireplace), overlay(inputs), settings.inputScope, home.inputScope];
+  return [
+    overlay(scouts),
+    overlay(christmas),
+    overlay(fireplace),
+    overlay(inputs),
+    settings.inputScope,
+    home.inputScope,
+  ];
 };

@@ -9,6 +9,7 @@ dist/
 *.tpk
 *.p12
 password.txt
+scouts.local.json
 device-profile.xml
 node_modules/
 test-results/
