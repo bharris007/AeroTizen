@@ -4,9 +4,11 @@ import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
 import { HeaderStatus } from "../../../status/HeaderStatus/HeaderStatus";
+import { HOME_CHRISTMAS_TOUCH } from "../../christmasTouch";
 import type { HomeEnvironment } from "../../types";
 import { ChristmasTreeIcon } from "../ChristmasTreeIcon/ChristmasTreeIcon";
 import { HeaderFocusIndicator } from "../HeaderFocusIndicator/HeaderFocusIndicator";
+import { HomeChristmasLights } from "../HomeChristmasLights/HomeChristmasLights";
 import { HomeControl } from "../HomeControl/HomeControl";
 import { ScoutsTentIcon } from "../ScoutsTentIcon/ScoutsTentIcon";
 
@@ -26,6 +28,7 @@ export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
       data-expanded={settings.clockLayout === "custom" ? "true" : "false"}
       aria-hidden={!active}
     >
+      {HOME_CHRISTMAS_TOUCH && <HomeChristmasLights />}
       <div class={styles.shortcuts} data-header-shortcuts>
         <HeaderFocusIndicator env={env} theme={settings.theme} />
         <HomeControl
