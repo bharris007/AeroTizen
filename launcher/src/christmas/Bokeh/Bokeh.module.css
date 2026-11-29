@@ -1,18 +1,3 @@
-@keyframes drift {
-  from {
-    transform: translate3d(0, 0, 0);
-    opacity: 0.55;
-  }
-  50% {
-    transform: translate3d(18px, -26px, 0);
-    opacity: 1;
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-    opacity: 0.55;
-  }
-}
-
 .bokeh {
   position: absolute;
   top: 0;
@@ -26,6 +11,4 @@
 .light {
   position: absolute;
   border-radius: 50%;
-  animation: drift ease-in-out infinite;
-  will-change: transform, opacity;
 }

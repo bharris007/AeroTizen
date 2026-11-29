@@ -90,6 +90,11 @@
   height: 68px;
   border-radius: 50%;
   background: radial-gradient(circle closest-side, var(--bulb-glow) 0%, rgba(0, 0, 0, 0) 100%);
+}
+
+.pulseA,
+.pulseB,
+.pulseC {
   animation: pulse ease-in-out infinite;
   will-change: opacity;
 }

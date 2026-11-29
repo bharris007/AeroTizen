@@ -7,6 +7,8 @@ const SWAG_COUNT = 5;
 const ANCHOR_Y_PX = 6;
 const SAG_PX = 58;
 const BULBS_PER_SWAG = 8;
+// Each pulsing glow is its own compositor layer on the TV, so most bulbs glow steadily.
+const PULSE_EVERY = 4;
 const SWAG_WIDTH_PX = STAGE_WIDTH_PX / SWAG_COUNT;
 
 const COLOURS = [styles.ruby, styles.gold, styles.emerald, styles.ivory];
@@ -56,7 +58,7 @@ const BULBS = flatMap(
           top: spot.y.toFixed(0) + "px",
           transform: "rotate(" + (spot.slopeDeg * 0.6).toFixed(1) + "deg)",
         },
-        glowClass: styles.glow + " " + PULSES[(order * 2) % PULSES.length],
+        glowClass: styles.glow + (order % PULSE_EVERY === 0 ? " " + PULSES[(order / PULSE_EVERY) % PULSES.length] : ""),
         glowStyle: { animationDelay: (-(order % 7) * 0.45).toFixed(2) + "s" },
       };
     }),

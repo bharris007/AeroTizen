@@ -33,10 +33,10 @@ test("Christmas Mode opens from the Settings badge and is driven entirely by the
   const mode = page.locator("#christmas-mode");
   await expect(mode).toBeVisible();
   await expect(page.locator("#editor")).toBeHidden();
-  await expect(mode.locator('[data-christmas-countdown="countdown"]')).toBeVisible();
+  await expect(mode.locator("[data-christmas-bingo]")).toBeVisible();
   await expect(mode.locator('[role="tab"]')).toHaveCount(0);
 
-  await test.step("the countdown typography renders from the packaged fonts", async () => {
+  await test.step("the Christmas typography renders from the packaged fonts", async () => {
     const loaded = await page.evaluate(async () => {
       const fonts = ['italic 400 64px "Playfair Display"', '300 64px "Jost"'];
       const faces = await Promise.all(fonts.map((font) => document.fonts.load(font, "Merry 0123")));
@@ -45,16 +45,21 @@ test("Christmas Mode opens from the Settings badge and is driven entirely by the
     expect(loaded).toEqual([["Playfair Display loaded"], ["Jost loaded"]]);
   });
 
-  await test.step("OK on the Bingo button opens the card and Back returns to the countdown", async () => {
-    const button = mode.locator("[data-christmas-bingo-button]");
-    await page.keyboard.press("ArrowLeft");
-    await expect(button).toHaveAttribute("data-focused", "true");
+  await test.step("the top-right switch flips between Bingo and the countdown in place", async () => {
+    await page.keyboard.press("ArrowUp");
+    await expect(mode.locator('[data-christmas-view-switch="countdown"] [role="button"]')).toHaveAttribute(
+      "data-focused",
+      "true",
+    );
+    await page.keyboard.press("Enter");
+    await expect(mode.locator('[data-christmas-countdown="countdown"]')).toBeVisible();
+    await expect(mode.locator("[data-christmas-bingo]")).toHaveCount(0);
+    await expect(mode.locator('[data-christmas-view-switch="bingo"] [role="button"]')).toHaveAttribute(
+      "data-focused",
+      "true",
+    );
     await page.keyboard.press("Enter");
     await expect(mode.locator("[data-christmas-bingo]")).toBeVisible();
-    await expect(mode.locator('[data-christmas-countdown="countdown"]')).toHaveCount(0);
-    await page.keyboard.press("Escape");
-    await expect(mode.locator('[data-christmas-countdown="countdown"]')).toBeVisible();
-    await expect(button).toHaveAttribute("data-focused", "true");
   });
 
   await page.keyboard.press("Escape");
@@ -63,7 +68,7 @@ test("Christmas Mode opens from the Settings badge and is driven entirely by the
   expect(await page.evaluate(() => window.Christmas.isOpen())).toBe(false);
 });
 
-test("the header Christmas icon sits between the gear and Scouts and opens the countdown", async ({ page }) => {
+test("the header Christmas icon sits between the gear and Scouts and opens Bingo", async ({ page }) => {
   await page.goto("/");
   await page.waitForFunction(() => window.AeroTizen?.settingsUi && window.Christmas);
   const icon = page.locator("#christmas-shortcut");
@@ -88,8 +93,8 @@ test("the header Christmas icon sits between the gear and Scouts and opens the c
 
   const mode = page.locator("#christmas-mode");
   await expect(mode).toBeVisible();
-  await expect(mode.locator("[data-christmas-unit]")).toHaveCount(3);
-  await expect(mode.locator('[data-christmas-unit="seconds"]')).toHaveCount(0);
+  await expect(mode.locator("[data-christmas-bingo] h1")).toHaveText("Play Christmas Bingo");
+  await expect(mode.locator("[data-christmas-countdown]")).toHaveCount(0);
 
   await page.keyboard.press("Escape");
   await expect(mode).toBeHidden();

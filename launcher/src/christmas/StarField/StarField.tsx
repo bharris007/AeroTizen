@@ -5,7 +5,7 @@ import styles from "./StarField.module.css";
 const SKY_WIDTH = 1920;
 const SKY_HEIGHT = 680;
 const STILL_STAR_COUNT = 140;
-const TWINKLE_STAR_COUNT = 22;
+const TWINKLE_STAR_COUNT = 8;
 const TWINKLES = [styles.twinkleA, styles.twinkleB, styles.twinkleC];
 
 // Most stars are painted once into a single SVG; only a few twinkle, because each

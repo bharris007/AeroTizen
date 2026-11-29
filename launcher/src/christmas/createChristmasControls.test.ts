@@ -40,11 +40,9 @@ const createHarness = (start = new Date(2026, 11, 20, 19, 0), saved: Record<stri
       });
   };
   const bingo = () => controls.state.getSnapshot().bingo;
-  const openCard = () => {
-    controls.open();
-    controls.select();
-    controls.select();
-  };
+  const openCard = () => controls.open();
+  const screen = () => controls.state.getSnapshot().screen;
+  const switchFocused = () => controls.state.getSnapshot().switchFocused;
   // Moves from the top-left square, then presses OK.
   const check = (index: number) => {
     const row = Math.floor(index / 5);
@@ -64,23 +62,48 @@ const createHarness = (start = new Date(2026, 11, 20, 19, 0), saved: Record<stri
     }
     controls.select();
   };
-  return { advance, bingo, check, controls, openCard, pending, values, setNow: (date: Date) => (now = date.getTime()) };
+  return {
+    advance,
+    bingo,
+    check,
+    controls,
+    openCard,
+    pending,
+    screen,
+    switchFocused,
+    values,
+    setNow: (date: Date) => (now = date.getTime()),
+  };
 };
 
-test("OK first shows the countdown's Bingo button, then opens the card; Back returns, then exits", () => {
-  const { bingo, controls } = createHarness();
+test("Bingo opens first; Up from the top row reaches the switch, OK flips screens in place, Back exits", () => {
+  const { bingo, controls, screen, switchFocused } = createHarness();
   controls.open();
-  expect(controls.state.getSnapshot().bingoButtonFocused).toBe(false);
+  expect(screen()).toBe("bingo");
+  expect(bingo()).toMatchObject({ focus: 0, checked: [] });
+  controls.move("right");
+  controls.move("up");
+  expect(switchFocused()).toBe(true);
+  controls.move("right");
+  expect(switchFocused()).toBe(true);
+  controls.move("down");
+  expect(switchFocused()).toBe(false);
+  expect(bingo()?.focus).toBe(1);
+
+  controls.move("up");
   controls.select();
-  expect(controls.state.getSnapshot().bingoButtonFocused).toBe(true);
-  expect(bingo()).toBeNull();
+  expect(screen()).toBe("countdown");
+  expect(switchFocused()).toBe(true);
+  controls.move("left");
   controls.select();
-  expect(bingo()).toMatchObject({ focus: 0, checked: [], glowing: [] });
-  controls.back();
-  expect(bingo()).toBeNull();
-  expect(controls.state.getSnapshot()).toMatchObject({ open: true, bingoButtonFocused: true });
+  expect(screen()).toBe("bingo");
+  expect(switchFocused()).toBe(true);
+  controls.select();
   controls.back();
   expect(controls.isOpen()).toBe(false);
+
+  controls.open();
+  expect(controls.state.getSnapshot()).toMatchObject({ screen: "bingo", switchFocused: false });
 });
 
 test("checking a square saves it for the season and a second OK undoes it", () => {
@@ -96,7 +119,7 @@ test("checking a square saves it for the season and a second OK undoes it", () =
   expect(bingo()?.checked).toEqual([]);
 });
 
-test("a completed line glows for this visit only; reopening keeps the checks without the glow", () => {
+test("a completed line glows for this visit, even past the countdown; reopening keeps checks without glow", () => {
   const { bingo, check, controls, openCard, values } = createHarness();
   openCard();
   [10, 11, 13].forEach(check);
@@ -110,12 +133,13 @@ test("a completed line glows for this visit only; reopening keeps the checks wit
   controls.select();
   expect(bingo()?.glowing).toEqual(["row-2"]);
 
-  controls.back();
+  [1, 2, 3].forEach(() => controls.move("up"));
   controls.select();
-  expect(bingo()).toMatchObject({ checked: [10, 11, 13, 14], glowing: [], celebration: null });
-  controls.close();
+  controls.select();
+  expect(bingo()).toMatchObject({ checked: [10, 11, 13, 14], glowing: ["row-2"], celebration: null });
+  controls.back();
   openCard();
-  expect(bingo()).toMatchObject({ checked: [10, 11, 13, 14], glowing: [] });
+  expect(bingo()).toMatchObject({ checked: [10, 11, 13, 14], glowing: [], celebration: null });
 });
 
 test("a new season in January opens a fresh card", () => {
@@ -130,7 +154,7 @@ test("a new season in January opens a fresh card", () => {
   expect(bingo()?.checked).toEqual([0, 1, 2]);
 });
 
-test("bursts and celebrations end on their timers, at most two bursts fly at once, and leaving cancels them", () => {
+test("bursts and celebrations end on their timers, at most two bursts fly at once, and switching cancels them", () => {
   const { advance, bingo, check, controls, openCard, pending } = createHarness();
   openCard();
   [0, 1, 2].forEach(check);
@@ -146,8 +170,11 @@ test("bursts and celebrations end on their timers, at most two bursts fly at onc
 
   check(5);
   const ticker = pending.size - 1;
-  controls.back();
+  controls.move("up");
+  controls.move("up");
+  controls.select();
   expect(pending.size).toBe(ticker);
+  expect(bingo()).toMatchObject({ bursts: [], checked: [0, 1, 2, 3, 4, 5] });
 });
 
 test("the last square of a full card starts the finale", () => {
