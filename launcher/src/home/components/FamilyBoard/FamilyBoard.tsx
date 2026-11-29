@@ -3,6 +3,7 @@ import { useLayoutEffect } from "preact/hooks";
 import type { TimeFormat } from "../../../contracts/preferences";
 import { enforceSingleRadarMap } from "../../../services/radar/enforceSingleRadarMap";
 import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
+import { HOME_CHRISTMAS_TOUCH } from "../../christmasTouch";
 import { todayNumber } from "../../family/calendarEvents";
 import { FAMILY_RADAR_KEY } from "../../state/createHomeController";
 import type { HomeEnvironment } from "../../types";
@@ -11,6 +12,7 @@ import { FamilyDayControl } from "../FamilyDayControl/FamilyDayControl";
 import { FamilyRadarCard } from "../FamilyRadarCard/FamilyRadarCard";
 import { FamilyRadarControl } from "../FamilyRadarControl/FamilyRadarControl";
 import { FamilyWeather } from "../FamilyWeather/FamilyWeather";
+import { HomeChristmasHolly } from "../HomeChristmasHolly/HomeChristmasHolly";
 
 import styles from "./FamilyBoard.module.css";
 
@@ -67,6 +69,7 @@ export const FamilyBoard = ({
             timeFormat={timeFormat}
           />
         ) : null}
+        {HOME_CHRISTMAS_TOUCH && <HomeChristmasHolly />}
         <div class={styles.radarSlot} data-family-radar-slot data-revealed={radarRevealed ? "true" : undefined}>
           <FamilyRadarControl env={env} radar={weatherRadar} registered={shown} />
         </div>
@@ -82,6 +85,7 @@ export const FamilyBoard = ({
           timeFormat={timeFormat}
           timeZone={forecast.timeZone}
         />
+        {HOME_CHRISTMAS_TOUCH && <HomeChristmasHolly clearOfBadge />}
         <FamilyDayControl
           day={todayNumber(now, forecast.timeZone) + dayOffset}
           dayOffset={dayOffset}

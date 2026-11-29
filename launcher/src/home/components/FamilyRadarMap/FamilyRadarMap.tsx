@@ -140,10 +140,7 @@ export const FamilyRadarMap = ({
     }
     return baseMapImageUrl(bbox, imageSize);
   }, [bbox, enabled, imageSize]);
-  const overlaySize = useMemo(
-    () => referenceOverlaySize(size.width, size.height),
-    [size.height, size.width],
-  );
+  const overlaySize = useMemo(() => referenceOverlaySize(size.width, size.height), [size.height, size.width]);
   const referenceSrc = useMemo(() => {
     if (!enabled || !bbox || overlaySize.width <= 0 || overlaySize.height <= 0) {
       return "";
