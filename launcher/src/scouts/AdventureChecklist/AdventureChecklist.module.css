@@ -136,11 +136,13 @@
   margin-right: 8px;
   border-radius: 50%;
   color: #1a0f06;
+}
 
-  svg {
-    width: 16px;
-    height: 16px;
-  }
+.swatchDone svg,
+.swatchApproved svg,
+.swatchTodo svg {
+  width: 16px;
+  height: 16px;
 }
 
 .swatchDone {
@@ -230,11 +232,13 @@
   color: #8fa199;
   font-size: 22px;
   font-weight: 600;
+}
 
-  svg {
-    width: 22px;
-    height: 22px;
-  }
+.number svg,
+.numberDone svg,
+.numberApproved svg {
+  width: 22px;
+  height: 22px;
 }
 
 .number {
