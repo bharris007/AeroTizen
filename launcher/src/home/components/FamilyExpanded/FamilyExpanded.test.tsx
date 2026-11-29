@@ -419,3 +419,50 @@ test("full-screen radar Lite mode mounts only 1 basemap + 1 static radar img and
     resetRadarImageQueue();
   }
 });
+
+
+test("live full-screen radar unmounts the card so only one radar instance is on screen", () => {
+  const env = environment({
+    active: true,
+    expanded: "weather",
+    page: "family",
+    weatherFocus: "view",
+    weatherRadar: true,
+  });
+  const radarMap = {
+    ...createStore({ frames: [], host: "", status: "loading" as const }),
+    dispose() {},
+    watch: vi.fn(() => () => undefined),
+  };
+  const view = {
+    ...env,
+    runtime: { ...env.runtime, radarMap },
+    settings: createStore({ performanceMode: true, radarView: null }),
+  } as unknown as typeof env;
+  const ui = (
+    <div>
+      <FamilyBoard env={view} shown timeFormat="12" />
+      <FamilyExpanded env={view} timeFormat="12" unit="F" />
+    </div>
+  );
+  const { container, rerender } = renderWithEnglish(ui);
+
+  const liveMaps = container.querySelectorAll("[data-family-radar-map]");
+  expect(liveMaps).toHaveLength(1);
+  expect(liveMaps[0]?.getAttribute("data-radar-chrome")).toBe("full");
+  expect(container.querySelector("[data-radar-chrome='card']")).toBeNull();
+  expect(container.querySelector("[data-family-overlay='weather']")).not.toBeNull();
+
+  view.state.set({ ...view.state.getSnapshot(), expanded: null });
+  rerender(
+    <div>
+      <FamilyBoard env={view} shown timeFormat="12" />
+      <FamilyExpanded env={view} timeFormat="12" unit="F" />
+    </div>,
+  );
+
+  const cardMaps = container.querySelectorAll("[data-family-radar-map]");
+  expect(cardMaps).toHaveLength(1);
+  expect(cardMaps[0]?.getAttribute("data-radar-chrome")).toBe("card");
+  expect(container.querySelector("[data-family-overlay]")).toBeNull();
+});

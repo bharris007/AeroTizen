@@ -32,16 +32,19 @@ export const FamilyBoard = ({
   return (
     <div class={styles.board} hidden={!shown} data-family-board>
       <div class={styles.column} data-family-weather-view={weatherRadar ? "radar" : "forecast"}>
-        {weatherRadar ? (
+        {/* Unmount the card radar entirely while live full-screen is open so the TV cannot
+            show two radar views at once (the leftover card beside or under the overlay). */}
+        {expanded !== "weather" && weatherRadar ? (
           <FamilyRadarCard
             cardClass={styles.card}
-            enabled={shown && expanded !== "weather"}
+            enabled={shown}
             env={env}
             forecast={forecast}
             registered={shown}
             timeFormat={timeFormat}
           />
-        ) : (
+        ) : null}
+        {expanded !== "weather" && !weatherRadar ? (
           <FamilyWeather
             cardClass={styles.card}
             env={env}
@@ -50,7 +53,7 @@ export const FamilyBoard = ({
             registered={shown}
             timeFormat={timeFormat}
           />
-        )}
+        ) : null}
         <div class={styles.radarSlot} data-family-radar-slot data-revealed={radarRevealed ? "true" : undefined}>
           <FamilyRadarControl env={env} radar={weatherRadar} registered={shown} />
         </div>
