@@ -45,9 +45,17 @@ test("Christmas Mode opens from the Settings badge and is driven entirely by the
     expect(loaded).toEqual([["Playfair Display loaded"], ["Jost loaded"]]);
   });
 
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("ArrowLeft");
-  await expect(mode.locator('[data-christmas-countdown="countdown"]')).toBeVisible();
+  await test.step("OK on the Bingo button opens the card and Back returns to the countdown", async () => {
+    const button = mode.locator("[data-christmas-bingo-button]");
+    await page.keyboard.press("ArrowLeft");
+    await expect(button).toHaveAttribute("data-focused", "true");
+    await page.keyboard.press("Enter");
+    await expect(mode.locator("[data-christmas-bingo]")).toBeVisible();
+    await expect(mode.locator('[data-christmas-countdown="countdown"]')).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(mode.locator('[data-christmas-countdown="countdown"]')).toBeVisible();
+    await expect(button).toHaveAttribute("data-focused", "true");
+  });
 
   await page.keyboard.press("Escape");
   await expect(mode).toBeHidden();

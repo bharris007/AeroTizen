@@ -1,0 +1,310 @@
+@keyframes enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* A rubber stamp lands: it drops in large and tilted, then settles. */
+@keyframes stamp {
+  from {
+    transform: scale(2.4) rotate(-38deg);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(0.86) rotate(-8deg);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1) rotate(-14deg);
+    opacity: 1;
+  }
+}
+
+@keyframes goldIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes shine {
+  from {
+    transform: translate3d(-340px, 0, 0) rotate(20deg);
+  }
+  to {
+    transform: translate3d(340px, 0, 0) rotate(20deg);
+  }
+}
+
+.bingo {
+  --bingo-emoji: "Noto Color Emoji", "SamsungColorEmoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  --bingo-gold: #ffd36e;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+
+  /* The countdown's midnight sky, painted once: a warm horizon under deep navy. */
+  background:
+    radial-gradient(ellipse 1400px 900px at 50% 44%, rgba(2, 4, 12, 0) 55%, rgba(2, 4, 12, 0.7) 100%),
+    radial-gradient(
+      ellipse 1100px 360px at 960px 1000px,
+      rgba(232, 150, 100, 0.42) 0%,
+      rgba(150, 80, 120, 0.18) 50%,
+      rgba(150, 80, 120, 0) 100%
+    ),
+    linear-gradient(to bottom, #03060f 0%, #08112a 34%, #142050 62%, #2a2c5e 78%, #5a3f63 100%);
+  animation: enter 0.45s ease-out backwards;
+}
+
+.forest {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1920px;
+  height: 260px;
+}
+
+.header {
+  position: absolute;
+  top: 18px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title {
+  margin: 0;
+  padding: 0 24px;
+  font-family: var(--christmas-display);
+  font-size: 76px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.12;
+  background: linear-gradient(to bottom, #fff6dc 0%, #f3d38a 48%, #c48a35 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+
+  [dir="rtl"] & {
+    font-style: normal;
+  }
+}
+
+.flourish {
+  display: block;
+  width: 420px;
+  height: 40px;
+  margin-top: -4px;
+}
+
+.card {
+  position: absolute;
+  top: 160px;
+  left: 50%;
+  display: grid;
+  grid-template-columns: repeat(5, 296px);
+  grid-auto-rows: 160px;
+  grid-gap: 12px;
+  margin-left: -783px;
+  padding: 18px;
+  border: 1px solid rgba(233, 207, 152, 0.34);
+  border-radius: 34px;
+  background: rgba(5, 9, 24, 0.64);
+  direction: ltr;
+}
+
+.square {
+  position: relative;
+  transition: transform var(--motion-duration-focus) ease-out;
+
+  &[data-focused="true"] {
+    z-index: 3;
+    transform: scale(1.07);
+  }
+
+  &[data-fresh="true"] {
+    z-index: 4;
+  }
+
+  /* One clear ring around the focused square only, so nothing is painted at rest. */
+  &[data-focused="true"]::after {
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: -9px;
+    right: -9px;
+    bottom: -9px;
+    border: 6px solid #fff8ec;
+    border-radius: 26px;
+    box-shadow:
+      0 0 0 3px rgba(3, 6, 15, 0.7),
+      0 0 30px 4px rgba(255, 214, 140, 0.75);
+  }
+}
+
+.face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  padding: 8px 10px 10px;
+  border: 2px solid rgba(233, 207, 152, 0.3);
+  border-radius: 18px;
+  background: #15234d;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.07);
+  color: #fff8ec;
+
+  [data-checked="true"] > & {
+    border-color: rgba(243, 217, 164, 0.8);
+    background: #a81a29;
+  }
+
+  [data-glowing="true"] > & {
+    border-color: var(--bingo-gold);
+  }
+}
+
+/* A completed line keeps a gold rim and sheen for the rest of the visit. */
+.glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 16px;
+  background: linear-gradient(to bottom, rgba(255, 226, 150, 0.34) 0%, rgba(255, 196, 90, 0.08) 55%);
+  box-shadow:
+    inset 0 0 0 4px var(--bingo-gold),
+    inset 0 0 26px rgba(255, 204, 100, 0.7);
+  animation: goldIn 0.5s ease-out var(--bingo-sweep-delay, 0s) backwards;
+}
+
+.shine {
+  position: absolute;
+  top: -60px;
+  left: 50%;
+  width: 120px;
+  height: 280px;
+  margin-left: -60px;
+  background: linear-gradient(
+    to right,
+    rgba(255, 244, 205, 0) 0%,
+    rgba(255, 244, 205, 0.85) 50%,
+    rgba(255, 244, 205, 0) 100%
+  );
+  opacity: 0.9;
+  animation: shine 0.7s ease-in-out var(--bingo-sweep-delay, 0s) both;
+  will-change: transform;
+}
+
+.emoji {
+  position: relative;
+  height: 38px;
+  font-family: var(--bingo-emoji);
+  font-size: 32px;
+  line-height: 38px;
+}
+
+.name {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.line {
+  display: block;
+  white-space: nowrap;
+  font-family: var(--christmas-numerals);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.08;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 28px;
+}
+
+.stamp {
+  position: absolute;
+  top: -14px;
+  left: -14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  border: 3px solid #fff3cf;
+  border-radius: 50%;
+  background: #f0c35c;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+  color: #8a1020;
+  transform: rotate(-14deg);
+
+  > svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  [data-fresh="true"] > & {
+    animation: stamp 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
+}
+
+.freeStar {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  margin-top: 6px;
+}
+
+.free {
+  position: relative;
+  font-family: var(--christmas-display);
+  font-size: 40px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffe7a8;
+
+  [dir="rtl"] & {
+    font-style: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shine {
+    display: none;
+  }
+
+  .glow,
+  [data-fresh="true"] > .stamp {
+    animation: none;
+  }
+}
