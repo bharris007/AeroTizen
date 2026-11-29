@@ -337,7 +337,7 @@ test("full-screen radar is live-only: one latest image, no play or timeline, and
     expect(env.commandRadar).not.toHaveBeenCalledWith({ type: "tick" });
 
     const mountedImages = [...container.querySelectorAll("img")];
-    expect(mountedImages.length).toBe(3);
+    expect(mountedImages.length).toBe(4);
     unmount();
     expect(stopWatch).toHaveBeenCalledTimes(1);
     expect(activeRadarImageLoads()).toBe(0);
@@ -384,7 +384,7 @@ test("full-screen radar shows unavailable after the 8s watchdog and keeps a Try 
     } as unknown as typeof env;
     const { container, unmount } = renderWithEnglish(<FamilyExpanded env={view} timeFormat="12" unit="F" />);
 
-    expect(container.querySelectorAll("img")).toHaveLength(3);
+    expect(container.querySelectorAll("img")).toHaveLength(4);
     expect(container.querySelectorAll("canvas")).toHaveLength(0);
     expect(container.querySelector("[data-family-radar-track]")).toBeNull();
     expect(container.querySelector("[data-family-radar-lite-toggle]")).toBeNull();

@@ -24,6 +24,8 @@ const ESRI_DARK_EXPORT =
   "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/export";
 const ESRI_DARK_REFERENCE =
   "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/export";
+const ESRI_TRANSPORTATION =
+  "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/export";
 const IEM_NEXRAD_WMS = "https://mesonet.agron.iastate.edu/cgi-bin/wms/nexrad/n0q.cgi";
 const MAX_PROJECTED_LATITUDE = 85;
 const MARKER_EDGE_MARGIN_PERCENT = 4;
@@ -197,17 +199,35 @@ export const baseMapImageUrl = (bbox: RadarViewportBbox, size: RadarImageSize) =
   size.height +
   "&format=jpg&f=image";
 
-// One transparent reference PNG at the same extent: state lines, places, and major roads.
-// Companion to World_Dark_Gray_Base. Small (~8 KB) so it stays within the one-extra-image budget.
-export const referenceMapImageUrl = (bbox: RadarViewportBbox, size: RadarImageSize) =>
-  ESRI_DARK_REFERENCE +
+// Native-resolution size for baked-in place labels so they stay crisp on a 1920x1080 TV.
+export const referenceOverlaySize = (width: number, height: number): RadarImageSize => {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    return { height: 0, width: 0 };
+  }
+  return {
+    height: Math.max(1, Math.min(RADAR_MAX_VIEWPORT_HEIGHT, Math.round(height))),
+    width: Math.max(1, Math.min(RADAR_MAX_VIEWPORT_WIDTH, Math.round(width))),
+  };
+};
+
+const esriPngOverlayUrl = (endpoint: string, bbox: RadarViewportBbox, size: RadarImageSize) =>
+  endpoint +
   "?bbox=" +
   formatBbox(bbox) +
   "&bboxSR=3857&imageSR=3857&size=" +
   size.width +
   "," +
   size.height +
-  "&format=png&f=image";
+  "&format=png32&f=image&transparent=true";
+
+// Transparent Dark Gray Reference at the same extent as the basemap: city/state labels and boundaries.
+// Must use png32 + transparent=true; plain png is an opaque near-white sheet that washes the map out.
+export const referenceMapImageUrl = (bbox: RadarViewportBbox, size: RadarImageSize) =>
+  esriPngOverlayUrl(ESRI_DARK_REFERENCE, bbox, size);
+
+// Transparent major-roads overlay at the same extent. Styled light-gray in CSS for a dark map.
+export const transportationMapImageUrl = (bbox: RadarViewportBbox, size: RadarImageSize) =>
+  esriPngOverlayUrl(ESRI_TRANSPORTATION, bbox, size);
 
 // One single 512x512 smooth RainViewer composite PNG centered on (latitude, longitude).
 export const rainViewerSingleImageUrl = (
