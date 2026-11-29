@@ -20,6 +20,8 @@ import {
   radarViewportBbox,
   rainViewerSingleImageUrl,
   referenceMapImageUrl,
+  referenceOverlaySize,
+  transportationMapImageUrl,
 } from "../../../services/radar/rainViewer";
 import { createStore } from "../../../shared/state/createStore";
 import { renderWithEnglish } from "../../../test/renderWithEnglish";
@@ -275,9 +277,10 @@ test("live radar replaces the forecast and keeps basemap loading when the RainVi
     const bbox = radarViewportBbox(FRANKLIN_LATITUDE, FRANKLIN_LONGITUDE, RADAR_CARD_ZOOM, 800, 600)!;
     const imageSize = boundedRadarImageSize(800, 600);
     const overlay = radarOverlay(RADAR_CARD_ZOOM, FRANKLIN_LATITUDE, FRANKLIN_LONGITUDE);
+    const labelSize = referenceOverlaySize(800, 600);
     expect(sources).toEqual([
       baseMapImageUrl(bbox, imageSize),
-      referenceMapImageUrl(bbox, imageSize),
+      transportationMapImageUrl(bbox, imageSize),
       rainViewerSingleImageUrl(
         "https://tilecache.rainviewer.com",
         "/v2/radar/13f17414a055",
@@ -285,13 +288,14 @@ test("live radar replaces the forecast and keeps basemap loading when the RainVi
         FRANKLIN_LATITUDE,
         FRANKLIN_LONGITUDE,
       ),
+      referenceMapImageUrl(bbox, labelSize),
     ]);
     expect(container.querySelector("[data-family-radar-marker]")).not.toBeNull();
     expect(container.querySelector("[data-family-radar-zoom]")).not.toBeNull();
     expect(container.querySelector("[data-family-radar-play]")).toBeNull();
     expect(container.querySelector("[data-family-radar-play-bar]")).toBeNull();
     expect(container.querySelector("[data-family-radar-live-pill]")).not.toBeNull();
-    expect(container.querySelectorAll("img")).toHaveLength(3);
+    expect(container.querySelectorAll("img")).toHaveLength(4);
     expect(container.querySelector("[data-family-radar-slot]")?.getAttribute("data-revealed")).toBe("true");
     expect(radarMap.watch).toHaveBeenCalled();
   } finally {

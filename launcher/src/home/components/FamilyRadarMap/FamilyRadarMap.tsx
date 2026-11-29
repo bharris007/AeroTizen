@@ -15,6 +15,8 @@ import {
   radarViewportBbox,
   rainViewerSingleImageUrl,
   referenceMapImageUrl,
+  referenceOverlaySize,
+  transportationMapImageUrl,
 } from "../../../services/radar/rainViewer";
 import { useStore } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
@@ -66,6 +68,7 @@ export const FamilyRadarMap = ({
   const [size, setSize] = useState({ height: 0, width: 0 });
   const [baseReady, setBaseReady] = useState(false);
   const [referenceReady, setReferenceReady] = useState(false);
+  const [roadsReady, setRoadsReady] = useState(false);
   const [initialTimedOut, setInitialTimedOut] = useState(false);
   const [radarFailed, setRadarFailed] = useState(false);
   const [retryGeneration, setRetryGeneration] = useState(0);
@@ -78,6 +81,7 @@ export const FamilyRadarMap = ({
   const frameRef = useRef<HTMLDivElement>(null);
   const baseImgRef = useRef<HTMLImageElement>(null);
   const referenceImgRef = useRef<HTMLImageElement>(null);
+  const roadsImgRef = useRef<HTMLImageElement>(null);
   const radarImgRef = useRef<HTMLImageElement>(null);
   const radarSrcRef = useRef("");
   const radarLoadedRef = useRef(false);
@@ -136,11 +140,21 @@ export const FamilyRadarMap = ({
     }
     return baseMapImageUrl(bbox, imageSize);
   }, [bbox, enabled, imageSize]);
+  const overlaySize = useMemo(
+    () => referenceOverlaySize(size.width, size.height),
+    [size.height, size.width],
+  );
   const referenceSrc = useMemo(() => {
+    if (!enabled || !bbox || overlaySize.width <= 0 || overlaySize.height <= 0) {
+      return "";
+    }
+    return referenceMapImageUrl(bbox, overlaySize);
+  }, [bbox, enabled, overlaySize]);
+  const roadsSrc = useMemo(() => {
     if (!enabled || !bbox || imageSize.width <= 0 || imageSize.height <= 0) {
       return "";
     }
-    return referenceMapImageUrl(bbox, imageSize);
+    return transportationMapImageUrl(bbox, imageSize);
   }, [bbox, enabled, imageSize]);
 
   const placement = useMemo(
@@ -210,6 +224,10 @@ export const FamilyRadarMap = ({
       if (reference) {
         reference.removeAttribute("src");
       }
+      const roads = roadsImgRef.current;
+      if (roads) {
+        roads.removeAttribute("src");
+      }
     },
     [clearRadar],
   );
@@ -272,6 +290,42 @@ export const FamilyRadarMap = ({
       image.removeAttribute("src");
     };
   }, [enabled, referenceSrc, retryGeneration]);
+
+  // Major roads load outside the radar queue so they cannot stall the frame.
+  useEffect(() => {
+    const image = roadsImgRef.current;
+    if (!enabled || !roadsSrc || !image) {
+      setRoadsReady(false);
+      if (image) {
+        image.removeAttribute("src");
+      }
+      return;
+    }
+    setRoadsReady(false);
+    let settled = false;
+    const finish = (loaded: boolean) => {
+      if (!settled) {
+        settled = true;
+        setRoadsReady(loaded);
+      }
+    };
+    const onLoad = () => finish(image.naturalWidth > 0);
+    const onError = () => finish(false);
+    image.addEventListener("load", onLoad);
+    image.addEventListener("error", onError);
+    image.setAttribute("src", roadsSrc);
+    if (image.complete && image.naturalWidth > 0) {
+      finish(true);
+    }
+    const timer = window.setTimeout(() => finish(false), REFERENCE_LOAD_TIMEOUT_MS);
+    return () => {
+      settled = true;
+      window.clearTimeout(timer);
+      image.removeEventListener("load", onLoad);
+      image.removeEventListener("error", onError);
+      image.removeAttribute("src");
+    };
+  }, [enabled, roadsSrc, retryGeneration]);
 
   // Load or swap the single latest radar image in place.
   useEffect(() => {
@@ -416,15 +470,15 @@ export const FamilyRadarMap = ({
             />
           </div>
           <div class={styles.atmosphere} />
-          <div class={styles.reference}>
+          <div class={styles.roads}>
             <img
-              ref={referenceImgRef}
-              class={styles.referenceImage}
+              ref={roadsImgRef}
+              class={styles.roadsImage}
               alt=""
               draggable={false}
               decoding="async"
-              data-radar-reference
-              data-visible={referenceReady ? "true" : "false"}
+              data-radar-roads
+              data-visible={roadsReady ? "true" : "false"}
             />
           </div>
           <div class={styles.radarStage}>
@@ -440,6 +494,17 @@ export const FamilyRadarMap = ({
             />
           </div>
           <div class={styles.vignette} />
+          <div class={styles.reference}>
+            <img
+              ref={referenceImgRef}
+              class={styles.referenceImage}
+              alt=""
+              draggable={false}
+              decoding="async"
+              data-radar-reference
+              data-visible={referenceReady ? "true" : "false"}
+            />
+          </div>
           {marker.visible ? (
             <div
               class={styles.marker}

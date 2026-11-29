@@ -19,6 +19,8 @@ import {
   RAIN_VIEWER_SINGLE_SIZE,
   rainViewerSingleImageUrl,
   referenceMapImageUrl,
+  referenceOverlaySize,
+  transportationMapImageUrl,
   unprojectRadar,
 } from "./rainViewer";
 
@@ -144,12 +146,20 @@ test("projects the location dot to its true geographic percentage even after pan
 test("builds a Dark Gray Reference overlay at the same extent as the basemap", () => {
   const bbox = radarViewportBbox(35.9251, -86.8689, 7, 800, 450);
   const size = boundedRadarImageSize(800, 450);
+  const labelSize = referenceOverlaySize(1920, 1080);
   const baseUrl = baseMapImageUrl(bbox!, size);
-  const referenceUrl = referenceMapImageUrl(bbox!, size);
+  const referenceUrl = referenceMapImageUrl(bbox!, labelSize);
+  const roadsUrl = transportationMapImageUrl(bbox!, size);
   expect(baseUrl).toContain("World_Dark_Gray_Base");
   expect(referenceUrl).toContain("World_Dark_Gray_Reference");
+  expect(roadsUrl).toContain("World_Transportation");
   const bboxValue = new URL(baseUrl).searchParams.get("bbox");
   expect(new URL(referenceUrl).searchParams.get("bbox")).toBe(bboxValue);
-  expect(new URL(referenceUrl).searchParams.get("size")).toBe(new URL(baseUrl).searchParams.get("size"));
-  expect(referenceUrl).toContain("format=png");
+  expect(new URL(roadsUrl).searchParams.get("bbox")).toBe(bboxValue);
+  expect(new URL(referenceUrl).searchParams.get("size")).toBe("1920,1080");
+  expect(referenceUrl).toContain("format=png32");
+  expect(referenceUrl).toContain("transparent=true");
+  expect(roadsUrl).toContain("format=png32");
+  expect(roadsUrl).toContain("transparent=true");
+  expect(labelSize).toEqual({ height: 1080, width: 1920 });
 });
