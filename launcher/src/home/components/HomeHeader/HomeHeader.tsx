@@ -4,7 +4,6 @@ import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
 import { HeaderStatus } from "../../../status/HeaderStatus/HeaderStatus";
-import { NetworkStatus } from "../../../status/NetworkStatus/NetworkStatus";
 import type { HomeEnvironment } from "../../types";
 import { ChristmasTreeIcon } from "../ChristmasTreeIcon/ChristmasTreeIcon";
 import { HeaderFocusIndicator } from "../HeaderFocusIndicator/HeaderFocusIndicator";
@@ -59,7 +58,6 @@ export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
         >
           <Icon icon={Tent} />
         </HomeControl>
-        <NetworkStatus status={env.status} />
       </div>
       <nav class={styles.tabs} data-header-tabs aria-label={t("home.views")}>
         <HeaderFocusIndicator env={env} group="tabs" theme={settings.theme} />

@@ -6,6 +6,7 @@ import { isDateVisible } from "../../shared/time/clockVisibility";
 import { Clock } from "../Clock/Clock";
 import { useClock } from "../hooks/useClock";
 import { useWeather } from "../hooks/useWeather";
+import { NetworkStatus } from "../NetworkStatus/NetworkStatus";
 import { WeatherStatus } from "../WeatherStatus/WeatherStatus";
 
 import styles from "./HeaderStatus.module.css";
@@ -33,6 +34,8 @@ export const HeaderStatus = ({
           showWeather={settings.showWeather}
         />
       </Clock>
+      {/* Status only, never a remote stop: it sits past the clock, away from the focusable shortcuts. */}
+      <NetworkStatus status={status} />
     </div>
   );
 };

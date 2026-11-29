@@ -55,7 +55,7 @@ test("Christmas Mode opens from the Settings badge and is driven entirely by the
   expect(await page.evaluate(() => window.Christmas.isOpen())).toBe(false);
 });
 
-test("the header Christmas icon sits between the gear and Wi-Fi and opens the countdown", async ({ page }) => {
+test("the header Christmas icon sits between the gear and Scouts and opens the countdown", async ({ page }) => {
   await page.goto("/");
   await page.waitForFunction(() => window.AeroTizen?.settingsUi && window.Christmas);
   const icon = page.locator("#christmas-shortcut");
@@ -64,7 +64,8 @@ test("the header Christmas icon sits between the gear and Wi-Fi and opens the co
   const order = await page.evaluate(() =>
     [...document.querySelector("[data-header-shortcuts]").children].map((node) => node.id).filter(Boolean),
   );
-  expect(order.slice(0, 4)).toEqual(["gear", "christmas-shortcut", "scouts-shortcut", "network"]);
+  expect(order.slice(0, 3)).toEqual(["gear", "christmas-shortcut", "scouts-shortcut"]);
+  expect(order).not.toContain("network");
   await expect(page.locator("[data-header-tabs] [role=button]")).toHaveText(["Home", "Watch"]);
 
   await page.keyboard.press("ArrowUp");

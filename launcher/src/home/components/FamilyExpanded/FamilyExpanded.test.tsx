@@ -420,7 +420,6 @@ test("full-screen radar Lite mode mounts only 1 basemap + 1 static radar img and
   }
 });
 
-
 test("live full-screen radar unmounts the card so only one radar instance is on screen", () => {
   const env = environment({
     active: true,

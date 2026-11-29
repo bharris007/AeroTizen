@@ -30,7 +30,12 @@ export const FamilyBoard = ({
   const active = useStoreSelector(env.state, (state) => state.active);
   const radarRevealed = weatherRadar || (active && selected === FAMILY_RADAR_KEY);
   return (
-    <div class={styles.board} hidden={!shown || expanded !== null} data-family-board data-family-board-expanded={expanded || undefined}>
+    <div
+      class={styles.board}
+      hidden={!shown || expanded !== null}
+      data-family-board
+      data-family-board-expanded={expanded || undefined}
+    >
       <div class={styles.column} data-family-weather-view={weatherRadar ? "radar" : "forecast"}>
         {/* Unmount the card radar entirely while live full-screen is open so the TV cannot
             show two radar views at once (the leftover card beside or under the overlay). */}

@@ -144,6 +144,24 @@ test("the Scouts shortcut sits beside Christmas and opens the Scouts screen", ()
   }
 });
 
+test("the header remote walk has no Wi-Fi stop: gear to Watch and back with no gap", () => {
+  const home = controller();
+  home.bridge.focus();
+  press(home, KEY.UP);
+  press(home, KEY.UP);
+  expect(home.state.getSnapshot().selected).toBe("family-tab");
+  const walk = (key: number, steps: number) =>
+    Array.from({ length: steps }, () => {
+      press(home, key);
+      return home.state.getSnapshot().selected;
+    });
+  // Left runs through every shortcut, then holds at the gear.
+  expect(walk(KEY.LEFT, 4)).toEqual(["scouts-shortcut", "christmas-shortcut", "gear", "gear"]);
+  // Right runs back across without skipping, then holds at the Watch tab; Wi-Fi is status only.
+  expect(walk(KEY.RIGHT, 5)).toEqual(["christmas-shortcut", "scouts-shortcut", "family-tab", "home-tab", "home-tab"]);
+  expect(home.state.getSnapshot().selected).not.toBe("network");
+});
+
 test("OK opens a Family pane full screen and Back closes it with focus kept on that pane", () => {
   const home = controller();
   home.bridge.focus();
