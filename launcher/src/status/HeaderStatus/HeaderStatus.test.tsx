@@ -94,3 +94,17 @@ test.each(["classic", "custom"] as const)(
     expect(expanded?.hasAttribute("hidden") ?? false).toBe(false);
   },
 );
+
+test("the Wi-Fi status sits last, to the right of the clock, and is never a focus stop", async () => {
+  const { container, status } = renderHeader({ clockLayout: "classic", showTime: true });
+  await act(() => status.network.set({ kind: "wifi", strength: 1, visible: true }));
+  const row = container.querySelector("[data-header-status]");
+  const network = row?.querySelector("#network");
+  expect(network).not.toBeNull();
+  expect(row?.lastElementChild).toBe(network);
+  const time = row?.querySelector("#time");
+  expect(time && network && time.compareDocumentPosition(network) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(network?.getAttribute("focusable")).toBe("false");
+  expect(network?.hasAttribute("tabindex")).toBe(false);
+  expect(screen.getByRole("img", { name: "Wi-Fi" })).toBe(network);
+});

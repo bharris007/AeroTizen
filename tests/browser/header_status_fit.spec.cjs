@@ -69,3 +69,42 @@ for (const [theme, language] of [
     await expect(page.locator("[data-header-tabs]")).toBeInViewport();
   });
 }
+
+test("the Wi-Fi status sits at the far right past the clock and the remote never stops on it", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await openHome(page, { theme: "classic", language: "en", showNetwork: true }, "", LONGEST_DATE_DAY);
+  const network = page.locator("[data-header-status] #network");
+  await expect(network).toBeVisible();
+  await expect(page.locator("[data-header-shortcuts] #network")).toHaveCount(0);
+  const layout = await page.evaluate(() => {
+    const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+    const [network, time, header] = [box("#network"), box("#time"), box("[data-home-header]")];
+    return {
+      afterTime: Math.round(network.left - time.right),
+      rightInset: Math.round(header.right - network.right),
+      viewport: network.right <= window.innerWidth && network.bottom <= window.innerHeight,
+    };
+  });
+  expect(layout.afterTime).toBeGreaterThan(0);
+  expect(layout.rightInset).toBe(64);
+  expect(layout.viewport).toBe(true);
+
+  // Up twice reaches the tabs; Right holds at Watch and Left walks the shortcuts with no Wi-Fi stop.
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  const focused = () => page.evaluate(() => document.querySelector('[data-home-header] [id][data-focused="true"]')?.id);
+  const stops = [];
+  for (const key of ["ArrowRight", "ArrowRight", "ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft"]) {
+    await page.keyboard.press(key);
+    stops.push(await focused());
+  }
+  expect(stops).toEqual([
+    "home-tab",
+    "home-tab",
+    "family-tab",
+    "scouts-shortcut",
+    "christmas-shortcut",
+    "gear",
+    "gear",
+  ]);
+});
