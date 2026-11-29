@@ -47,21 +47,27 @@ export const boardCells = (columns: readonly BoardColumn[]): readonly NavCell[] 
     requiredRows = Math.max(requiredRows, Math.ceil(column.requiredKeys.length / TILE_COLUMNS));
   }
   const cells: NavCell[] = [];
+  const firstAdventureRow = 1;
   columns.forEach((column, youthIndex) => {
+    cells.push({
+      column: TILE_COLUMNS - 1,
+      key: column.allKey,
+      row: 0,
+      youthIndex,
+    });
     column.requiredKeys.forEach((key, index) => {
       cells.push({
         column: index % TILE_COLUMNS,
         key,
-        row: Math.floor(index / TILE_COLUMNS),
+        row: firstAdventureRow + Math.floor(index / TILE_COLUMNS),
         youthIndex,
       });
     });
-    const electiveKeys = column.pinnedKeys.concat(column.allKey);
-    electiveKeys.forEach((key, index) => {
+    column.pinnedKeys.forEach((key, index) => {
       cells.push({
         column: index % TILE_COLUMNS,
         key,
-        row: requiredRows + Math.floor(index / TILE_COLUMNS),
+        row: firstAdventureRow + requiredRows + Math.floor(index / TILE_COLUMNS),
         youthIndex,
       });
     });

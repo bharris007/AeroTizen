@@ -1,4 +1,7 @@
+import { Plus } from "lucide-preact";
+
 import type { Translate } from "../../shared/i18n/createTranslations";
+import { Icon } from "../../shared/icons/Icon/Icon";
 import { AdventureTile } from "../AdventureTile/AdventureTile";
 import type { YouthColumnModel } from "../progress";
 import { ProgressRing } from "../ProgressRing/ProgressRing";
@@ -27,7 +30,7 @@ export const YouthColumn = ({
           </span>
           <span class={styles.percent}>{String(Math.round(column.percentCompleted * 100)) + "%"}</span>
         </div>
-        <div>
+        <div class={styles.identity}>
           <h2 class={styles.name}>{column.firstName}</h2>
           <p class={styles.rank}>{column.rankName}</p>
           <p class={styles.stat}>
@@ -38,6 +41,16 @@ export const YouthColumn = ({
               total: column.required.length,
             })}
           </p>
+        </div>
+        <div
+          class={styles.add + (selected === column.allKey ? " " + styles.addFocused : "")}
+          role="button"
+          aria-label={t("scouts.addElective")}
+          data-add-elective={column.youthId}
+          data-focused={selected === column.allKey ? "true" : undefined}
+          onClick={() => onActivate(column.allKey)}
+        >
+          <Icon icon={Plus} />
         </div>
       </div>
       <div class={styles.label}>
@@ -65,14 +78,6 @@ export const YouthColumn = ({
         {column.pinned.map((item) => (
           <AdventureTile key={item.key} item={item} selected={selected === item.key} t={t} onActivate={onActivate} />
         ))}
-        <div
-          class={styles.add + (selected === column.allKey ? " " + styles.addFocused : "")}
-          role="button"
-          data-focused={selected === column.allKey ? "true" : undefined}
-          onClick={() => onActivate(column.allKey)}
-        >
-          {t("scouts.addElective")}
-        </div>
       </div>
     </div>
   </section>

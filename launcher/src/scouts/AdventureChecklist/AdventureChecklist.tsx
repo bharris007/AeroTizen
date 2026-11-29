@@ -5,6 +5,7 @@ import type { Translate } from "../../shared/i18n/createTranslations";
 import { Icon } from "../../shared/icons/Icon/Icon";
 import { type ChecklistModel, formatScoutDate, statusLabel } from "../progress";
 import { ProgressRing } from "../ProgressRing/ProgressRing";
+import { revealFocused } from "../revealFocused";
 
 import styles from "./AdventureChecklist.module.css";
 
@@ -24,8 +25,15 @@ export const AdventureChecklist = ({
   const list = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const node = list.current?.querySelector('[data-focused="true"]');
-    if (node && "scrollIntoView" in node) {
-      node.scrollIntoView({ block: "nearest" });
+    if (list.current && node instanceof HTMLElement) {
+      const next = revealFocused(
+        list.current.getBoundingClientRect(),
+        node.getBoundingClientRect(),
+        list.current.scrollTop,
+        list.current.scrollLeft,
+      );
+      list.current.scrollTop = next.top;
+      list.current.scrollLeft = next.left;
     }
   }, [selected]);
   const statusKey = model.status === "Started" ? "scouts.inProgress" : statusLabel(model.status);

@@ -22,6 +22,8 @@ import {
 } from "./navigation";
 import { boardModel, checklistModel, electiveItems } from "./progress";
 
+export const SCOUTS_HOLD_MS = 600;
+export const SCOUTS_OK_KEY_CODE = 13;
 export const SCOUTS_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
 export interface ScoutsTimers {
@@ -70,29 +72,28 @@ export const createScoutsControls = ({
   client,
   keys,
   longPressMs,
+  now = () => Date.now(),
   timers,
   ui,
 }: {
   client: ScoutsClient;
   keys: LauncherConfig["KEY"];
   longPressMs?: number;
+  now?: () => number;
   timers: ScoutsTimers;
   ui: MutableStore<ScoutsUiState>;
 }): ScoutsControls => {
-  const holdMs = longPressMs ?? 600;
+  const holdMs = longPressMs ?? SCOUTS_HOLD_MS;
   let timer: number | undefined;
-  let hold: number | undefined;
-  let held = false;
+  let okPressedAt: number | undefined;
   const stop = () => {
     if (timer !== undefined) {
       timers.clearInterval(timer);
       timer = undefined;
     }
-    if (hold !== undefined) {
-      timers.clearTimeout(hold);
-      hold = undefined;
-    }
+    okPressedAt = undefined;
   };
+  const isOk = (code: number) => code === keys.ENTER || code === SCOUTS_OK_KEY_CODE;
   const data = () => client.getSnapshot();
   const showBoard = (selected: string, originYouthIndex: number) => {
     const current = ui.getSnapshot();
@@ -159,6 +160,48 @@ export const createScoutsControls = ({
       });
     }
   };
+  const pinTarget = () => {
+    const current = ui.getSnapshot();
+    if (current.screen === "checklist" && current.youthId && current.adventureId) {
+      return { adventureId: current.adventureId, youthId: current.youthId };
+    }
+    if (current.screen === "electives") {
+      const elective = parseElectiveKey(current.selected);
+      return elective ? { adventureId: elective.adventureId, youthId: elective.youthId } : null;
+    }
+    if (current.screen === "board") {
+      const tile = parseTileKey(current.selected);
+      if (!tile) {
+        return null;
+      }
+      const pinned = boardModel(data().progress, data().pins)
+        .find((column) => column.youthId === tile.youthId)
+        ?.pinned.some((item) => item.adventureId === tile.adventureId);
+      return pinned ? tile : null;
+    }
+    return null;
+  };
+  const releaseOk = () => {
+    if (okPressedAt === undefined) {
+      return;
+    }
+    const elapsed = now() - okPressedAt;
+    okPressedAt = undefined;
+    const current = ui.getSnapshot();
+    if (!current.open || current.screen === "source") {
+      return;
+    }
+    if (elapsed >= holdMs) {
+      const target = pinTarget();
+      if (target) {
+        client.togglePin(target.youthId, target.adventureId);
+        return;
+      }
+    }
+    if (current.screen !== "checklist") {
+      activate(current.selected);
+    }
+  };
   return {
     activate,
     close() {
@@ -175,12 +218,11 @@ export const createScoutsControls = ({
         return;
       }
       const back = code === keys.BACK || code === keys.ESC;
-      if (code !== keys.ENTER && hold !== undefined) {
-        timers.clearTimeout(hold);
-        hold = undefined;
+      const ok = isOk(code);
+      if (!ok && okPressedAt !== undefined) {
+        okPressedAt = undefined;
       }
-      const typing =
-        current.screen === "source" && !back && code !== keys.ENTER && code !== keys.UP && code !== keys.DOWN;
+      const typing = current.screen === "source" && !back && !ok && code !== keys.UP && code !== keys.DOWN;
       if (typing) {
         return;
       }
@@ -193,27 +235,19 @@ export const createScoutsControls = ({
           });
           return;
         }
-        if (code === keys.ENTER || back) {
+        if (ok || back) {
           leaveSource();
+        }
+        return;
+      }
+      if (ok) {
+        if (okPressedAt === undefined) {
+          okPressedAt = now();
         }
         return;
       }
       const snapshot = data();
       if (current.screen === "checklist") {
-        if (code === keys.ENTER) {
-          if (hold !== undefined) {
-            return;
-          }
-          hold = timers.setTimeout(() => {
-            hold = undefined;
-            held = true;
-            const latest = ui.getSnapshot();
-            if (latest.screen === "checklist" && latest.youthId && latest.adventureId) {
-              client.togglePin(latest.youthId, latest.adventureId);
-            }
-          }, holdMs);
-          return;
-        }
         if (back) {
           const elective = parseElectiveKey(current.returnKey);
           if (elective) {
@@ -254,21 +288,6 @@ export const createScoutsControls = ({
           showBoard(allElectivesKey(current.youthId), current.originYouthIndex);
           return;
         }
-        if (code === keys.ENTER) {
-          if (hold !== undefined) {
-            return;
-          }
-          const key = current.selected;
-          hold = timers.setTimeout(() => {
-            hold = undefined;
-            held = true;
-            const elective = parseElectiveKey(key);
-            if (elective && ui.getSnapshot().screen === "electives") {
-              client.togglePin(elective.youthId, elective.adventureId);
-            }
-          }, holdMs);
-          return;
-        }
         const direction = directionFor(code, keys);
         if (direction) {
           const items = electiveItems(snapshot.progress, snapshot.pins, current.youthId).map((item) => item.key);
@@ -279,10 +298,6 @@ export const createScoutsControls = ({
       if (back) {
         stop();
         ui.set({ ...current, open: false });
-        return;
-      }
-      if (code === keys.ENTER) {
-        activate(current.selected);
         return;
       }
       const direction = directionFor(code, keys);
@@ -302,22 +317,8 @@ export const createScoutsControls = ({
       ui.set({ ...current, originYouthIndex: next.originYouthIndex, selected: next.selected });
     },
     keyup(code) {
-      if (code !== keys.ENTER) {
-        return;
-      }
-      const wasHeld = held;
-      held = false;
-      if (hold === undefined) {
-        return;
-      }
-      timers.clearTimeout(hold);
-      hold = undefined;
-      if (wasHeld) {
-        return;
-      }
-      const current = ui.getSnapshot();
-      if (current.open && current.screen === "electives") {
-        activate(current.selected);
+      if (isOk(code)) {
+        releaseOk();
       }
     },
     open() {

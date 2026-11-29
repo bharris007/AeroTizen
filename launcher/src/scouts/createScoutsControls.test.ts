@@ -8,6 +8,8 @@ import { createScoutsControls, type ScoutsUiState } from "./createScoutsControls
 import { tileKey } from "./navigation";
 import { SCOUTS_SEED_PINS, SCOUTS_SEED_PROGRESS } from "./seed";
 
+const PINS_TOKEN = "build-pins-token";
+
 const press = (controls: ReturnType<typeof createScoutsControls>, code: number) => {
   const event = { preventDefault: vi.fn() };
   controls.keydown(code, event);
@@ -15,16 +17,27 @@ const press = (controls: ReturnType<typeof createScoutsControls>, code: number) 
 };
 
 const harness = () => {
-  const calls: { method: string; token?: string; url: string }[] = [];
+  const calls: { body?: string; method: string; token?: string; url: string }[] = [];
+  let clock = 0;
   const client = createScoutsClient({
     request: (options) => {
       calls.push(options);
+      const saved = options.body ? (JSON.parse(options.body) as unknown) : null;
       return Promise.resolve({
-        body: { pins: SCOUTS_SEED_PINS, progress: SCOUTS_SEED_PROGRESS },
+        body: options.method === "PUT" ? saved : { pins: SCOUTS_SEED_PINS, progress: SCOUTS_SEED_PROGRESS },
         status: 200,
       });
     },
-    storage: { getItem: () => null, setItem: () => undefined },
+    storage: {
+      getItem: () =>
+        JSON.stringify({
+          apiBaseUrl: "https://aerotizen-cal.vercel.app",
+          pins: SCOUTS_SEED_PINS,
+          pinsToken: PINS_TOKEN,
+          progress: SCOUTS_SEED_PROGRESS,
+        }),
+      setItem: () => undefined,
+    },
   });
   const ui = createStore<ScoutsUiState>({
     adventureId: null,
@@ -37,28 +50,37 @@ const harness = () => {
     selected: "",
     youthId: null,
   });
-  let pending: (() => void) | undefined;
   const controls = createScoutsControls({
     client,
     keys: launcherConfig.KEY,
+    now: () => clock,
     timers: {
       clearInterval: () => undefined,
-      clearTimeout: () => {
-        pending = undefined;
-      },
+      clearTimeout: () => undefined,
       setInterval: () => 1,
-      setTimeout: (callback) => {
-        pending = callback;
-        return 2;
-      },
+      setTimeout: () => 2,
     },
     ui,
   });
-  return { calls, client, controls, hold: () => pending?.(), ui };
+  const tap = (code: number) => {
+    const event = press(controls, code);
+    controls.keyup(code);
+    return event;
+  };
+  return {
+    advance: (ms: number) => {
+      clock += ms;
+    },
+    calls,
+    client,
+    controls,
+    tap,
+    ui,
+  };
 };
 
 test("arrows open a checklist and Back closes it without changing a requirement", () => {
-  const { controls, ui } = harness();
+  const { controls, tap, ui } = harness();
   controls.open();
   const { KEY } = launcherConfig;
   press(controls, KEY.RIGHT);
@@ -66,13 +88,13 @@ test("arrows open a checklist and Back closes it without changing a requirement"
   press(controls, KEY.DOWN);
   press(controls, KEY.DOWN);
   press(controls, KEY.DOWN);
-  press(controls, KEY.ENTER);
+  tap(KEY.ENTER);
   expect(ui.getSnapshot()).toMatchObject({
     adventureId: "118",
     screen: "checklist",
     youthId: "14440049",
   });
-  press(controls, KEY.ENTER);
+  tap(13);
   expect(ui.getSnapshot().screen).toBe("checklist");
   press(controls, KEY.BACK);
   expect(ui.getSnapshot()).toMatchObject({ screen: "board", selected: tileKey("14440049", "118") });
@@ -81,29 +103,43 @@ test("arrows open a checklist and Back closes it without changing a requirement"
 });
 
 test("a short OK opens an elective and holding OK pins it", async () => {
-  const { calls, client, controls, hold, ui } = harness();
+  const { advance, calls, client, controls, tap, ui } = harness();
   controls.open();
   const { KEY } = launcherConfig;
   const huckAll = "all:14440047";
   ui.set({ ...ui.getSnapshot(), selected: huckAll });
-  press(controls, KEY.ENTER);
+  tap(KEY.ENTER);
   expect(ui.getSnapshot().screen).toBe("electives");
-  press(controls, KEY.ENTER);
-  controls.keyup(KEY.ENTER);
+  tap(KEY.ENTER);
   expect(ui.getSnapshot()).toMatchObject({ adventureId: "aol-archery", screen: "checklist" });
   expect(client.getSnapshot().pins.youth[0].adventureIds.includes("aol-archery")).toBe(false);
   press(controls, KEY.BACK);
   expect(ui.getSnapshot().screen).toBe("electives");
-  press(controls, KEY.ENTER);
-  hold();
-  controls.keyup(KEY.ENTER);
+  press(controls, 13);
+  advance(500);
+  press(controls, 13);
+  advance(200);
+  controls.keyup(13);
   expect(ui.getSnapshot().screen).toBe("electives");
+  await Promise.resolve();
+  await Promise.resolve();
+  const put = calls.find((call) => call.method === "PUT");
+  expect(put?.url).toBe("https://aerotizen-cal.vercel.app/api/scouts/pins");
+  expect(put?.token).toBe(PINS_TOKEN);
   expect(client.getSnapshot().pins.youth[0].adventureIds.includes("aol-archery")).toBe(true);
   press(controls, KEY.BACK);
   expect(ui.getSnapshot()).toMatchObject({ screen: "board", selected: huckAll });
+  ui.set({ ...ui.getSnapshot(), selected: tileKey("14440047", "154") });
+  press(controls, 13);
+  advance(600);
+  controls.keyup(13);
+  expect(ui.getSnapshot().screen).toBe("board");
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(client.getSnapshot().pins.youth[0].adventureIds.includes("154")).toBe(false);
 
   ui.set({ ...ui.getSnapshot(), selected: "source" });
-  press(controls, KEY.ENTER);
+  tap(KEY.ENTER);
   controls.setDraft("https://family.example/scouts", "family-pin");
   const typed = press(controls, KEY.RIGHT);
   expect(typed.preventDefault).not.toHaveBeenCalled();
