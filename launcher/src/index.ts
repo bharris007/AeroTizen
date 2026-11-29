@@ -38,6 +38,8 @@ import { createSamsungContinueWatchingProvider } from "./platform/tizen/createSa
 import { createStremioContinueWatchingProvider } from "./platform/tizen/createStremioContinueWatchingProvider";
 import { createWeatherPlatform } from "./platform/tizen/createWeatherPlatform";
 import { defaultTemperatureUnit } from "./platform/tizen/defaultTemperatureUnit";
+import { createScoutsKeyHandler } from "./scouts/createScoutsControls";
+import { mountScouts } from "./scouts/mountScouts";
 import { CALENDAR_RELAY_URL } from "./services/calendar/calendarRelay";
 import { createFamilyCalendar } from "./services/calendar/createFamilyCalendar";
 import { createAppsService } from "./services/createAppsService";
@@ -67,6 +69,7 @@ const toastHost = document.getElementById("toast-root");
 const weatherPhotoHost = document.getElementById("weather-photo-root");
 const fireplaceHost = document.getElementById("fireplace-root");
 const christmasHost = document.getElementById("christmas-root");
+const scoutsHost = document.getElementById("scouts-root");
 const inputPlaybackHost = document.getElementById("input-playback-root");
 if (
   !backgroundHost ||
@@ -76,6 +79,7 @@ if (
   !weatherPhotoHost ||
   !fireplaceHost ||
   !christmasHost ||
+  !scoutsHost ||
   !inputPlaybackHost
 ) {
   throw new Error("Launcher mount points are missing.");
@@ -264,6 +268,9 @@ window.Fireplace = fireplace.bridge;
 const christmas = mountChristmas(christmasHost, (key, values) => runtime.translate(key, values));
 const previousChristmas = window.Christmas;
 window.Christmas = christmas.bridge;
+const scouts = mountScouts(scoutsHost, (key, values) => runtime.translate(key, values), runtime.config.KEY);
+const previousScouts = window.Scouts;
+window.Scouts = scouts.bridge;
 const previousCommands = {
   applyBackground: runtime.applyBackground,
   toast: runtime.toast,
@@ -282,6 +289,8 @@ const dispose = () => {
   fireplace.dispose();
   window.Christmas = previousChristmas;
   christmas.dispose();
+  window.Scouts = previousScouts;
+  scouts.dispose();
   toast.dispose();
   backgrounds.dispose();
 };
@@ -300,6 +309,7 @@ try {
   disposeApp = app.dispose;
   const inputScopes = createLauncherInputScopes({
     christmas: createChristmasKeyHandler(runtime.config.KEY, christmas.bridge),
+    scouts: createScoutsKeyHandler(scouts.bridge),
     fireplace: createFireplaceKeyHandler(runtime.config.KEY, fireplace.bridge),
     home: app.home,
     inputs: createInputPlaybackKeyHandler(runtime.config.KEY, inputs),

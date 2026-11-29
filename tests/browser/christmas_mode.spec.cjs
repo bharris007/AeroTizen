@@ -64,13 +64,15 @@ test("the header Christmas icon sits between the gear and Wi-Fi and opens the co
   const order = await page.evaluate(() =>
     [...document.querySelector("[data-header-shortcuts]").children].map((node) => node.id).filter(Boolean),
   );
-  expect(order.slice(0, 3)).toEqual(["gear", "christmas-shortcut", "network"]);
+  expect(order.slice(0, 4)).toEqual(["gear", "christmas-shortcut", "scouts-shortcut", "network"]);
   await expect(page.locator("[data-header-tabs] [role=button]")).toHaveText(["Home", "Watch"]);
 
   await page.keyboard.press("ArrowUp");
   await expect(page.locator("[data-family-radar]")).toHaveAttribute("data-focused", "true");
   await page.keyboard.press("ArrowUp");
   await expect(page.locator("#family-tab")).toHaveAttribute("data-focused", "true");
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator("#scouts-shortcut")).toHaveAttribute("data-focused", "true");
   await page.keyboard.press("ArrowLeft");
   await expect(icon).toHaveAttribute("data-focused", "true");
   await page.keyboard.press("Enter");

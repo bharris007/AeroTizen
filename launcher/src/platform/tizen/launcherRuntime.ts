@@ -13,6 +13,7 @@ import type { NativeNavigation, NativeNavigationCommands } from "../../contracts
 import type { PlatformOverrides } from "../../contracts/platformOverrides";
 import type { SettingsService } from "../../contracts/preferences";
 import type { RadarMapService } from "../../contracts/radarMap";
+import type { ScoutsBridge } from "../../contracts/scouts";
 import type { NetworkService, WeatherService } from "../../contracts/status";
 import type { Translate } from "../../shared/i18n/createTranslations";
 
@@ -61,5 +62,6 @@ declare global {
     Backgrounds: LauncherPlatform["backgrounds"];
     Christmas?: ChristmasControls;
     Fireplace?: FireplaceControls;
+    Scouts?: ScoutsBridge;
   }
 }

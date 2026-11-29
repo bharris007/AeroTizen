@@ -18,7 +18,7 @@ import type {
 
 import { revealHorizontalItem } from "./horizontalScroll";
 
-const HEADER_KEYS = ["gear", "christmas-shortcut", "family-tab", "home-tab"] as const;
+const HEADER_KEYS = ["gear", "christmas-shortcut", "scouts-shortcut", "family-tab", "home-tab"] as const;
 const FAMILY_ROW_KEYS = ["family-weather", "family-calendar"] as const;
 export const FAMILY_DAY_KEY = "family-day";
 export const FAMILY_RADAR_KEY = "family-radar";
@@ -567,6 +567,9 @@ export const createHomeController = (
     } else if (key === "christmas-shortcut") {
       endMove();
       window.Christmas?.open();
+    } else if (key === "scouts-shortcut") {
+      endMove();
+      window.Scouts?.open();
     } else if (key === "samsung-home-shortcut") {
       if (runtime.homewatch.openSamsungHome) {
         runtime.homewatch.openSamsungHome();
