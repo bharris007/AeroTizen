@@ -1,4 +1,4 @@
-import { Settings, Tent } from "lucide-preact";
+import { Settings } from "lucide-preact";
 
 import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
@@ -9,6 +9,7 @@ import type { HomeEnvironment } from "../../types";
 import { ChristmasTreeIcon } from "../ChristmasTreeIcon/ChristmasTreeIcon";
 import { HeaderFocusIndicator } from "../HeaderFocusIndicator/HeaderFocusIndicator";
 import { HomeControl } from "../HomeControl/HomeControl";
+import { ScoutsTentIcon } from "../ScoutsTentIcon/ScoutsTentIcon";
 
 import styles from "./HomeHeader.module.css";
 
@@ -57,7 +58,7 @@ export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
           preserveSelection
           title={t("scouts.title")}
         >
-          <Icon icon={Tent} />
+          <ScoutsTentIcon />
         </HomeControl>
         <NetworkStatus status={env.status} />
       </div>

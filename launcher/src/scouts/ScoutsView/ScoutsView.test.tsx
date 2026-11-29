@@ -64,7 +64,8 @@ test("the board shows both scouts, their ranks and the pinned electives", () => 
   expect(text).toContain("Bears on Bikes");
   expect(text).toContain("Waiting for the first sync");
   expect(text).toContain("Pack 290");
-  expect(text).toContain("+ Add elective");
+  expect(text).not.toContain("+ Add elective");
+  expect(view.getAllByRole("button", { name: "+ Add elective" })).toHaveLength(2);
 });
 
 test("a checklist shows the requirement text and a hidden adventure stays a placeholder", () => {

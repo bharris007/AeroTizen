@@ -17,7 +17,36 @@
 
 .header {
   display: flex;
+  align-items: flex-start;
+}
+
+.identity {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.add {
+  display: flex;
   align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-left: 16px;
+  flex: 0 0 56px;
+  border: 2px solid rgba(255, 196, 107, 0.55);
+  border-radius: 50%;
+  background: rgba(255, 138, 61, 0.16);
+  color: #ffc46b;
+  cursor: pointer;
+
+  svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.addFocused {
+  box-shadow: 0 0 0 4px #ff8a3d;
 }
 
 .rankBadge {
@@ -109,23 +138,4 @@
 
 .grid > *:nth-child(2n) {
   margin-right: 0;
-}
-
-.add {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 88px;
-  border: 2px dashed rgba(255, 255, 255, 0.16);
-  border-radius: 22px;
-  color: #7f918a;
-  font-size: 24px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.addFocused {
-  border-color: #ff8a3d;
-  color: #ffc46b;
-  box-shadow: 0 0 0 4px #ff8a3d;
 }

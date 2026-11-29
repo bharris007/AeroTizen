@@ -197,6 +197,7 @@
 
 .list {
   overflow: auto;
+  padding: 12px;
 }
 
 .row {
