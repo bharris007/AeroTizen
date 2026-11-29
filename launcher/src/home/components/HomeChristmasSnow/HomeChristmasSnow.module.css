@@ -1,0 +1,36 @@
+@keyframes glint {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
+
+.snow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 112px;
+  pointer-events: none;
+}
+
+.art {
+  display: block;
+  width: 1920px;
+  height: 112px;
+}
+
+/* The one moving flake: a slow opacity glint. */
+.twinkle {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  animation: glint 8s ease-in-out infinite alternate;
+  will-change: opacity;
+
+  [data-performance-mode="true"] & {
+    animation: none;
+  }
+}

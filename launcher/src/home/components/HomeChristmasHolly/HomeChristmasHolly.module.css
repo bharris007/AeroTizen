@@ -1,0 +1,43 @@
+/* Sits over the card's top edge, inside the Home viewport's clip. */
+.holly {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  height: 48px;
+  pointer-events: none;
+}
+
+.hairline {
+  position: absolute;
+  top: 1px;
+  left: 72px;
+  right: 40px;
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    rgba(243, 217, 164, 0.7) 0%,
+    rgba(243, 217, 164, 0.32) 45%,
+    rgba(200, 32, 47, 0.28) 75%,
+    rgba(200, 32, 47, 0) 100%
+  );
+}
+
+.sprig {
+  position: absolute;
+  top: -2px;
+  left: -10px;
+  width: 84px;
+  height: 63px;
+
+  [dir="rtl"] & {
+    left: auto;
+    right: -10px;
+    transform: scaleX(-1);
+  }
+}
+
+[dir="rtl"] .hairline {
+  transform: scaleX(-1);
+}
