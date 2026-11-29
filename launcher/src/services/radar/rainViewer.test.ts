@@ -18,6 +18,7 @@ import {
   radarViewportBbox,
   RAIN_VIEWER_SINGLE_SIZE,
   rainViewerSingleImageUrl,
+  referenceMapImageUrl,
   unprojectRadar,
 } from "./rainViewer";
 
@@ -138,4 +139,17 @@ test("projects the location dot to its true geographic percentage even after pan
   const farAway = radarViewportBbox(51.5, -0.1, RADAR_CARD_ZOOM, 800, 600);
   const hidden = radarMarkerPercent(FRANKLIN_LATITUDE, FRANKLIN_LONGITUDE, farAway);
   expect(hidden.visible).toBe(false);
+});
+
+test("builds a Dark Gray Reference overlay at the same extent as the basemap", () => {
+  const bbox = radarViewportBbox(35.9251, -86.8689, 7, 800, 450);
+  const size = boundedRadarImageSize(800, 450);
+  const baseUrl = baseMapImageUrl(bbox!, size);
+  const referenceUrl = referenceMapImageUrl(bbox!, size);
+  expect(baseUrl).toContain("World_Dark_Gray_Base");
+  expect(referenceUrl).toContain("World_Dark_Gray_Reference");
+  const bboxValue = new URL(baseUrl).searchParams.get("bbox");
+  expect(new URL(referenceUrl).searchParams.get("bbox")).toBe(bboxValue);
+  expect(new URL(referenceUrl).searchParams.get("size")).toBe(new URL(baseUrl).searchParams.get("size"));
+  expect(referenceUrl).toContain("format=png");
 });

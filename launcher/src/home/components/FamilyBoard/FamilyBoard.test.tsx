@@ -10,7 +10,6 @@ import {
   queuedRadarImageLoads,
   resetRadarImageQueue,
 } from "../../../services/radar/radarImageLoader";
-import { RADAR_PLAY_STEP_MS } from "../../../services/radar/radarTimeline";
 import {
   baseMapImageUrl,
   boundedRadarImageSize,
@@ -20,6 +19,7 @@ import {
   radarOverlay,
   radarViewportBbox,
   rainViewerSingleImageUrl,
+  referenceMapImageUrl,
 } from "../../../services/radar/rainViewer";
 import { createStore } from "../../../shared/state/createStore";
 import { renderWithEnglish } from "../../../test/renderWithEnglish";
@@ -277,6 +277,7 @@ test("live radar replaces the forecast and keeps basemap loading when the RainVi
     const overlay = radarOverlay(RADAR_CARD_ZOOM, FRANKLIN_LATITUDE, FRANKLIN_LONGITUDE);
     expect(sources).toEqual([
       baseMapImageUrl(bbox, imageSize),
+      referenceMapImageUrl(bbox, imageSize),
       rainViewerSingleImageUrl(
         "https://tilecache.rainviewer.com",
         "/v2/radar/13f17414a055",
@@ -287,7 +288,10 @@ test("live radar replaces the forecast and keeps basemap loading when the RainVi
     ]);
     expect(container.querySelector("[data-family-radar-marker]")).not.toBeNull();
     expect(container.querySelector("[data-family-radar-zoom]")).not.toBeNull();
-    expect(container.querySelector("[data-family-radar-play-bar]")?.getAttribute("data-radar-playing")).toBe("false");
+    expect(container.querySelector("[data-family-radar-play]")).toBeNull();
+    expect(container.querySelector("[data-family-radar-play-bar]")).toBeNull();
+    expect(container.querySelector("[data-family-radar-live-pill]")).not.toBeNull();
+    expect(container.querySelectorAll("img")).toHaveLength(3);
     expect(container.querySelector("[data-family-radar-slot]")?.getAttribute("data-revealed")).toBe("true");
     expect(radarMap.watch).toHaveBeenCalled();
   } finally {
@@ -297,7 +301,7 @@ test("live radar replaces the forecast and keeps basemap loading when the RainVi
   }
 });
 
-test("radar card stays static at rest, caps 4K image dimensions, loads sequentially on Play, and releases on exit", async () => {
+test("radar card stays live-only, caps 4K image dimensions, never plays, and releases on exit", async () => {
   vi.useFakeTimers();
   resetRadarImageQueue();
   const width = vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(3840);
@@ -341,29 +345,16 @@ test("radar card stays static at rest, caps 4K image dimensions, loads sequentia
     expect(imgWidth).toBeLessThanOrEqual(MAX_RADAR_IMAGE_WIDTH);
     expect(imgHeight).toBeLessThanOrEqual(MAX_RADAR_IMAGE_HEIGHT);
     expect(container.querySelectorAll("canvas")).toHaveLength(0);
+    expect(container.querySelector("[data-family-radar-play]")).toBeNull();
+    expect(container.querySelector("[data-family-radar-timeline]")).toBeNull();
 
-    // At rest: loads only basemap + latest radar frame (no sequence loader yet) and never autoplays.
     await act(() => {
       finishQueuedImages(container);
     });
-    expect(loaderImages).toHaveLength(0);
-    vi.advanceTimersByTime(RADAR_PLAY_STEP_MS * 4);
+    expect(container.querySelectorAll("[data-radar-slot]")).toHaveLength(1);
+    expect(mapNode?.getAttribute("data-radar-frame")).toBe(String(nowSec));
+    vi.advanceTimersByTime(10 * 60 * 1000);
     expect(env.commandRadar).not.toHaveBeenCalledWith({ type: "tick" });
-
-    // Turning on playback starts sequential loading (1 in flight), gating ticks until ready.
-    await act(() => {
-      env.state.set({ ...env.state.getSnapshot(), radarPlaying: true });
-    });
-    expect(activeRadarImageLoads()).toBe(1);
-    vi.advanceTimersByTime(RADAR_PLAY_STEP_MS * 3);
-    expect(env.commandRadar).not.toHaveBeenCalledWith({ type: "tick" });
-
-    // Finish loading the remaining frames sequentially: playback begins advancing.
-    await act(() => {
-      finishQueuedImages(container, loaderImages);
-    });
-    vi.advanceTimersByTime(RADAR_PLAY_STEP_MS * 3);
-    expect(env.commandRadar).toHaveBeenCalledWith({ type: "tick" });
 
     unmount();
     expect(activeRadarImageLoads()).toBe(0);

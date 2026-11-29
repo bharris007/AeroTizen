@@ -2,6 +2,7 @@ import { CloudSun, Radar } from "lucide-preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 
 import type { TemperatureUnit, TimeFormat } from "../../../contracts/preferences";
+import { enforceSingleRadarMap } from "../../../services/radar/enforceSingleRadarMap";
 import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
@@ -61,6 +62,7 @@ export const FamilyExpanded = ({
       document.querySelectorAll("[data-family-overlay='weather']").forEach((node) => {
         node.remove();
       });
+      enforceSingleRadarMap();
     }
     const root = overlayRef.current;
     if (!root || !live) {
@@ -72,6 +74,7 @@ export const FamilyExpanded = ({
         node.remove();
       }
     });
+    enforceSingleRadarMap(root.querySelector("[data-family-radar-map]"));
     return () => {
       document.documentElement.setAttribute("data-live-radar", "off");
     };
