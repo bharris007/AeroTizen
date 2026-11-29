@@ -37,12 +37,16 @@ export interface BingoState {
   readonly glowing: readonly string[];
 }
 
+export type ChristmasScreen = "bingo" | "countdown";
+
 export interface ChristmasState {
-  /** The open Bingo card; null shows the countdown. */
-  readonly bingo: BingoState | null;
-  readonly bingoButtonFocused: boolean;
+  /** The card for this visit; it keeps its checks and glow while the countdown is shown. */
+  readonly bingo: BingoState;
   readonly now: number;
   readonly open: boolean;
+  readonly screen: ChristmasScreen;
+  /** The top-right switch to the other screen has focus instead of the card. */
+  readonly switchFocused: boolean;
 }
 
 export interface ChristmasTimers {
@@ -58,7 +62,8 @@ const shownCountdown = (time: number) => {
     : countdown.days + ":" + countdown.hours + ":" + countdown.minutes;
 };
 
-const CLOSED: ChristmasState = { bingo: null, bingoButtonFocused: false, now: 0, open: false };
+const EMPTY_BINGO: BingoState = { bursts: [], celebration: null, checked: [], focus: 0, glowing: [] };
+const CLOSED: ChristmasState = { bingo: EMPTY_BINGO, now: 0, open: false, screen: "bingo", switchFocused: false };
 
 const readChecks = (storage: BingoStorage, key: string) => {
   try {
@@ -120,7 +125,7 @@ export const createChristmasControls = ({
   };
   const updateBingo = (update: (bingo: BingoState) => BingoState) => {
     const current = state.getSnapshot();
-    if (current.bingo) {
+    if (current.open) {
       state.set({ ...current, bingo: update(current.bingo) });
     }
   };
@@ -132,16 +137,16 @@ export const createChristmasControls = ({
     }
   };
 
-  const openBingo = () => {
-    storageKey = bingoStorageKey(new Date(now()));
-    state.set({
-      ...state.getSnapshot(),
-      bingo: { bursts: [], celebration: null, checked: readChecks(storage, storageKey), focus: 0, glowing: [] },
-    });
-  };
-  const closeBingo = () => {
+  // Focus stays on the switch, so a second OK flips straight back.
+  const switchScreen = () => {
+    const current = state.getSnapshot();
     stopEffects();
-    state.set({ ...state.getSnapshot(), bingo: null, bingoButtonFocused: true });
+    state.set({
+      ...current,
+      bingo: { ...current.bingo, bursts: [], celebration: null },
+      screen: current.screen === "bingo" ? "countdown" : "bingo",
+      switchFocused: true,
+    });
   };
   const toggleFocused = (bingo: BingoState) => {
     const checked = toggleBingoSquare(bingo.checked, bingo.focus);
@@ -198,43 +203,46 @@ export const createChristmasControls = ({
       if (disposed || state.getSnapshot().open) {
         return;
       }
-      state.set({ ...CLOSED, open: true, now: now() });
+      storageKey = bingoStorageKey(new Date(now()));
+      state.set({
+        ...CLOSED,
+        bingo: { ...EMPTY_BINGO, checked: readChecks(storage, storageKey) },
+        open: true,
+        now: now(),
+      });
       scheduleTick();
     },
     close,
-    back() {
-      if (state.getSnapshot().bingo) {
-        closeBingo();
-        return;
-      }
-      close();
-    },
+    // Both screens are peers, so Back always leaves Christmas Mode.
+    back: close,
     move(direction) {
       const current = state.getSnapshot();
-      if (!current.open) {
+      if (!current.open || current.screen === "countdown") {
         return;
       }
-      if (current.bingo) {
-        updateBingo((bingo) => ({ ...bingo, focus: moveBingoFocus(bingo.focus, direction) }));
+      if (current.switchFocused) {
+        if (direction === "down" || direction === "left") {
+          state.set({ ...current, switchFocused: false });
+        }
         return;
       }
-      state.set({ ...current, bingoButtonFocused: true });
+      const focus = moveBingoFocus(current.bingo.focus, direction);
+      if (direction === "up" && focus === current.bingo.focus) {
+        state.set({ ...current, switchFocused: true });
+        return;
+      }
+      updateBingo((bingo) => ({ ...bingo, focus }));
     },
-    // The first press shows where focus is, so OK never opens the card unseen.
     select() {
       const current = state.getSnapshot();
       if (!current.open) {
         return;
       }
-      if (current.bingo) {
-        toggleFocused(current.bingo);
+      if (current.screen === "countdown" || current.switchFocused) {
+        switchScreen();
         return;
       }
-      if (current.bingoButtonFocused) {
-        openBingo();
-        return;
-      }
-      state.set({ ...current, bingoButtonFocused: true });
+      toggleFocused(current.bingo);
     },
     dispose() {
       disposed = true;

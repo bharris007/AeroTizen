@@ -51,8 +51,6 @@
   height: 30px;
   margin: -15px 0 0 -15px;
   border-radius: 50%;
-  animation: twinkle ease-in-out infinite;
-  will-change: opacity;
 }
 
 .warm {
@@ -83,6 +81,14 @@
     rgba(230, 40, 60, 0.42) 44%,
     rgba(230, 40, 60, 0) 100%
   );
+}
+
+.twinkleA,
+.twinkleB,
+.twinkleC,
+.twinkleD {
+  animation: twinkle ease-in-out infinite;
+  will-change: opacity;
 }
 
 .twinkleA {

@@ -37,20 +37,39 @@ const createHarness = async (onTestFinished: (fn: () => void) => void, start = n
       pending?.();
     });
   const minutes = () => host.querySelector('[data-christmas-unit="minutes"]')?.textContent;
-  return { host, christmas, timers, fire, minutes };
+  // Bingo opens first; the top-right switch leads to the countdown.
+  const openCountdown = async () =>
+    await act(() => {
+      christmas.bridge.open();
+      christmas.bridge.move("up");
+      christmas.bridge.select();
+    });
+  return { host, christmas, timers, fire, minutes, openCountdown };
 };
 
-test("Christmas Mode renders nothing until opened, then shows the countdown", async ({ onTestFinished }) => {
+test("Christmas Mode opens on Bingo without building the countdown, which the switch then shows", async ({
+  onTestFinished,
+}) => {
   const { host, christmas, minutes } = await createHarness(onTestFinished);
   expect(host.innerHTML).toBe("");
   await act(() => christmas.bridge.open());
   expect(christmas.bridge.isOpen()).toBe(true);
+  expect(host.querySelector("[data-christmas-bingo]")).not.toBeNull();
+  expect(host.querySelector("[data-christmas-countdown]")).toBeNull();
+  expect(
+    host.querySelector('[data-christmas-view-switch="countdown"] [role="button"]')?.getAttribute("aria-label"),
+  ).toBe("christmas.countdown");
+  await act(() => {
+    christmas.bridge.move("up");
+    christmas.bridge.select();
+  });
+  expect(host.querySelector("[data-christmas-bingo]")).toBeNull();
   expect(
     [...host.querySelectorAll("[data-christmas-unit]")].map((unit) => unit.getAttribute("data-christmas-unit")),
   ).toEqual(["days", "hours", "minutes"]);
   expect(minutes()).toContain("01");
-  expect(host.querySelector("[data-christmas-bingo-button]")?.getAttribute("aria-label")).toBe("christmas.bingo");
-  expect(host.textContent).not.toContain("christmas.exit");
+  expect(host.querySelector('[data-christmas-view-switch="bingo"] [data-focused="true"]')).not.toBeNull();
+  expect(host.textContent).not.toContain("christmas.mode");
 });
 
 test("the Bingo card shows saved checks calm, then stamps, glows and clears each burst after it flies", async ({
@@ -71,11 +90,7 @@ test("the Bingo card shows saved checks calm, then stamps, glows and clears each
     host.remove();
     vi.useRealTimers();
   });
-  await act(() => {
-    bridge.open();
-    bridge.move("left");
-    bridge.select();
-  });
+  await act(() => bridge.open());
   const squares = () => [...host.querySelectorAll("[data-bingo-square]")];
   const where = (attribute: string) =>
     squares()
@@ -107,13 +122,14 @@ test("the Bingo card shows saved checks calm, then stamps, glows and clears each
   expect(host.querySelector("[data-bingo-celebration]")).toBeNull();
   expect(where("data-glowing")).toEqual([0, 1, 2, 3, 4]);
 
-  await act(() => bridge.back());
-  expect(host.querySelector("[data-christmas-bingo-button]")?.getAttribute("data-focused")).toBe("true");
+  await act(() => bridge.move("up"));
+  expect(where("data-focused")).toEqual([]);
+  expect(host.querySelector('[data-christmas-view-switch="countdown"] [data-focused="true"]')).not.toBeNull();
 });
 
 test("the owner wakes on the next minute boundary and celebrates at midnight", async ({ onTestFinished }) => {
-  const { host, christmas, timers, fire } = await createHarness(onTestFinished);
-  await act(() => christmas.bridge.open());
+  const { host, timers, fire, openCountdown } = await createHarness(onTestFinished);
+  await openCountdown();
   expect(timers.setTimeout).toHaveBeenLastCalledWith(expect.any(Function), 2000);
   await fire(2000);
   expect(host.querySelector("[data-christmas-countdown]")?.getAttribute("data-christmas-countdown")).toBe("christmas");
@@ -124,11 +140,11 @@ test("the owner wakes on the next minute boundary and celebrates at midnight", a
 test("the shown minute turns over exactly on the boundary and an early wake-up changes nothing", async ({
   onTestFinished,
 }) => {
-  const { host, christmas, timers, fire, minutes } = await createHarness(
+  const { host, timers, fire, minutes, openCountdown } = await createHarness(
     onTestFinished,
     new Date(2026, 11, 24, 23, 57, 30),
   );
-  await act(() => christmas.bridge.open());
+  await openCountdown();
   expect(minutes()).toContain("03");
   expect(timers.setTimeout).toHaveBeenLastCalledWith(expect.any(Function), 30000);
   const tile = host.querySelector('[data-christmas-unit="minutes"]');
@@ -141,15 +157,16 @@ test("the shown minute turns over exactly on the boundary and an early wake-up c
   expect(timers.setTimeout).toHaveBeenLastCalledWith(expect.any(Function), 60000);
 });
 
-test("closing stops the ticker, unmounts the scene and reopens on the countdown", async ({ onTestFinished }) => {
-  const { host, christmas, timers } = await createHarness(onTestFinished);
-  await act(() => christmas.bridge.open());
+test("closing stops the ticker, unmounts the scene and reopens on Bingo", async ({ onTestFinished }) => {
+  const { host, christmas, timers, openCountdown } = await createHarness(onTestFinished);
+  await openCountdown();
   await act(() => christmas.bridge.close());
   expect(timers.clearTimeout).toHaveBeenCalledOnce();
   expect(christmas.bridge.isOpen()).toBe(false);
   expect(host.innerHTML).toBe("");
   await act(() => christmas.bridge.open());
-  expect(host.querySelector("[data-christmas-countdown]")?.getAttribute("data-christmas-countdown")).toBe("countdown");
+  expect(host.querySelector("[data-christmas-countdown]")).toBeNull();
+  expect(host.querySelector("[data-christmas-bingo]")).not.toBeNull();
 });
 
 test("a disposed mode cannot reopen", async ({ onTestFinished }) => {

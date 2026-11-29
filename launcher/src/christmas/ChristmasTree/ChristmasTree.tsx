@@ -96,6 +96,8 @@ const onCurve = (curve: ReturnType<typeof strandCurve>, t: number) => ({
 });
 
 const TWINKLES = [styles.twinkleA, styles.twinkleB, styles.twinkleC, styles.twinkleD];
+// Each twinkling light is its own compositor layer on the TV, so most lights glow steadily.
+const TWINKLE_EVERY = 4;
 const LIGHT_COLOURS = [styles.warm, styles.ruby, styles.warm, styles.amber, styles.warm];
 
 const LIGHTS = flatMap(STRANDS, (y, strand) => {
@@ -107,8 +109,9 @@ const LIGHTS = flatMap(STRANDS, (y, strand) => {
       key: strand + "-" + index,
       className:
         styles.light +
-        " " +
-        TWINKLES[(index + strand) % TWINKLES.length] +
+        ((index + strand) % TWINKLE_EVERY === 0
+          ? " " + TWINKLES[((index + strand) / TWINKLE_EVERY) % TWINKLES.length]
+          : "") +
         " " +
         LIGHT_COLOURS[(index * 3 + strand) % LIGHT_COLOURS.length],
       style: { left: spot.x.toFixed(0) + "px", top: spot.y.toFixed(0) + "px" },

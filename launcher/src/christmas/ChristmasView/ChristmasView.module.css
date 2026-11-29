@@ -7,16 +7,6 @@
   }
 }
 
-/* After a quiet spell the chrome steps back so the scene can be left running. */
-@keyframes recede {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0.6;
-  }
-}
-
 .christmas {
   --christmas-display: "Playfair Display", "Alexandria", Georgia, serif;
   --christmas-numerals: "Jost", "Alexandria", var(--font-ui, sans-serif);
@@ -32,7 +22,7 @@
   background: #03060f;
   color: #fff8ec;
   font-family: var(--christmas-numerals);
-  animation: enter 0.5s ease-out backwards;
+  animation: enter var(--motion-duration-enter) ease-out backwards;
 }
 
 .stage {
@@ -41,91 +31,7 @@
   left: 0;
   width: 1920px;
   height: 1080px;
-  animation: enter 0.9s ease-out backwards;
-}
-
-.chrome {
-  animation: recede 1.4s ease-in-out 9s both;
-
-  [data-performance-mode="true"] & {
-    animation: none;
-  }
-}
-
-/* The art is not mirrored in RTL, so the chrome keeps clear of the tree on the
-   right in both directions: the brand sits under the countdown column. */
-.brand {
-  position: absolute;
-  left: 710px;
-  bottom: 52px;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  font-family: var(--christmas-display);
-  font-size: 34px;
-  font-style: italic;
-  font-weight: 500;
-  color: var(--christmas-gold);
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
-
-  > svg {
-    width: 30px;
-    height: 30px;
-    -webkit-margin-end: 14px;
-  }
-
-  [dir="rtl"] & {
-    font-style: normal;
-  }
-}
-
-.bingoButton {
-  position: absolute;
-  left: 72px;
-  bottom: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 88px;
-  height: 88px;
-  border: 2px solid rgba(233, 207, 152, 0.42);
-  border-radius: 50%;
-  background: rgba(6, 10, 24, 0.62);
-  color: var(--christmas-gold);
-  transition: transform var(--motion-duration-focus) ease-out;
-
-  > svg {
-    width: 44px;
-    height: 44px;
-  }
-
-  &[data-focused="true"] {
-    border-color: #fff8ec;
-    background: #a51b29;
-    color: #fff8ec;
-    box-shadow:
-      0 0 0 5px rgba(255, 248, 236, 0.92),
-      0 0 34px 6px rgba(255, 206, 120, 0.6);
-    transform: scale(1.12);
-  }
-}
-
-.bingoLabel {
-  position: absolute;
-  left: 190px;
-  bottom: 66px;
-  font-family: var(--christmas-display);
-  font-size: 40px;
-  font-style: italic;
-  font-weight: 600;
-  line-height: 44px;
-  color: #fff8ec;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
-  animation: enter var(--motion-duration-enter) ease-out backwards;
-
-  [dir="rtl"] & {
-    font-style: normal;
-  }
+  animation: enter 0.35s ease-out backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

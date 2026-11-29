@@ -75,11 +75,11 @@ const RIDGE_SNOW = RIDGE_PEAKS.slice(1, -1)
   .join(" ");
 
 const BOKEH: readonly BokehLight[] = [
-  { key: "b1", x: 90, y: 940, sizePx: 190, color: "rgba(255, 190, 110, 0.22)", durationS: 14, delayS: 0 },
-  { key: "b2", x: 250, y: 1040, sizePx: 130, color: "rgba(255, 150, 90, 0.2)", durationS: 17, delayS: 4 },
-  { key: "b3", x: 40, y: 760, sizePx: 110, color: "rgba(255, 214, 150, 0.16)", durationS: 19, delayS: 9 },
-  { key: "b4", x: 1880, y: 520, sizePx: 150, color: "rgba(255, 190, 110, 0.16)", durationS: 16, delayS: 2 },
-  { key: "b5", x: 1290, y: 1010, sizePx: 120, color: "rgba(230, 90, 90, 0.16)", durationS: 13, delayS: 6 },
+  { key: "b1", x: 90, y: 940, sizePx: 190, color: "rgba(255, 190, 110, 0.22)" },
+  { key: "b2", x: 250, y: 1040, sizePx: 130, color: "rgba(255, 150, 90, 0.2)" },
+  { key: "b3", x: 40, y: 760, sizePx: 110, color: "rgba(255, 214, 150, 0.16)" },
+  { key: "b4", x: 1880, y: 520, sizePx: 150, color: "rgba(255, 190, 110, 0.16)" },
+  { key: "b5", x: 1290, y: 1010, sizePx: 120, color: "rgba(230, 90, 90, 0.16)" },
 ];
 
 // Midnight over a sleeping village: the countdown floats in the sky beside a lit

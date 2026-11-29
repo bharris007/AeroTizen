@@ -15,7 +15,7 @@ const DEPTHS = {
 
 type Depth = keyof typeof DEPTHS;
 
-const FLAKES_PER_DEPTH: Record<Depth, number> = { far: 26, mid: 20, near: 6 };
+const FLAKES_PER_DEPTH: Record<Depth, number> = { far: 10, mid: 8, near: 4 };
 const SNOW_SEED = 11;
 
 const within = (range: readonly [number, number], amount: number) => range[0] + (range[1] - range[0]) * amount;

@@ -8,12 +8,12 @@ const REINDEER = [
   { key: "lead", x: 402, y: -8 },
 ] as const;
 
-const SPARKS = Array.from({ length: 9 }, (_, index) => ({
+const SPARKS = Array.from({ length: 5 }, (_, index) => ({
   key: index,
   style: {
-    left: -40 - index * 52 + "px",
+    left: -40 - index * 104 + "px",
     top: 74 + ((index * 7) % 3) * 6 - 6 + "px",
-    animationDelay: -index * 0.27 + "s",
+    animationDelay: -index * 0.54 + "s",
   },
 }));
 

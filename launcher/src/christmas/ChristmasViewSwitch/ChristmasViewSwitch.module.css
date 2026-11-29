@@ -1,0 +1,62 @@
+@keyframes enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.switch {
+  position: absolute;
+  top: 40px;
+  right: 56px;
+  display: flex;
+  align-items: center;
+  direction: ltr;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  border: 2px solid rgba(233, 207, 152, 0.42);
+  border-radius: 50%;
+  background: rgba(6, 10, 24, 0.72);
+  color: var(--christmas-gold);
+  transition: transform var(--motion-duration-focus) ease-out;
+
+  > svg {
+    width: 42px;
+    height: 42px;
+  }
+
+  &[data-focused="true"] {
+    border-color: #fff8ec;
+    background: #a51b29;
+    color: #fff8ec;
+    box-shadow:
+      0 0 0 5px rgba(255, 248, 236, 0.92),
+      0 0 34px 6px rgba(255, 206, 120, 0.6);
+    transform: scale(1.12);
+  }
+}
+
+.label {
+  margin-right: 26px;
+  font-family: var(--christmas-display);
+  font-size: 38px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 44px;
+  color: #fff8ec;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+  animation: enter var(--motion-duration-enter) ease-out backwards;
+
+  [dir="rtl"] & {
+    font-style: normal;
+  }
+}

@@ -286,7 +286,7 @@
   height: 560px;
 }
 
-/* Stands on the snowbank, clear of the countdown column and the exit hint. */
+/* Stands on the snowbank, clear of the countdown column. */
 .tree {
   top: 228px;
   left: 1300px;

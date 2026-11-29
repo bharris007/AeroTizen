@@ -113,12 +113,12 @@ const FLICKERING = [windowSpots[2], windowSpots[7], windowSpots[11]].map((spot, 
 const SMOKE = flatMap(
   HOUSES.filter((house) => house.chimney !== undefined),
   (house, chimney) =>
-    [0, 1, 2].map((puff) => ({
+    [0, 1].map((puff) => ({
       key: house.key + puff,
       style: {
         left: house.x + (house.chimney ?? 0) - 6 + "px",
         top: house.base - house.height - house.roof - 6 + "px",
-        animationDelay: -(puff * 3 + chimney * 1.7) + "s",
+        animationDelay: -(puff * 4.5 + chimney * 1.7) + "s",
       },
     })),
 );
