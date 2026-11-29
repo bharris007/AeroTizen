@@ -38,14 +38,32 @@ export const FamilyExpanded = ({
   // Tizen's older Chromium can leave a leftover FamilyRadarFull in the overlay
   // after live is toggled or reopened; keep only the current copy.
   useLayoutEffect(() => {
-    if (expanded !== "weather") {
+    const live = expanded === "weather";
+    document.documentElement.setAttribute("data-live-radar", live ? "open" : "off");
+    const cards = document.querySelectorAll<HTMLElement>("[data-radar-chrome='card']");
+    if (live) {
+      cards.forEach((node) => {
+        node.setAttribute("data-live-suppressed", "true");
+        node.style.setProperty("display", "none", "important");
+      });
+      document.querySelectorAll<HTMLElement>("[data-family-board]").forEach((board) => {
+        board.setAttribute("hidden", "");
+      });
+    } else {
+      cards.forEach((node, index) => {
+        if (index < cards.length - 1) {
+          node.remove();
+          return;
+        }
+        node.removeAttribute("data-live-suppressed");
+        node.style.removeProperty("display");
+      });
       document.querySelectorAll("[data-family-overlay='weather']").forEach((node) => {
         node.remove();
       });
-      return;
     }
     const root = overlayRef.current;
-    if (!root) {
+    if (!root || !live) {
       return;
     }
     const copies = root.querySelectorAll("[data-family-expanded='radar']");
@@ -54,6 +72,9 @@ export const FamilyExpanded = ({
         node.remove();
       }
     });
+    return () => {
+      document.documentElement.setAttribute("data-live-radar", "off");
+    };
   });
   if (!expanded) {
     return null;
