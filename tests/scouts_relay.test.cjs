@@ -164,6 +164,15 @@ test("a sync replaces progress, keeps pins, and accepts page-text shapes", async
   assert.deepEqual((await (await call("GET", "scouts/pins")).json()).youth, []);
 });
 
+test("pins are not capped at two or at forty", async () => {
+  const { call } = await setup();
+  const many = Array.from({ length: 41 }, (_, index) => "pin" + String(index + 1));
+  const stored = await (
+    await call("PUT", "scouts/pins", { youth: [{ adventureIds: many, youthId: "14440047" }] }, auth(PINS_TOKEN))
+  ).json();
+  assert.deepEqual(stored.youth[0].adventureIds, many);
+});
+
 test("malformed progress is rejected and does not replace the seed", async () => {
   const { call } = await setup();
   assert.equal((await call("PUT", "scouts/progress", { youth: [] }, auth(SYNC_SECRET))).status, 400);

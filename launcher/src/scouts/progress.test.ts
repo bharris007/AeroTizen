@@ -21,6 +21,27 @@ test("the working rank skips an awarded rank and counts finished electives", () 
   expect(columns[0].percentCompleted).toBe(0.25);
 });
 
+test("the board lists every pinned elective, past the two the rank requires", () => {
+  const pins = {
+    schemaVersion: 1 as const,
+    youth: [
+      {
+        adventureIds: ["154", "160", "aol-archery", "aol-bb-gun", "aol-fishing"],
+        youthId: "14440047",
+      },
+    ],
+  };
+  const huck = boardModel(SCOUTS_SEED_PROGRESS, pins)[0];
+  expect(huck.pinned.map((item) => item.adventureId)).toEqual([
+    "154",
+    "160",
+    "aol-archery",
+    "aol-bb-gun",
+    "aol-fishing",
+  ]);
+  expect(huck.pinnedCount).toBe(5);
+});
+
 test("a checklist keeps requirement text and treats hidden adventures as placeholders", () => {
   const bikes = checklistModel(SCOUTS_SEED_PROGRESS, SCOUTS_SEED_PINS, "14440049", "118");
   expect(bikes?.name).toBe("Bears on Bikes");

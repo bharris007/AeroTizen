@@ -51,4 +51,6 @@ test("page text percents and statuses become the canonical progress shape", () =
   expect(normalizePins({ youth: [{ adventureIds: ["151", "151", "bad id"], youthId: "14440047" }] })?.youth).toEqual([
     { adventureIds: ["151"], youthId: "14440047" },
   ]);
+  const many = Array.from({ length: 41 }, (_, index) => "pin" + String(index + 1));
+  expect(normalizePins({ youth: [{ adventureIds: many, youthId: "14440047" }] })?.youth[0].adventureIds).toEqual(many);
 });

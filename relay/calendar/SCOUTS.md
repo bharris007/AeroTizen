@@ -17,13 +17,13 @@ sync job cannot change pins and the TV cannot replace progress.
 
 ## Endpoints
 
-| Method | Path | Auth | Body |
-| --- | --- | --- | --- |
-| `GET` | `/api/scouts` | none | full state: `progress`, `pins`, `sync` |
-| `GET` | `/api/scouts/sync` | none | `{ syncedAt, status }` |
-| `PUT` | `/api/scouts/progress` | `Bearer $SCOUTS_SYNC_SECRET` | progress document |
-| `GET` | `/api/scouts/pins` | none | pins document |
-| `PUT` | `/api/scouts/pins` | `Bearer $SCOUTS_PINS_TOKEN` | pins document |
+| Method | Path                   | Auth                         | Body                                   |
+| ------ | ---------------------- | ---------------------------- | -------------------------------------- |
+| `GET`  | `/api/scouts`          | none                         | full state: `progress`, `pins`, `sync` |
+| `GET`  | `/api/scouts/sync`     | none                         | `{ syncedAt, status }`                 |
+| `PUT`  | `/api/scouts/progress` | `Bearer $SCOUTS_SYNC_SECRET` | progress document                      |
+| `GET`  | `/api/scouts/pins`     | none                         | pins document                          |
+| `PUT`  | `/api/scouts/pins`     | `Bearer $SCOUTS_PINS_TOKEN`  | pins document                          |
 
 `sync.status` is `seed` until the first successful progress write, then `ok`, or
 `partial` when the sync sends `syncStatus: "partial"`. `syncedAt` is set by the
@@ -91,6 +91,8 @@ seeded use the known numeric ids (`154`, `160`, `118`).
   ]
 }
 ```
+
+Pins are not capped. A rank still asks for two electives; that number is not a limit on how many the TV can pin. The relay used to keep only the first 40 ids. Deploy this change with the Vercel CLI before the TV can save more than that (`cd relay/calendar && vercel deploy --prod`). The launcher build does not deploy the relay.
 
 Pins:
 

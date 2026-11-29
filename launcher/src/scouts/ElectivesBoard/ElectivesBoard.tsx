@@ -44,7 +44,7 @@ export const ElectivesBoard = ({
       <div class={styles.grid} ref={grid}>
         {items.map((item) => (
           <div class={styles.slot} key={item.key}>
-            <AdventureTile item={item} selected={selected === item.key} t={t} onActivate={onActivate} />
+            <AdventureTile item={item} selected={selected === item.key} showPin t={t} onActivate={onActivate} />
           </div>
         ))}
       </div>

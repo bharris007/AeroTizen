@@ -76,6 +76,25 @@
   font-weight: 600;
 }
 
+.pin {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ff8a3d;
+  color: #1a0f06;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
 .check {
   display: flex;
   align-items: center;

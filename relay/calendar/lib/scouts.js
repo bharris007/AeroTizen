@@ -298,9 +298,6 @@ const pinYouth = (value) => {
     if (adventureId && !adventureIds.includes(adventureId)) {
       adventureIds.push(adventureId);
     }
-    if (adventureIds.length >= 40) {
-      break;
-    }
   }
   return { adventureIds, youthId };
 };

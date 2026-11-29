@@ -148,3 +148,30 @@ test("a short OK opens an elective and holding OK pins it", async () => {
   expect(client.getSnapshot()).toMatchObject({ apiBaseUrl: "https://family.example", pinsToken: "family-pin" });
   expect(calls.some((call) => call.url === "https://family.example/api/scouts")).toBe(true);
 });
+
+test("a long press in the picker unpins an elective and the next long press pins it again", async () => {
+  const { advance, client, controls, ui } = harness();
+  controls.open();
+  const { KEY } = launcherConfig;
+  ui.set({
+    ...ui.getSnapshot(),
+    screen: "electives",
+    selected: "elective:14440047:154",
+    youthId: "14440047",
+  });
+  const hold = () => {
+    press(controls, KEY.ENTER);
+    advance(600);
+    controls.keyup(KEY.ENTER);
+  };
+  hold();
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(client.getSnapshot().pins.youth[0].adventureIds.includes("154")).toBe(false);
+  expect(ui.getSnapshot().screen).toBe("electives");
+  hold();
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(client.getSnapshot().pins.youth[0].adventureIds.includes("154")).toBe(true);
+  expect(ui.getSnapshot().screen).toBe("electives");
+});
