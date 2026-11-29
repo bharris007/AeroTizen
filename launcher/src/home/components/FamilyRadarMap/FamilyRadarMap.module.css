@@ -234,6 +234,8 @@
   left: 48px;
   z-index: 3;
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
   transform: translateY(-50%);
   pointer-events: none;
@@ -250,4 +252,17 @@
   line-height: 1.3;
   text-align: center;
   color: rgba(255, 255, 255, 0.92);
+}
+
+.retry {
+  pointer-events: auto;
+  margin: 16px 0 0;
+  padding: 10px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff;
 }

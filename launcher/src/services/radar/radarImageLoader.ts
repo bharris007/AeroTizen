@@ -6,6 +6,9 @@ import { MAX_RADAR_FRAMES } from "./radarTimeline";
 export const MAX_CONCURRENT_RADAR_LOADS = 1;
 // Total loading watchdog: aborts stalled loads and falls back to static latest frame or unavailable.
 export const RADAR_LOAD_WATCHDOG_MS = 8_000;
+// Per-image cap so a hung Esri/RainViewer/NEXRAD fetch cannot occupy the single in-flight slot forever.
+// Older Tizen Chromium sometimes never fires load or error.
+export const RADAR_IMAGE_LOAD_TIMEOUT_MS = 6_000;
 
 interface ImageJob {
   readonly image: HTMLImageElement;
@@ -71,12 +74,17 @@ export const loadRadarImage = (
   { onSettled }: { onSettled?: (loaded: boolean) => void } = {},
 ) => {
   let done = false;
+  let loadTimer: number | undefined;
   let onLoad: () => void = () => undefined;
   let onError: () => void = () => undefined;
 
   const detach = () => {
     image.removeEventListener("load", onLoad);
     image.removeEventListener("error", onError);
+    if (loadTimer !== undefined) {
+      window.clearTimeout(loadTimer);
+      loadTimer = undefined;
+    }
   };
 
   const finish = (loaded: boolean) => {
@@ -109,6 +117,13 @@ export const loadRadarImage = (
       image.addEventListener("load", onLoad);
       image.addEventListener("error", onError);
       image.setAttribute("src", src);
+      // Cached success can skip the load event on some Chromium builds, including Tizen.
+      // complete + naturalWidth 0 is also jsdom's default, so that case waits for error or timeout.
+      if (image.complete && image.naturalWidth > 0) {
+        finish(true);
+        return;
+      }
+      loadTimer = window.setTimeout(() => finish(false), RADAR_IMAGE_LOAD_TIMEOUT_MS);
     },
   };
 
@@ -254,7 +269,8 @@ export const createRadarSequenceLoader = ({
           clearWatchdog();
           releaseRadarImage(loaderImage);
           loaderImage = null;
-          publishProgress(false);
+          // No successful frame (including per-image timeouts) should look like a hang, not a ready sequence.
+          publishProgress(readyIds.length === 0);
           return;
         }
         const entry = capped[index];

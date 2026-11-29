@@ -6,6 +6,7 @@ import {
   loadRadarImage,
   MAX_CONCURRENT_RADAR_LOADS,
   queuedRadarImageLoads,
+  RADAR_IMAGE_LOAD_TIMEOUT_MS,
   RADAR_LOAD_WATCHDOG_MS,
   releaseRadarImage,
   resetRadarImageQueue,
@@ -123,4 +124,44 @@ test("releaseRadarImage strips src from an img element cleanly", () => {
   img.setAttribute("src", "https://example.test/base.jpg");
   releaseRadarImage(img);
   expect(img.getAttribute("src")).toBeNull();
+});
+
+test("a cached image with a natural width settles immediately without waiting for a load event", () => {
+  const image = document.createElement("img");
+  Object.defineProperty(image, "complete", { configurable: true, get: () => true });
+  Object.defineProperty(image, "naturalWidth", { configurable: true, get: () => 512 });
+  const settled: boolean[] = [];
+  loadRadarImage(image, "https://example.test/cached.png", {
+    onSettled: (loaded) => settled.push(loaded),
+  });
+  expect(settled).toEqual([true]);
+  expect(activeRadarImageLoads()).toBe(0);
+});
+
+test("a hung image times out and frees the single in-flight slot for the next request", () => {
+  vi.useFakeTimers();
+  const first = document.createElement("img");
+  const second = document.createElement("img");
+  const settled: Array<[string, boolean]> = [];
+  loadRadarImage(first, "https://example.test/hang.png", {
+    onSettled: (loaded) => settled.push(["first", loaded]),
+  });
+  loadRadarImage(second, "https://example.test/next.png", {
+    onSettled: (loaded) => settled.push(["second", loaded]),
+  });
+  expect(first.getAttribute("src")).toBe("https://example.test/hang.png");
+  expect(second.getAttribute("src")).toBeNull();
+  vi.advanceTimersByTime(RADAR_IMAGE_LOAD_TIMEOUT_MS - 1);
+  expect(settled).toEqual([]);
+  expect(activeRadarImageLoads()).toBe(1);
+  vi.advanceTimersByTime(1);
+  expect(settled).toEqual([["first", false]]);
+  expect(second.getAttribute("src")).toBe("https://example.test/next.png");
+  expect(activeRadarImageLoads()).toBe(1);
+  second.dispatchEvent(new Event("load"));
+  expect(settled).toEqual([
+    ["first", false],
+    ["second", true],
+  ]);
+  expect(activeRadarImageLoads()).toBe(0);
 });

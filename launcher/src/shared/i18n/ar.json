@@ -392,6 +392,7 @@
   "family.radar": "رادار مباشر",
   "family.radarLoading": "جارٍ تحميل الرادار",
   "family.radarUnavailable": "الرادار المباشر غير متاح",
+  "family.radarRetry": "إعادة المحاولة",
   "family.radarCredit": "RainViewer · © Esri · © OpenStreetMap",
   "family.radarCreditNexrad": "NEXRAD · © Esri · © OpenStreetMap",
   "family.radarZoom": "التكبير",

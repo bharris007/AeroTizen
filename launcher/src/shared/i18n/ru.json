@@ -392,6 +392,7 @@
   "family.radar": "Радар",
   "family.radarLoading": "Загрузка радара",
   "family.radarUnavailable": "Радар недоступен",
+  "family.radarRetry": "Повторить",
   "family.radarCredit": "RainViewer · © Esri · © OpenStreetMap",
   "family.radarCreditNexrad": "NEXRAD · © Esri · © OpenStreetMap",
   "family.radarZoom": "Масштаб",

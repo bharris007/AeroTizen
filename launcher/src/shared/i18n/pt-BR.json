@@ -392,6 +392,7 @@
   "family.radar": "Radar ao vivo",
   "family.radarLoading": "Carregando o radar",
   "family.radarUnavailable": "O radar ao vivo não está disponível",
+  "family.radarRetry": "Tentar de novo",
   "family.radarCredit": "RainViewer · © Esri · © OpenStreetMap",
   "family.radarCreditNexrad": "NEXRAD · © Esri · © OpenStreetMap",
   "family.radarZoom": "Zoom",

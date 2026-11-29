@@ -91,6 +91,7 @@ export const FamilyRadarMap = ({
   const [baseReady, setBaseReady] = useState(false);
   const [initialTimedOut, setInitialTimedOut] = useState(false);
   const [radarFailed, setRadarFailed] = useState(false);
+  const [retryGeneration, setRetryGeneration] = useState(0);
   const [displaySlot, setDisplaySlot] = useState<{
     active: 0 | 1;
     frameId: string | null;
@@ -248,7 +249,7 @@ export const FamilyRadarMap = ({
   // Load the single static basemap <img> through the 1-in-flight queue.
   useEffect(() => {
     const image = baseImgRef.current;
-    if (!enabled || initialTimedOut || !baseSrc || !image) {
+    if (!enabled || !baseSrc || !image) {
       setBaseReady(false);
       releaseRadarImage(image);
       return;
@@ -267,7 +268,7 @@ export const FamilyRadarMap = ({
       cancel();
       releaseRadarImage(image);
     };
-  }, [baseSrc, enabled, initialTimedOut]);
+  }, [baseSrc, enabled, retryGeneration]);
 
   // Load the active single radar frame into the visible (or inactive swap) <img> slot.
   useEffect(() => {
@@ -321,26 +322,34 @@ export const FamilyRadarMap = ({
       }
       cancel();
     };
-  }, [activeEntry, activeSrc, enabled, initialTimedOut, lite, viewKey]);
+  }, [activeEntry, activeSrc, enabled, initialTimedOut, lite, retryGeneration, viewKey]);
 
-  // Initial 8-second watchdog: abort slow catalog or first-frame loads instead of hanging the TV.
-  const waitingForInitial =
-    enabled &&
-    !displaySlot.ready &&
-    !radarFailed &&
-    !initialTimedOut &&
-    (Boolean(activeSrc) || (!nexrad && map.frames.length === 0 && map.status === "loading"));
-
+  // 8s from open/retry/pan (not from size flicker) so a hung image cannot sit forever.
+  // Keep any basemap that already arrived; only abort the stalled radar request.
   useEffect(() => {
-    if (!waitingForInitial) {
+    if (!enabled) {
+      setInitialTimedOut(false);
       return;
     }
     const timer = window.setTimeout(() => {
-      clearRadarSlots();
+      if (displaySlotRef.current.ready) {
+        return;
+      }
+      if (radarCancelRef.current) {
+        const stop = radarCancelRef.current;
+        radarCancelRef.current = null;
+        stop();
+      }
       setInitialTimedOut(true);
     }, RADAR_LOAD_WATCHDOG_MS);
     return () => window.clearTimeout(timer);
-  }, [clearRadarSlots, waitingForInitial]);
+  }, [enabled, latitude, longitude, retryGeneration, zoom]);
+
+  const retryLoad = () => {
+    setRadarFailed(false);
+    setInitialTimedOut(false);
+    setRetryGeneration((current) => current + 1);
+  };
 
   // Sequentially warm the remaining <= 5 frames ONLY after the user asks to animate (never in Lite mode).
   const animationFrames = useMemo((): readonly RadarSequenceFrame[] => {
@@ -430,10 +439,7 @@ export const FamilyRadarMap = ({
     if (initialTimedOut || radarFailed || (!nexrad && map.status === "unavailable")) {
       return t("family.radarUnavailable");
     }
-    if (!nexrad && map.status === "loading") {
-      return t("family.radarLoading");
-    }
-    return "";
+    return t("family.radarLoading");
   })();
 
   const catalogStatus = (() => {
@@ -558,6 +564,19 @@ export const FamilyRadarMap = ({
       {statusText ? (
         <div class={styles.statusWrap}>
           <p class={styles.status}>{statusText}</p>
+          {initialTimedOut || radarFailed || (!nexrad && map.status === "unavailable") ? (
+            <button
+              type="button"
+              class={styles.retry}
+              data-family-radar-retry
+              onClick={(event) => {
+                event.stopPropagation();
+                retryLoad();
+              }}
+            >
+              {t("family.radarRetry")}
+            </button>
+          ) : null}
         </div>
       ) : null}
     </div>
