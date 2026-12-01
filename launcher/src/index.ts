@@ -30,6 +30,7 @@ import { createAppsPlatform } from "./platform/tizen/createAppsPlatform";
 import { createCalendarPlatform } from "./platform/tizen/createCalendarPlatform";
 import { createClockPlatform } from "./platform/tizen/createClockPlatform";
 import { createContinueWatchingPlatform } from "./platform/tizen/createContinueWatchingPlatform";
+import { createDadTubeOverlay } from "./platform/tizen/createDadTubeOverlay";
 import { createHomeWatcherPlatform } from "./platform/tizen/createHomeWatcherPlatform";
 import { createInputsPlatform } from "./platform/tizen/createInputsPlatform";
 import { createNativeNavigation } from "./platform/tizen/createNativeNavigation";
@@ -56,6 +57,8 @@ import { FRANKLIN_TIME_ZONE, resolveFamilyLocation } from "./services/family/fam
 import { createRadarMap } from "./services/radar/createRadarMap";
 import { mountSettings } from "./settings/index";
 import { appCatalog } from "./shared/apps/appCatalog";
+
+const dadTubeOverlay = createDadTubeOverlay(window);
 
 const createPlatform = <Platform>(create: () => Platform, override?: (platform: Platform) => Platform) => {
   const platform = create();
@@ -151,7 +154,7 @@ const apps =
   createAppsService({
     catalog: appCatalog,
     config: runtime.config,
-    navigate: (url) => window.location.assign(url),
+    navigate: (url) => dadTubeOverlay.open(url),
     platform: createPlatform(() => createAppsPlatform(window), runtime.platforms?.apps),
     storage: {
       getItem: (key) => localStorage.getItem(key),

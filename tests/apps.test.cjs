@@ -188,7 +188,7 @@ test("disposal cancels discovery and blocks callbacks, cache writes and commands
   assert.deepEqual(h.calls.navigate, []);
 });
 
-test("DadTube opens its hosted page in the launcher window", () => {
+test("DadTube opens its hosted page over the launcher", () => {
   const h = harness();
   h.service.openDadTube();
   assert.deepEqual(h.calls.navigate, ["https://dadtube.example/"]);

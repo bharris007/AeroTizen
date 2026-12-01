@@ -18,6 +18,8 @@ body.tv [data-weather-photo] {
 html {
   --launcher-width: 1920px;
 
+  background: #000;
+
   width: var(--launcher-width);
   height: 1080px;
   overflow: hidden;
