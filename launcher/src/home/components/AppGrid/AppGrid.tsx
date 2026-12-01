@@ -5,6 +5,7 @@ import { useStoreSelector } from "../../../shared/hooks/useStore";
 import type { HomeEnvironment } from "../../types";
 import { AppCard } from "../AppCard";
 import { AppStoreCard } from "../AppStoreCard/AppStoreCard";
+import { DadTubeCard } from "../DadTubeCard/DadTubeCard";
 import { FireplaceCard } from "../FireplaceCard/FireplaceCard";
 import { HorizontalScroller } from "../HorizontalScroller/HorizontalScroller";
 
@@ -54,6 +55,9 @@ export const AppGrid = ({
       {ids.map((id) => {
         if (id === env.runtime.config.FIREPLACE_ID) {
           return <FireplaceCard key={id} env={env} registered={shown} />;
+        }
+        if (id === env.runtime.config.DADTUBE_ID) {
+          return <DadTubeCard key={id} env={env} registered={shown} />;
         }
         const app = apps.find((app) => app.id === id) || { id, name: id, icon: "" };
         return (

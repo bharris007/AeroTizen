@@ -18,6 +18,8 @@ export interface AppsSnapshot {
 }
 
 export interface AppsConfig {
+  readonly DADTUBE_ID: string;
+  readonly DADTUBE_URL: string;
   readonly DEFAULT_HOME_APPS: readonly string[];
   readonly FIREPLACE_ID: string;
   readonly FIREPLACE_VIDEO: string;
@@ -52,6 +54,7 @@ export interface AppsService extends Store<AppsSnapshot> {
   dispose(): void;
   launch(app: InstalledApp): void;
   load(done?: (success: boolean) => void): void;
+  openDadTube(): void;
   openStore(): void;
   playFireplace(): void;
   restore(): void;

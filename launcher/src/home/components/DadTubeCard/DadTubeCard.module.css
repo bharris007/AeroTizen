@@ -1,0 +1,17 @@
+.card {
+  --app-background: linear-gradient(160deg, #3a2617 0%, #17110d 100%);
+
+  flex-direction: column;
+}
+
+.logo {
+  width: calc(var(--app-card-size) * 0.42);
+  height: calc(var(--app-card-size) * 0.3);
+}
+
+.name {
+  margin-top: calc(var(--app-card-size) * 0.06);
+  color: #f6ece1;
+  font-size: calc(var(--app-card-size) * 0.13);
+  font-weight: 700;
+}
