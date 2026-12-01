@@ -6,6 +6,7 @@ import { createInputScope } from "../../shared/input/createInputScope";
 import { focusControl } from "../../shared/navigation/focusControl";
 import { createStore } from "../../shared/state/createStore";
 import { ADD_APPS_KEY } from "../homeControls";
+import { isBuiltInTile, withDadTube } from "../homeTileIds";
 import type {
   CalendarSpan,
   FamilyPane,
@@ -230,12 +231,15 @@ export const createHomeController = (
       }
     });
   const homeIds = () => {
-    const saved =
+    const saved = withDadTube(
       state.getSnapshot().draft ||
-      (settings.getSnapshot().homeInitialized ? settings.getSnapshot().home : [runtime.config.FIREPLACE_ID]);
+        (settings.getSnapshot().homeInitialized ? settings.getSnapshot().home : [runtime.config.FIREPLACE_ID]),
+      inventory.getSnapshot().apps,
+      runtime.config,
+    );
     // Movement must address the same visible IDs as the grid, not stale saved apps.
     return saved.filter(
-      (id) => id === runtime.config.FIREPLACE_ID || !inventory.getSnapshot().ready || runtime.apps.byId(id),
+      (id) => isBuiltInTile(id, runtime.config) || !inventory.getSnapshot().ready || runtime.apps.byId(id),
     );
   };
   const ids = () =>
@@ -590,6 +594,8 @@ export const createHomeController = (
       const app = runtime.apps.byId(id);
       if (id === runtime.config.FIREPLACE_ID) {
         runtime.apps.playFireplace();
+      } else if (id === runtime.config.DADTUBE_ID) {
+        runtime.apps.openDadTube();
       } else if (app) {
         runtime.apps.launch(app);
       }

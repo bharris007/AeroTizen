@@ -4,6 +4,7 @@ import { useLayoutEffect } from "preact/hooks";
 import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
+import { isBuiltInTile, withDadTube } from "../../homeTileIds";
 import type { HomeEnvironment } from "../../types";
 import { AppActionsMenu } from "../AppActionsMenu/AppActionsMenu";
 import { AppGrid } from "../AppGrid/AppGrid";
@@ -25,9 +26,13 @@ export const Home = ({ env }: { env: HomeEnvironment }) => {
   const draft = useStoreSelector(env.state, (state) => state.draft);
   const scroll = useStoreSelector(env.state, (state) => state.scroll);
   const { apps, inputs, items, ready } = useStore(env.inventory);
-  const home = draft || (settings.homeInitialized ? settings.home : [env.runtime.config.FIREPLACE_ID]);
+  const home = withDadTube(
+    draft || (settings.homeInitialized ? settings.home : [env.runtime.config.FIREPLACE_ID]),
+    apps,
+    env.runtime.config,
+  );
   const visibleHome = home.filter(
-    (id) => id === env.runtime.config.FIREPLACE_ID || !ready || apps.some((app) => app.id === id),
+    (id) => isBuiltInTile(id, env.runtime.config) || !ready || apps.some((app) => app.id === id),
   );
   const showContinueWatching = page === "home" && settings.continueWatching && items.length > 0;
   const dockInputs =

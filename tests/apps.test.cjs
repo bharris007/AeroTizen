@@ -6,6 +6,8 @@ const { createAppsPlatform } = loadTypeScript("launcher/src/platform/tizen/creat
 const { createPreviewPlatforms } = loadTypeScript("launcher/src/dev/createPreviewPlatforms.ts");
 
 const config = {
+  DADTUBE_ID: "__dadtube",
+  DADTUBE_URL: "https://dadtube.example/",
   DEFAULT_HOME_APPS: ["youtube", "video"],
   FIREPLACE_ID: "__fire",
   FIREPLACE_VIDEO: "fire-video",
@@ -22,7 +24,7 @@ function harness(options = {}) {
   const data = new Map(Object.entries(options.cache === undefined ? {} : { "aerotizen.apps.v1": options.cache }));
   const requests = [];
   const launches = [];
-  const calls = { dispose: 0, store: 0, fireplace: [] };
+  const calls = { dispose: 0, store: 0, fireplace: [], navigate: [] };
   const platform = {
     cacheInventory: !options.preview,
     readInstalled(done) {
@@ -39,6 +41,7 @@ function harness(options = {}) {
   };
   const service = createAppsService({
     config,
+    navigate: (url) => calls.navigate.push(url),
     platform: options.preview ? createPreviewPlatforms(() => true).apps(platform) : platform,
     catalog: { preloadedStoreId: (id) => (id === "preloaded" ? "12345" : null) },
     storage: { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) },
@@ -173,6 +176,7 @@ test("disposal cancels discovery and blocks callbacks, cache writes and commands
   h.service.launch(first);
   h.service.openStore();
   h.service.playFireplace();
+  h.service.openDadTube();
   assert.deepEqual(replies, [false]);
   assert.equal(h.service.getSnapshot(), snapshot);
   assert.equal(h.data.size, 0);
@@ -181,6 +185,13 @@ test("disposal cancels discovery and blocks callbacks, cache writes and commands
   assert.equal(h.launches.length, 0);
   assert.equal(h.calls.store, 0);
   assert.deepEqual(h.calls.fireplace, []);
+  assert.deepEqual(h.calls.navigate, []);
+});
+
+test("DadTube opens its hosted page in the launcher window", () => {
+  const h = harness();
+  h.service.openDadTube();
+  assert.deepEqual(h.calls.navigate, ["https://dadtube.example/"]);
 });
 
 test("preview IDs and sorted labels remain stable without native discovery", () => {

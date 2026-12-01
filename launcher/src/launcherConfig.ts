@@ -37,6 +37,9 @@ export const launcherConfig: LauncherConfig = {
   HBBTV_LINK_METADATA: "http://samsung.com/tv/metadata/hbbtv.link",
 
   FIREPLACE_ID: "__fire",
+  // DadTube: Bryan's hand-picked kids playlist, hosted page opened in the launcher window.
+  DADTUBE_ID: "__dadtube",
+  DADTUBE_URL: "https://dadtube.vercel.app/",
   FIREPLACE_VIDEO: "WuHSBSLK3_A",
 
   LONG_PRESS_MS: 600,

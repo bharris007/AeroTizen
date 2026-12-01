@@ -151,6 +151,7 @@ const apps =
   createAppsService({
     catalog: appCatalog,
     config: runtime.config,
+    navigate: (url) => window.location.assign(url),
     platform: createPlatform(() => createAppsPlatform(window), runtime.platforms?.apps),
     storage: {
       getItem: (key) => localStorage.getItem(key),

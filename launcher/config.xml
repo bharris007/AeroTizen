@@ -20,6 +20,7 @@
   <tizen:metadata key="http://samsung.com/tv/metadata/use.network" value="false"/>
   <tizen:metadata key="http://tizen.org/metadata/app_ui_type/base_screen_resolution" value="extensive"/>
   <access origin="*" subdomains="true"/>
+  <tizen:allow-navigation>dadtube.vercel.app www.youtube.com *.youtube.com</tizen:allow-navigation>
   <tizen:privilege name="http://tizen.org/privilege/internet"/>
   <tizen:privilege name="http://tizen.org/privilege/filesystem.read"/>
   <tizen:privilege name="http://tizen.org/privilege/filesystem.write"/>

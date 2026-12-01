@@ -7,6 +7,7 @@ import { snapshotList } from "../shared/state/snapshotList";
 interface AppsDependencies {
   catalog: { preloadedStoreId(id: string): string | null };
   config: AppsConfig;
+  navigate?(url: string): void;
   platform: AppsPlatform;
   storage: Pick<Storage, "getItem" | "setItem">;
 }
@@ -38,7 +39,7 @@ const appRecords = (value: unknown): AppRecord[] | null => {
   return records;
 };
 
-export const createAppsService = ({ catalog, config, platform, storage }: AppsDependencies): AppsService => {
+export const createAppsService = ({ catalog, config, navigate, platform, storage }: AppsDependencies): AppsService => {
   const store = createStore<AppsSnapshot>(
     Object.freeze({
       all: Object.freeze([]),
@@ -197,6 +198,11 @@ export const createAppsService = ({ catalog, config, platform, storage }: AppsDe
     launch(app) {
       if (!disposed) {
         platform.launch(app, () => service.load());
+      }
+    },
+    openDadTube() {
+      if (!disposed && navigate) {
+        navigate(config.DADTUBE_URL);
       }
     },
     openStore() {
