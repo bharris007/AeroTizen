@@ -79,6 +79,7 @@ export const createDadTubeOverlay = (host: DadTubeOverlayHost): DadTubeOverlay =
   let origin = "";
   let releaseMediaKeys: (() => void) | null = null;
   let removeTimer: number | undefined;
+  let returnFocus: HTMLElement | null = null;
 
   const focusFrame = () => {
     try {
@@ -117,6 +118,9 @@ export const createDadTubeOverlay = (host: DadTubeOverlayHost): DadTubeOverlay =
       releaseMediaKeys?.();
       releaseMediaKeys = null;
       host.focus();
+      // Put remote focus back on the tile that opened DadTube so arrows keep working on the Watch tab.
+      returnFocus?.focus();
+      returnFocus = null;
       closing.style.opacity = "0";
       host.clearTimeout(removeTimer);
       removeTimer = host.setTimeout(() => closing.parentNode?.removeChild(closing), OVERLAY_FADE_MS);
@@ -127,6 +131,7 @@ export const createDadTubeOverlay = (host: DadTubeOverlayHost): DadTubeOverlay =
         return;
       }
       const doc = host.document;
+      returnFocus = doc.activeElement instanceof HTMLElement ? doc.activeElement : null;
       origin = originOf(url);
       root = doc.createElement("div");
       root.setAttribute("data-dadtube-overlay", "");

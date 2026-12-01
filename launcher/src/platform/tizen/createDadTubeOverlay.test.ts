@@ -45,6 +45,9 @@ test("opening shows DadTube in a full-screen frame with its remote keys; the exi
   vi.useFakeTimers();
   const { host, keys } = fakeHost();
   const overlay = createDadTubeOverlay(host);
+  const tile = document.createElement("button");
+  document.body.appendChild(tile);
+  tile.focus();
 
   overlay.open(URL);
   const frame = document.querySelector<HTMLIFrameElement>("[data-dadtube-overlay] iframe");
@@ -60,6 +63,7 @@ test("opening shows DadTube in a full-screen frame with its remote keys; the exi
   window.dispatchEvent(new MessageEvent("message", { data: { type: DADTUBE_EXIT_MESSAGE }, origin: ORIGIN }));
   expect(overlay.isOpen()).toBe(false);
   expect(host.focus).toHaveBeenCalled();
+  expect(document.activeElement).toBe(tile);
   expect(keys.registered.has("5")).toBe(false);
   vi.runAllTimers();
   expect(document.querySelector("[data-dadtube-overlay]")).toBeNull();
