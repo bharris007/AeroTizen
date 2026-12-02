@@ -94,7 +94,16 @@ test("the Wi-Fi status sits at the far right past the clock and the remote never
   await page.keyboard.press("ArrowUp");
   const focused = () => page.evaluate(() => document.querySelector('[data-home-header] [id][data-focused="true"]')?.id);
   const stops = [];
-  for (const key of ["ArrowRight", "ArrowRight", "ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft"]) {
+  for (const key of [
+    "ArrowRight",
+    "ArrowRight",
+    "ArrowLeft",
+    "ArrowLeft",
+    "ArrowLeft",
+    "ArrowLeft",
+    "ArrowLeft",
+    "ArrowLeft",
+  ]) {
     await page.keyboard.press(key);
     stops.push(await focused());
   }
@@ -104,6 +113,7 @@ test("the Wi-Fi status sits at the far right past the clock and the remote never
     "family-tab",
     "scouts-shortcut",
     "christmas-shortcut",
+    "eagle-shortcut",
     "gear",
     "gear",
   ]);

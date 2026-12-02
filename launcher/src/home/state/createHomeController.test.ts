@@ -124,7 +124,11 @@ test("the Scouts shortcut sits beside Christmas and opens the Scouts screen", ()
     press(home, KEY.LEFT);
     expect(home.state.getSnapshot().selected).toBe("christmas-shortcut");
     press(home, KEY.LEFT);
+    expect(home.state.getSnapshot().selected).toBe("eagle-shortcut");
+    press(home, KEY.LEFT);
     expect(home.state.getSnapshot().selected).toBe("gear");
+    press(home, KEY.RIGHT);
+    expect(home.state.getSnapshot().selected).toBe("eagle-shortcut");
     press(home, KEY.RIGHT);
     expect(home.state.getSnapshot().selected).toBe("christmas-shortcut");
     ok(home);
@@ -144,6 +148,26 @@ test("the Scouts shortcut sits beside Christmas and opens the Scouts screen", ()
   }
 });
 
+test("the Eagle shortcut sits left of Christmas and opens the eagle cam", () => {
+  const home = controller();
+  const openEagle = vi.fn();
+  window.Eagle = { close() {}, isOpen: () => false, open: openEagle };
+  try {
+    home.bridge.focus();
+    press(home, KEY.UP);
+    press(home, KEY.UP);
+    press(home, KEY.LEFT);
+    press(home, KEY.LEFT);
+    press(home, KEY.LEFT);
+    expect(home.state.getSnapshot().selected).toBe("eagle-shortcut");
+    ok(home);
+    expect(openEagle).toHaveBeenCalledOnce();
+    expect(home.state.getSnapshot().selected).toBe("eagle-shortcut");
+  } finally {
+    window.Eagle = undefined;
+  }
+});
+
 test("the header remote walk has no Wi-Fi stop: gear to Watch and back with no gap", () => {
   const home = controller();
   home.bridge.focus();
@@ -156,9 +180,16 @@ test("the header remote walk has no Wi-Fi stop: gear to Watch and back with no g
       return home.state.getSnapshot().selected;
     });
   // Left runs through every shortcut, then holds at the gear.
-  expect(walk(KEY.LEFT, 4)).toEqual(["scouts-shortcut", "christmas-shortcut", "gear", "gear"]);
+  expect(walk(KEY.LEFT, 5)).toEqual(["scouts-shortcut", "christmas-shortcut", "eagle-shortcut", "gear", "gear"]);
   // Right runs back across without skipping, then holds at the Watch tab; Wi-Fi is status only.
-  expect(walk(KEY.RIGHT, 5)).toEqual(["christmas-shortcut", "scouts-shortcut", "family-tab", "home-tab", "home-tab"]);
+  expect(walk(KEY.RIGHT, 6)).toEqual([
+    "eagle-shortcut",
+    "christmas-shortcut",
+    "scouts-shortcut",
+    "family-tab",
+    "home-tab",
+    "home-tab",
+  ]);
   expect(home.state.getSnapshot().selected).not.toBe("network");
 });
 

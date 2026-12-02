@@ -74,6 +74,18 @@
   }
 }
 
+.eagle {
+  > svg {
+    width: 40px;
+    height: 40px;
+    transition: filter var(--motion-duration-focus) ease-out;
+  }
+
+  &[data-focused="true"] > svg {
+    filter: drop-shadow(0 0 6px rgba(255, 214, 102, 0.85)) drop-shadow(0 0 14px rgba(255, 255, 255, 0.45));
+  }
+}
+
 .nativeShortcut {
   border: 2px solid transparent;
   transition: color var(--motion-duration-feedback) linear;

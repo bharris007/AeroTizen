@@ -7,6 +7,7 @@ import { HeaderStatus } from "../../../status/HeaderStatus/HeaderStatus";
 import { HOME_CHRISTMAS_TOUCH } from "../../christmasTouch";
 import type { HomeEnvironment } from "../../types";
 import { ChristmasTreeIcon } from "../ChristmasTreeIcon/ChristmasTreeIcon";
+import { EagleIcon } from "../EagleIcon/EagleIcon";
 import { HeaderFocusIndicator } from "../HeaderFocusIndicator/HeaderFocusIndicator";
 import { HomeChristmasSnow } from "../HomeChristmasSnow/HomeChristmasSnow";
 import { HomeControl } from "../HomeControl/HomeControl";
@@ -41,6 +42,16 @@ export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
         >
           <Icon icon={Settings} />
           {unread && <span class={styles.notice} data-home-update-notice aria-hidden="true" />}
+        </HomeControl>
+        <HomeControl
+          env={env}
+          id="eagle-shortcut"
+          controlKey="eagle-shortcut"
+          className={styles.shortcut + " " + styles.eagle}
+          preserveSelection
+          title={t("eagle.title")}
+        >
+          <EagleIcon />
         </HomeControl>
         <HomeControl
           env={env}
