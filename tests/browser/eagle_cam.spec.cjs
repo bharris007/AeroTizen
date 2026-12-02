@@ -1,9 +1,18 @@
 const { expect, test } = require("@playwright/test");
 
-test("the header eagle icon opens the live stream full screen and Back returns focus to it", async ({ page }) => {
-  // The stream itself is not fetched in tests; only the embed address matters.
+test("the eagle player is warmed in the background, the icon reveals it, and Back returns focus to the icon", async ({
+  page,
+}) => {
+  // The stream itself is not fetched in tests; a stub page stands in and records the launcher's commands.
   await page.route("https://dadtube.vercel.app/**", (route) =>
-    route.fulfill({ contentType: "text/html", body: "<!doctype html><title>stub</title>" }),
+    route.fulfill({
+      contentType: "text/html",
+      body: `<!doctype html><title>stub</title><script>
+        window.commands = [];
+        addEventListener("message", (event) => commands.push(event.data.type));
+        parent.postMessage({ type: "ready" }, "*");
+      </script>`,
+    }),
   );
   await page.goto("/");
   await page.waitForFunction(() => window.AeroTizen?.settingsUi && window.Eagle);
@@ -15,6 +24,16 @@ test("the header eagle icon opens the live stream full screen and Back returns f
   );
   expect(order.slice(0, 4)).toEqual(["gear", "eagle-shortcut", "christmas-shortcut", "scouts-shortcut"]);
 
+  // The hidden player appears on its own shortly after launch, out of sight.
+  const mode = page.locator("#eagle-mode");
+  await expect(mode).toHaveAttribute("data-open", "false", { timeout: 15000 });
+  await expect(mode).toHaveCSS("opacity", "0");
+  const commands = () =>
+    page
+      .frames()
+      .find((frame) => frame.url().includes("/eagle"))
+      ?.evaluate(() => window.commands);
+
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("ArrowUp");
   await expect(page.locator("#family-tab")).toHaveAttribute("data-focused", "true");
@@ -22,23 +41,25 @@ test("the header eagle icon opens the live stream full screen and Back returns f
     await page.keyboard.press("ArrowLeft");
   }
   await expect(icon).toHaveAttribute("data-focused", "true");
+  // Focus on the icon starts the stream muted.
+  await expect.poll(commands).toContain("prime");
   await page.keyboard.press("Enter");
 
-  const mode = page.locator("#eagle-mode");
-  await expect(mode).toBeVisible();
-  await expect(mode.locator("iframe")).toHaveAttribute("src", "https://dadtube.vercel.app/eagle");
-  const box = await mode.boundingBox();
-  expect(box).toMatchObject({ x: 0, y: 0 });
+  await expect(mode).toHaveAttribute("data-open", "true");
+  await expect(mode).toHaveCSS("opacity", "1");
+  await expect.poll(commands).toContain("show");
+  expect(await mode.boundingBox()).toMatchObject({ x: 0, y: 0 });
 
   // Remote keys stay with the launcher while the stream is open.
   await page.keyboard.press("ArrowRight");
-  await expect(mode).toBeVisible();
+  await expect(mode).toHaveAttribute("data-open", "true");
   await page.keyboard.press("Escape");
-  await expect(mode).toBeHidden();
+  await expect(mode).toHaveAttribute("data-open", "false");
+  await expect.poll(commands).toContain("sleep");
   await expect(icon).toHaveAttribute("data-focused", "true");
 
   await icon.click();
-  await expect(mode).toBeVisible();
+  await expect(mode).toHaveAttribute("data-open", "true");
   await mode.locator("[data-eagle-close]").click();
-  await expect(mode).toBeHidden();
+  await expect(mode).toHaveAttribute("data-open", "false");
 });

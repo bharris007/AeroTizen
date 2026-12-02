@@ -1,4 +1,5 @@
 import { Settings } from "lucide-preact";
+import { useEffect } from "preact/hooks";
 
 import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
@@ -15,12 +16,25 @@ import { ScoutsTentIcon } from "../ScoutsTentIcon/ScoutsTentIcon";
 
 import styles from "./HomeHeader.module.css";
 
+// The remote crosses the Scouts and Christmas icons on its way to the eagle, so warming starts there.
+const EAGLE_NEIGHBOURS = ["eagle-shortcut", "christmas-shortcut", "scouts-shortcut"];
+
 export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
   const { t } = useTranslation();
   const page = useStoreSelector(env.state, (state) => state.page);
   const active = useStoreSelector(env.state, (state) => state.active);
   const { unread } = useStore(env.updates);
   const settings = useStore(env.settings);
+  const eagleNear = useStoreSelector(env.state, (state) => state.active && EAGLE_NEIGHBOURS.includes(state.selected));
+  // With the remote on the eagle or the icons beside it, the live stream starts muted behind the scenes
+  // so OK shows live video at once.
+  useEffect(() => {
+    if (!eagleNear) {
+      return;
+    }
+    window.Eagle?.prime?.();
+    return () => window.Eagle?.unprime?.();
+  }, [eagleNear]);
   const settingsTitle = t(unread ? "settings.about.homeNotice" : "common.settings");
   return (
     <header
