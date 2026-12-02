@@ -6,7 +6,9 @@ import type { EagleState } from "../createEagleControls";
 import styles from "./EagleView.module.css";
 
 // The Big Bear bald eagle nest cam, shown full screen through YouTube's embed player.
-export const EAGLE_EMBED_URL = "https://www.youtube.com/embed/B4-L2nfGcuE?autoplay=1&rel=0&playsinline=1";
+// The launcher page is file://, which sends no referrer, and YouTube then refuses the embed (error 153).
+// This small https page holds the embed so YouTube sees a real origin.
+export const EAGLE_EMBED_URL = "https://dadtube.vercel.app/eagle";
 
 // The frame is never focused, so remote keys stay with the launcher and Back always closes the view.
 export const EagleView = ({

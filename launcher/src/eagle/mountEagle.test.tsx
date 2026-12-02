@@ -26,7 +26,7 @@ test("the eagle cam embeds the live stream full screen and closes from the bridg
   await act(() => eagle.bridge.open());
   expect(eagle.bridge.isOpen()).toBe(true);
   const frame = host.querySelector<HTMLIFrameElement>("[data-eagle-frame]");
-  expect(frame?.getAttribute("src")).toBe("https://www.youtube.com/embed/B4-L2nfGcuE?autoplay=1&rel=0&playsinline=1");
+  expect(frame?.getAttribute("src")).toBe("https://dadtube.vercel.app/eagle");
   expect(frame?.getAttribute("allow")).toContain("autoplay");
 
   await act(() => eagle.bridge.close());
