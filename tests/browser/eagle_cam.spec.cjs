@@ -2,7 +2,7 @@ const { expect, test } = require("@playwright/test");
 
 test("the header eagle icon opens the live stream full screen and Back returns focus to it", async ({ page }) => {
   // The stream itself is not fetched in tests; only the embed address matters.
-  await page.route("https://www.youtube.com/**", (route) =>
+  await page.route("https://dadtube.vercel.app/**", (route) =>
     route.fulfill({ contentType: "text/html", body: "<!doctype html><title>stub</title>" }),
   );
   await page.goto("/");
@@ -26,10 +26,7 @@ test("the header eagle icon opens the live stream full screen and Back returns f
 
   const mode = page.locator("#eagle-mode");
   await expect(mode).toBeVisible();
-  await expect(mode.locator("iframe")).toHaveAttribute(
-    "src",
-    "https://www.youtube.com/embed/B4-L2nfGcuE?autoplay=1&rel=0&playsinline=1",
-  );
+  await expect(mode.locator("iframe")).toHaveAttribute("src", "https://dadtube.vercel.app/eagle");
   const box = await mode.boundingBox();
   expect(box).toMatchObject({ x: 0, y: 0 });
 
