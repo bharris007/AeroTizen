@@ -334,6 +334,8 @@
   "christmas.bingoWin": "Бинго!",
   "christmas.bingoFull": "Вся карточка заполнена!",
   "scouts.title": "Скауты",
+  "eagle.title": "Камера орла",
+  "eagle.close": "Закрыть",
   "scouts.required": "Обязательные",
   "scouts.electives": "По выбору",
   "scouts.electiveCount": "{{done}} из {{required}} по выбору",

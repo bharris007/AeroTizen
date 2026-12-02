@@ -334,6 +334,8 @@
   "christmas.bingoWin": "Bingo !",
   "christmas.bingoFull": "Tu as rempli toute la carte !",
   "scouts.title": "Scouts",
+  "eagle.title": "Caméra aigle",
+  "eagle.close": "Fermer",
   "scouts.required": "Obligatoires",
   "scouts.electives": "Au choix",
   "scouts.electiveCount": "{{done}} sur {{required}} au choix",

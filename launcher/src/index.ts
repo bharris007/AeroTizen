@@ -21,6 +21,8 @@ import type { NativeNavigation } from "./contracts/nativeNavigation";
 import type { SettingsService } from "./contracts/preferences";
 import type { RadarMapService } from "./contracts/radarMap";
 import type { NetworkService, WeatherService } from "./contracts/status";
+import { createEagleKeyHandler } from "./eagle/createEagleKeyHandler";
+import { mountEagle } from "./eagle/mountEagle";
 import { createFireplaceKeyHandler } from "./fireplace/createFireplaceKeyHandler";
 import { mountFireplace } from "./fireplace/mountFireplace";
 import { mountHome } from "./home/index";
@@ -72,6 +74,7 @@ const toastHost = document.getElementById("toast-root");
 const weatherPhotoHost = document.getElementById("weather-photo-root");
 const fireplaceHost = document.getElementById("fireplace-root");
 const christmasHost = document.getElementById("christmas-root");
+const eagleHost = document.getElementById("eagle-root");
 const scoutsHost = document.getElementById("scouts-root");
 const inputPlaybackHost = document.getElementById("input-playback-root");
 if (
@@ -82,6 +85,7 @@ if (
   !weatherPhotoHost ||
   !fireplaceHost ||
   !christmasHost ||
+  !eagleHost ||
   !scoutsHost ||
   !inputPlaybackHost
 ) {
@@ -272,6 +276,9 @@ window.Fireplace = fireplace.bridge;
 const christmas = mountChristmas(christmasHost, (key, values) => runtime.translate(key, values));
 const previousChristmas = window.Christmas;
 window.Christmas = christmas.bridge;
+const eagle = mountEagle(eagleHost, (key, values) => runtime.translate(key, values));
+const previousEagle = window.Eagle;
+window.Eagle = eagle.bridge;
 const scouts = mountScouts(scoutsHost, (key, values) => runtime.translate(key, values), runtime.config.KEY);
 const previousScouts = window.Scouts;
 window.Scouts = scouts.bridge;
@@ -293,6 +300,8 @@ const dispose = () => {
   fireplace.dispose();
   window.Christmas = previousChristmas;
   christmas.dispose();
+  window.Eagle = previousEagle;
+  eagle.dispose();
   window.Scouts = previousScouts;
   scouts.dispose();
   toast.dispose();
@@ -313,6 +322,7 @@ try {
   disposeApp = app.dispose;
   const inputScopes = createLauncherInputScopes({
     christmas: createChristmasKeyHandler(runtime.config.KEY, christmas.bridge),
+    eagle: createEagleKeyHandler(runtime.config.KEY, eagle.bridge),
     scouts: createScoutsKeyHandler(scouts.bridge),
     fireplace: createFireplaceKeyHandler(runtime.config.KEY, fireplace.bridge),
     home: app.home,

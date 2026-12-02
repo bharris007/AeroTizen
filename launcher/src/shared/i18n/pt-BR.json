@@ -334,6 +334,8 @@
   "christmas.bingoWin": "Bingo!",
   "christmas.bingoFull": "Você completou a cartela inteira!",
   "scouts.title": "Escoteiros",
+  "eagle.title": "Câmera da águia",
+  "eagle.close": "Fechar",
   "scouts.required": "Obrigatórias",
   "scouts.electives": "Eletivas",
   "scouts.electiveCount": "{{done}} de {{required}} eletivas",

@@ -334,6 +334,8 @@
   "christmas.bingoWin": "بينغو!",
   "christmas.bingoFull": "لقد ملأت البطاقة كلها!",
   "scouts.title": "الكشافة",
+  "eagle.title": "كاميرا النسر",
+  "eagle.close": "إغلاق",
   "scouts.required": "مطلوبة",
   "scouts.electives": "اختيارية",
   "scouts.electiveCount": "{{done}} من {{required}} اختيارية",

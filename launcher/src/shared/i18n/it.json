@@ -334,6 +334,8 @@
   "christmas.bingoWin": "Bingo!",
   "christmas.bingoFull": "Hai riempito tutta la cartella!",
   "scouts.title": "Scout",
+  "eagle.title": "Cam aquila",
+  "eagle.close": "Chiudi",
   "scouts.required": "Obbligatorie",
   "scouts.electives": "Facoltative",
   "scouts.electiveCount": "{{done}} di {{required}} facoltative",

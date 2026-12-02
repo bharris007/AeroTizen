@@ -334,6 +334,8 @@
   "christmas.bingoWin": "Bingo!",
   "christmas.bingoFull": "You filled the whole card!",
   "scouts.title": "Scouts",
+  "eagle.title": "Eagle Cam",
+  "eagle.close": "Close",
   "scouts.required": "Required",
   "scouts.electives": "Electives",
   "scouts.electiveCount": "{{done}} of {{required}} electives",

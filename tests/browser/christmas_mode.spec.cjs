@@ -77,7 +77,7 @@ test("the header Christmas icon sits between the gear and Scouts and opens Bingo
   const order = await page.evaluate(() =>
     [...document.querySelector("[data-header-shortcuts]").children].map((node) => node.id).filter(Boolean),
   );
-  expect(order.slice(0, 3)).toEqual(["gear", "christmas-shortcut", "scouts-shortcut"]);
+  expect(order.slice(0, 4)).toEqual(["gear", "eagle-shortcut", "christmas-shortcut", "scouts-shortcut"]);
   expect(order).not.toContain("network");
   await expect(page.locator("[data-header-tabs] [role=button]")).toHaveText(["Home", "Watch"]);
 

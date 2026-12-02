@@ -3,6 +3,7 @@ import type { BackgroundBridge, BackgroundPreview } from "../../contracts/backgr
 import type { ChristmasControls } from "../../contracts/christmas";
 import type { ContinueWatchingService } from "../../contracts/continueWatching";
 import type { LauncherStartup, UiDiagnostics } from "../../contracts/diagnostics";
+import type { EagleControls } from "../../contracts/eagle";
 import type { FamilyCalendarService } from "../../contracts/familyCalendar";
 import type { FamilyForecastService } from "../../contracts/familyForecast";
 import type { FireplaceControls } from "../../contracts/fireplace";
@@ -61,6 +62,7 @@ declare global {
     AeroTizen: LauncherRuntime;
     Backgrounds: LauncherPlatform["backgrounds"];
     Christmas?: ChristmasControls;
+    Eagle?: EagleControls;
     Fireplace?: FireplaceControls;
     Scouts?: ScoutsBridge;
   }
