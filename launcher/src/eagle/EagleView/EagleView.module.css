@@ -1,12 +1,3 @@
-@keyframes enter {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 .eagle {
   position: fixed;
   top: 0;
@@ -16,7 +7,12 @@
   z-index: 110;
   overflow: hidden;
   background: #000;
-  animation: enter var(--motion-duration-enter) ease-out backwards;
+
+  /* Kept alive while closed so the stream is ready; hidden and out of the way of the remote and pointer. */
+  &[data-open="false"] {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 .frame {
