@@ -8,11 +8,23 @@ import type {
 import type { SettingsStore, TemperatureUnit, WeatherLocation } from "../../contracts/preferences";
 import type { WeatherPlatform } from "../../contracts/status";
 import type { Store } from "../../shared/state/createStore";
+import { zonedDate } from "../../shared/time/zonedDate";
 
 import { familyForecastUrl, FRANKLIN_TIME_ZONE, resolveFamilyLocation } from "./familyLocation";
-import { type FamilyForecastReading, familyForecastSignature, parseFamilyForecast } from "./parseFamilyForecast";
+import { nwsCovers, nwsHourlyUrl, nwsPointsUrl, nwsToForecast } from "./nwsForecast";
+import {
+  CURRENT_MAX_AGE_MINUTES,
+  type FamilyForecastReading,
+  familyForecastSignature,
+  parseFamilyForecast,
+} from "./parseFamilyForecast";
 
 const REFRESH_INTERVAL_MS = 20 * 60 * 1000;
+// After a failed refresh, try again sooner (2, 4, 8, then every 15 minutes) instead of waiting 20.
+const RETRY_BASE_MS = 2 * 60 * 1000;
+const RETRY_MAX_MS = 15 * 60 * 1000;
+// Older than this, the forecast is still drawn but marked "Updated …" and "now" comes from this hour's forecast.
+const STALE_AFTER_MS = CURRENT_MAX_AGE_MINUTES * 60 * 1000;
 const EMPTY_HOURS: readonly FamilyHour[] = Object.freeze([]);
 const EMPTY_DAYS: readonly FamilyDay[] = Object.freeze([]);
 const NO_CONDITIONS: FamilyConditions = Object.freeze({ feelsLike: null, humidity: null, windSpeed: null });
@@ -56,6 +68,13 @@ export const createFamilyForecast = ({
   let payload: unknown = null;
   let payloadSource = "";
   let reading = emptyReading();
+  // When the shown data last arrived (0 = never), and refresh bookkeeping. The clock tick (every 10 s) checks
+  // these, so a stopped/suspended interval or a new day still triggers a fetch.
+  let updatedAt = 0;
+  let lastAttemptAt = 0;
+  let failures = 0;
+  let inFlight = false;
+  const nwsHourly = new Map<string, string>();
 
   const place = () => resolveFamilyLocation(settings.getSnapshot().weatherLocation);
   const unit = (): TemperatureUnit => (settings.getSnapshot().tempUnit === "F" ? "F" : "C");
@@ -67,6 +86,8 @@ export const createFamilyForecast = ({
     const ready = status === "ready";
     const location = place();
     return Object.freeze({
+      stale: ready && updatedAt > 0 && now() - updatedAt > STALE_AFTER_MS,
+      updatedAt: ready && updatedAt > 0 ? updatedAt : null,
       code: ready ? reading.code : null,
       conditions: ready ? reading.conditions : NO_CONDITIONS,
       days: ready ? reading.days : EMPTY_DAYS,
@@ -96,13 +117,9 @@ export const createFamilyForecast = ({
       return;
     }
     const location = place();
-    const nextSignature = familyForecastSignature(
-      status,
-      location.label || location.name,
-      location.latitude,
-      location.longitude,
-      reading,
-    );
+    const nextSignature =
+      familyForecastSignature(status, location.label || location.name, location.latitude, location.longitude, reading) +
+      (status === "ready" && now() - updatedAt > STALE_AFTER_MS ? "|stale@" + updatedAt : "");
     if (snapshot && nextSignature === publishedSignature) {
       return;
     }
@@ -114,16 +131,36 @@ export const createFamilyForecast = ({
     [...requests].forEach((cancel) => cancel());
     requests.clear();
   };
+  const dayKey = (timestamp: number) => {
+    const d = zonedDate(timestamp, place().timezone || FRANKLIN_TIME_ZONE);
+    return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  };
+  const isOld = () => updatedAt > 0 && now() - updatedAt > STALE_AFTER_MS;
+  const due = () => {
+    if (inFlight || !started || disposed) {
+      return false;
+    }
+    const t = now();
+    if (failures > 0) {
+      return t - lastAttemptAt >= Math.min(RETRY_MAX_MS, RETRY_BASE_MS * Math.pow(2, failures - 1));
+    }
+    if (!updatedAt) {
+      return t - lastAttemptAt >= RETRY_BASE_MS;
+    }
+    // A new day, or the 20-minute refresh is overdue (e.g. the TV slept and timers stopped).
+    return dayKey(t) !== dayKey(updatedAt) || t - updatedAt >= REFRESH_INTERVAL_MS;
+  };
   const project = () => {
-    if (!payload) {
-      return;
+    if (payload) {
+      const parsed = parseFamilyForecast(payload, now(), place().timezone || FRANKLIN_TIME_ZONE, isOld());
+      if (parsed) {
+        reading = parsed;
+        publish("ready");
+      }
     }
-    const parsed = parseFamilyForecast(payload, now(), place().timezone || FRANKLIN_TIME_ZONE);
-    if (!parsed) {
-      return;
+    if (due()) {
+      refresh();
     }
-    reading = parsed;
-    publish("ready");
   };
   const refresh = () => {
     if (disposed || !started) {
@@ -139,43 +176,96 @@ export const createFamilyForecast = ({
       payload = null;
       payloadSource = "";
       reading = emptyReading();
+      updatedAt = 0;
+      failures = 0;
       publish("loading");
     }
     const requestedZone = location.timezone || FRANKLIN_TIME_ZONE;
-    let finished = false;
-    let abort = () => {};
-    const cancel = () => {
-      if (!finished) {
+    lastAttemptAt = now();
+    inFlight = true;
+    // One cancellable request; `next` runs with the parsed JSON (or null) unless this refresh was superseded.
+    const request = (url: string, next: (data: unknown) => void) => {
+      let finished = false;
+      let abort = () => {};
+      const cancel = () => {
+        if (!finished) {
+          finished = true;
+          requests.delete(cancel);
+          abort();
+          if (version === generation) {
+            inFlight = false;
+          }
+        }
+      };
+      requests.add(cancel);
+      abort = platform.requestJSON(url, (data) => {
+        if (finished || disposed) {
+          return;
+        }
         finished = true;
         requests.delete(cancel);
+        if (version !== generation) {
+          return;
+        }
+        next(data);
+      });
+      if (finished) {
         abort();
       }
     };
-    requests.add(cancel);
-    abort = platform.requestJSON(familyForecastUrl(location, currentUnit), (data) => {
-      if (finished || disposed) {
-        return;
-      }
-      finished = true;
-      requests.delete(cancel);
-      if (version !== generation) {
-        return;
-      }
+    const accept = (data: unknown) => {
       const parsed = parseFamilyForecast(data, now(), requestedZone);
       if (!parsed) {
-        if (!payload) {
-          publish("unavailable");
-        }
-        return;
+        return false;
       }
+      inFlight = false;
+      failures = 0;
+      updatedAt = now();
       payload = data;
       payloadSource = source;
       reading = parsed;
       publish("ready");
+      return true;
+    };
+    const fail = () => {
+      inFlight = false;
+      failures += 1;
+      if (!payload) {
+        publish("unavailable");
+        return;
+      }
+      project(); // keep showing the last forecast, re-dated for today (marked "Updated …" once it is old)
+    };
+    const fromNws = (hourlyUrl: string) =>
+      request(hourlyUrl, (data) => {
+        if (!accept(nwsToForecast(data, currentUnit, requestedZone))) {
+          nwsHourly.delete(source);
+          fail();
+        }
+      });
+    request(familyForecastUrl(location, currentUnit), (data) => {
+      if (accept(data)) {
+        return;
+      }
+      if (!nwsCovers(location)) {
+        fail();
+        return;
+      }
+      const known = nwsHourly.get(source);
+      if (known) {
+        fromNws(known);
+        return;
+      }
+      request(nwsPointsUrl(location), (points) => {
+        const hourlyUrl = nwsHourlyUrl(points);
+        if (!hourlyUrl) {
+          fail();
+          return;
+        }
+        nwsHourly.set(source, hourlyUrl);
+        fromNws(hourlyUrl);
+      });
     });
-    if (finished) {
-      abort();
-    }
   };
   const reconcile = () => {
     if (disposed || !started) {

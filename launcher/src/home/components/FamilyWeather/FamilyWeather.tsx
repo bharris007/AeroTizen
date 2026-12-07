@@ -8,6 +8,7 @@ import { getWeatherPresentation } from "../../../shared/weather/conditions";
 import { WeatherIcon } from "../../../status/WeatherIcon";
 import { familyPhase, familyScene } from "../../family/familyScene";
 import { formatFamilyHour } from "../../family/formatFamilyHour";
+import { formatUpdated } from "../../family/formatUpdated";
 import type { HomeEnvironment } from "../../types";
 import { HomeControl } from "../HomeControl/HomeControl";
 
@@ -50,6 +51,7 @@ export const FamilyWeather = ({
   timeFormat: TimeFormat;
 }) => {
   const { t } = useTranslation();
+  const updatedNote = formatUpdated(forecast.stale, forecast.updatedAt, forecast.timeZone, timeFormat, t);
   const current = temperatureText(forecast.temperature, t);
   const unavailable = forecast.status === "unavailable";
   const condition = unavailable ? t("weather.unavailable") : t(getWeatherPresentation(forecast.code).condition);
@@ -77,6 +79,11 @@ export const FamilyWeather = ({
         <div class={styles.location + " " + text.truncate} data-family-location>
           {forecast.locationLabel}
         </div>
+        {updatedNote ? (
+          <div class={styles.updated} data-family-updated>
+            {updatedNote}
+          </div>
+        ) : null}
         <div class={styles.current}>
           <div class={styles.temperature} data-family-temperature>
             {current}

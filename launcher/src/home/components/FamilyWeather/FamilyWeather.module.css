@@ -184,3 +184,12 @@
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
+
+/* Shown only when the forecast could not be refreshed for about 3 hours. */
+.updated {
+  margin-top: 4px;
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--family-muted);
+  opacity: 0.85;
+}
