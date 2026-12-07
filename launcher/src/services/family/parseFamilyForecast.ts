@@ -7,6 +7,8 @@ const HOURLY_STRIP_LENGTH = 12;
 const DAILY_DATE = /^(\d{4})-(\d{2})-(\d{2})/;
 const DAILY_TIME = /T(\d{2}):(\d{2})/;
 const HOURLY_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/;
+// A "current" reading older than this is never shown as now; the forecast for this hour is used instead.
+export const CURRENT_MAX_AGE_MINUTES = 3 * 60;
 
 interface WallClock {
   readonly day: number;
@@ -18,6 +20,8 @@ interface WallClock {
 export interface FamilyForecastReading {
   readonly code: number | null;
   readonly conditions: FamilyConditions;
+  // True when temperature/code come from this hour's forecast because the reported current reading was too old.
+  readonly currentFromForecast?: boolean;
   readonly days: readonly FamilyDay[];
   readonly high: number | null;
   readonly hours: readonly FamilyHour[];
@@ -52,6 +56,10 @@ const wallFromStamp = (value: string): WallClock | null => {
   }
   return { day, hour, month, year };
 };
+
+const dayNumber = (year: number, month: number, day: number) => Math.floor(Date.UTC(year, month - 1, day) / 86_400_000);
+const wallMinutes = (clock: WallClock, minute = 0) =>
+  dayNumber(clock.year, clock.month, clock.day) * 1440 + clock.hour * 60 + minute;
 
 const isAtOrAfterHour = (sample: WallClock, now: WallClock) => {
   if (sample.year !== now.year) {
@@ -98,9 +106,18 @@ const withPrecipitation = <T extends object>(item: T, value: unknown): T => {
   const chance = percent(value);
   return chance === null ? item : { ...item, precipitation: chance };
 };
+const NO_CONDITIONS: FamilyConditions = Object.freeze({ feelsLike: null, humidity: null, windSpeed: null });
 const optionalNumber = (value: unknown) => (finiteNumber(value) ? value : null);
 
-const parseDays = (daily: Record<string, unknown> | null): readonly FamilyDay[] => {
+interface ParsedDays {
+  readonly days: readonly FamilyDay[];
+  // Index into the daily arrays for today's date, or -1 when the block has no usable dates.
+  readonly todayIndex: number;
+}
+
+// Days before today's date (in the forecast's zone) are dropped, so "Today" is always the real today
+// even when the payload was fetched yesterday.
+const parseDays = (daily: Record<string, unknown> | null, today: number): ParsedDays => {
   const dates = list(daily?.time);
   const codes = list(daily?.weather_code);
   const highs = list(daily?.temperature_2m_max);
@@ -108,6 +125,14 @@ const parseDays = (daily: Record<string, unknown> | null): readonly FamilyDay[] 
   const chances = list(daily?.precipitation_probability_max);
   const count = Math.min(dates.length, codes.length, highs.length, lows.length);
   const days: FamilyDay[] = [];
+  let todayIndex = -1;
+  for (let index = 0; index < dates.length; index++) {
+    const stamp = dates[index];
+    const match = typeof stamp === "string" ? DAILY_DATE.exec(stamp) : null;
+    if (match && dayNumber(Number(match[1]), Number(match[2]), Number(match[3])) === today) {
+      todayIndex = index;
+    }
+  }
   for (let index = 0; index < count; index++) {
     const stamp = dates[index];
     const match = typeof stamp === "string" ? DAILY_DATE.exec(stamp) : null;
@@ -117,10 +142,17 @@ const parseDays = (daily: Record<string, unknown> | null): readonly FamilyDay[] 
     if (!match || !finiteNumber(code) || !finiteNumber(high) || !finiteNumber(low)) {
       continue;
     }
+    if (dayNumber(Number(match[1]), Number(match[2]), Number(match[3])) < today) {
+      continue;
+    }
     const weekday = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))).getUTCDay();
     days.push(Object.freeze(withPrecipitation({ code, high, low, weekday }, chances[index])));
   }
-  return Object.freeze(days);
+  return { days: Object.freeze(days), todayIndex };
+};
+const at = (value: unknown, index: number) => {
+  const item = list(value)[index];
+  return finiteNumber(item) ? item : null;
 };
 
 // Open-Meteo hourly stamps are local wall times in the requested zone, not UTC.
@@ -128,6 +160,8 @@ export const parseFamilyForecast = (
   data: unknown,
   timestamp: number,
   requestedZone: string,
+  // Set when the whole payload is older than CURRENT_MAX_AGE_MINUTES (the service knows when it arrived).
+  payloadIsOld = false,
 ): FamilyForecastReading | null => {
   const body = record(data);
   if (!body || body.error) {
@@ -137,13 +171,23 @@ export const parseFamilyForecast = (
   const temperature = current && finiteNumber(current.temperature_2m) ? current.temperature_2m : null;
   const code = current && finiteNumber(current.weather_code) ? current.weather_code : null;
   const daily = record(body.daily);
-  const high = firstNumber(daily?.temperature_2m_max);
-  const low = firstNumber(daily?.temperature_2m_min);
+  const reported = text(body.timezone);
+  const timeZone = reported && !/\s/.test(reported) ? reported : requestedZone;
+  const now = wallFromTimestamp(timestamp, timeZone);
+  const { days, todayIndex } = parseDays(daily, dayNumber(now.year, now.month, now.day));
+  const hasDates = list(daily?.time).length > 0;
+  // Today's high/low/sun times come from today's row, not simply the first row (which may be yesterday).
+  const todayValue = (value: unknown) => {
+    if (!hasDates) {
+      return firstNumber(value);
+    }
+    return todayIndex < 0 ? null : at(value, todayIndex);
+  };
+  const high = todayValue(daily?.temperature_2m_max);
+  const low = todayValue(daily?.temperature_2m_min);
   if (temperature === null && high === null && low === null) {
     return null;
   }
-  const reported = text(body.timezone);
-  const timeZone = reported && !/\s/.test(reported) ? reported : requestedZone;
   const hourly = record(body.hourly);
   const times = list(hourly?.time);
   const temperatures = list(hourly?.temperature_2m);
@@ -161,7 +205,6 @@ export const parseFamilyForecast = (
     }
     samples.push({ chance: hourlyChances[index], clock, code: sampleCode, temperature: sampleTemperature });
   }
-  const now = wallFromTimestamp(timestamp, timeZone);
   const start = samples.findIndex((sample) => isAtOrAfterHour(sample.clock, now));
   const selected = start < 0 ? [] : samples.slice(start, start + HOURLY_STRIP_LENGTH);
   const hours = Object.freeze(
@@ -178,6 +221,29 @@ export const parseFamilyForecast = (
       ),
     ),
   );
+  // Never show an old "current" reading as now: use this hour's forecast (or nothing) instead.
+  const reportedAt = current && typeof current.time === "string" ? wallFromStamp(current.time) : null;
+  const reportedMinute = reportedAt && current ? Number(HOURLY_TIME.exec(String(current.time))?.[5] || 0) : 0;
+  const currentAge = reportedAt
+    ? wallMinutes(now, zonedDate(timestamp, timeZone).getMinutes()) - wallMinutes(reportedAt, reportedMinute)
+    : 0;
+  const currentTooOld = payloadIsOld || currentAge > CURRENT_MAX_AGE_MINUTES;
+  if (currentTooOld) {
+    const thisHour = selected[0] && wallMinutes(selected[0].clock) === wallMinutes(now) ? selected[0] : null;
+    return Object.freeze({
+      code: thisHour ? thisHour.code : null,
+      conditions: NO_CONDITIONS,
+      currentFromForecast: true,
+      days,
+      high,
+      hours,
+      low,
+      sunriseMinute: todayIndex < 0 ? null : minuteOfDay(list(daily?.sunrise)[todayIndex]),
+      sunsetMinute: todayIndex < 0 ? null : minuteOfDay(list(daily?.sunset)[todayIndex]),
+      temperature: thisHour ? thisHour.temperature : null,
+      timeZone,
+    });
+  }
   return Object.freeze({
     code,
     conditions: Object.freeze({
@@ -186,12 +252,12 @@ export const parseFamilyForecast = (
       windSpeed:
         current && finiteNumber(current.wind_speed_10m) && current.wind_speed_10m >= 0 ? current.wind_speed_10m : null,
     }),
-    days: parseDays(daily),
+    days,
     high,
     hours,
     low,
-    sunriseMinute: minuteOfDay(list(daily?.sunrise)[0]),
-    sunsetMinute: minuteOfDay(list(daily?.sunset)[0]),
+    sunriseMinute: minuteOfDay(list(daily?.sunrise)[hasDates ? todayIndex : 0]),
+    sunsetMinute: minuteOfDay(list(daily?.sunset)[hasDates ? todayIndex : 0]),
     temperature,
     timeZone,
   });

@@ -11,6 +11,7 @@ import { getWeatherPresentation } from "../../../shared/weather/conditions";
 import { WeatherIcon } from "../../../status/WeatherIcon";
 import { familyPhase, familyScene } from "../../family/familyScene";
 import { formatFamilyHour } from "../../family/formatFamilyHour";
+import { formatUpdated } from "../../family/formatUpdated";
 import { temperatureText, WEEKDAY_KEYS } from "../FamilyWeather/FamilyWeather";
 
 import styles from "./FamilyWeatherFull.module.css";
@@ -44,6 +45,7 @@ export const FamilyWeatherFull = ({
   unit: TemperatureUnit;
 }) => {
   const { t } = useTranslation();
+  const updatedNote = formatUpdated(forecast.stale, forecast.updatedAt, forecast.timeZone, timeFormat, t);
   const scene = familyScene(
     forecast.code,
     familyPhase(now, forecast.timeZone, forecast.sunriseMinute, forecast.sunsetMinute),
@@ -103,6 +105,11 @@ export const FamilyWeatherFull = ({
         <div class={styles.main}>
           <div class={styles.hero}>
             <div class={styles.location + " " + text.truncate}>{forecast.locationLabel}</div>
+            {updatedNote ? (
+              <div class={styles.updated} data-family-updated>
+                {updatedNote}
+              </div>
+            ) : null}
             <div class={styles.temperature} data-family-temperature>
               {temperatureText(forecast.temperature, t)}
             </div>

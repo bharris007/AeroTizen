@@ -39,6 +39,9 @@ export interface FamilyForecastSnapshot {
   readonly locationLabel: string;
   readonly longitude: number;
   readonly low: number | null;
+  // True when the last successful update is more than about 3 hours old (both sources failing).
+  // The days/hours are still today's forecast; "now" is this hour's forecast, and the card says "Updated …".
+  readonly stale?: boolean;
   readonly status: FamilyForecastStatus;
   // Today's sunrise/sunset as local minutes after midnight, or null when unknown.
   readonly sunriseMinute: number | null;
@@ -46,6 +49,8 @@ export interface FamilyForecastSnapshot {
   readonly temperature: number | null;
   // IANA zone used for today's calendar. Franklin's default is America/Chicago.
   readonly timeZone: string;
+  // When the shown forecast arrived (epoch ms), or null.
+  readonly updatedAt?: number | null;
 }
 
 export interface FamilyForecastService extends Store<FamilyForecastSnapshot> {

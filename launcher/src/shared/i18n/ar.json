@@ -35,6 +35,7 @@
   "family.hour24": "{{hour}}:00",
   "family.hourAm": "{{hour}} ص",
   "family.hourPm": "{{hour}} م",
+  "family.updated": "آخر تحديث {{time}}",
   "settings.appearance.title": "المظهر",
   "settings.appearance.hint": "السمة وتخطيط البطاقات",
   "settings.apps.title": "التطبيقات",

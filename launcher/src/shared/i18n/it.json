@@ -35,6 +35,7 @@
   "family.hour24": "{{hour}}:00",
   "family.hourAm": "{{hour}} AM",
   "family.hourPm": "{{hour}} PM",
+  "family.updated": "Aggiornato {{time}}",
   "settings.appearance.title": "Aspetto",
   "settings.appearance.hint": "Tema e disposizione delle schede",
   "settings.apps.title": "App",

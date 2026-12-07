@@ -35,6 +35,7 @@
   "family.hour24": "{{hour}}:00",
   "family.hourAm": "{{hour}} AM",
   "family.hourPm": "{{hour}} PM",
+  "family.updated": "Updated {{time}}",
   "settings.appearance.title": "Appearance",
   "settings.appearance.hint": "Theme and card layout",
   "settings.apps.title": "Apps",

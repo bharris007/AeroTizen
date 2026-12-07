@@ -81,3 +81,45 @@ test("leaves days and sun times empty when the daily block lacks them", () => {
   expect(reading?.sunriseMinute).toBeNull();
   expect(reading?.sunsetMinute).toBeNull();
 });
+
+// Bryan's TV, Mon 7 Dec 2026 07:16 CT, still holding Sunday afternoon's payload.
+const MONDAY_MORNING = Date.UTC(2026, 11, 7, 13, 16);
+const sundayPayload = () => ({
+  current: { temperature_2m: 64, time: "2026-12-06T15:00", weather_code: 2 },
+  daily: {
+    temperature_2m_max: [70, 56, 54, 52, 53, 50, 49],
+    temperature_2m_min: [56, 36, 34, 42, 37, 33, 30],
+    time: ["2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12"],
+    weather_code: [61, 3, 1, 2, 3, 0, 0],
+  },
+  hourly: {
+    temperature_2m: Array.from({ length: 48 }, (_, i) => 60 - i / 2),
+    time: Array.from({ length: 48 }, (_, i) => {
+      const h = 12 + i;
+      const day = ["2026-12-06", "2026-12-07", "2026-12-08"][Math.floor(h / 24)];
+      return day + "T" + String(h % 24).padStart(2, "0") + ":00";
+    }),
+    weather_code: Array.from({ length: 48 }, () => 3),
+  },
+  timezone: "America/Chicago",
+});
+
+test("a payload from yesterday starts at today, with today's high/low and no old 'current'", () => {
+  const reading = parseFamilyForecast(sundayPayload(), MONDAY_MORNING, "America/Chicago");
+  expect(reading?.days[0]).toMatchObject({ high: 56, low: 36, weekday: 1 });
+  expect(reading?.days.map((d) => d.weekday)).toEqual([1, 2, 3, 4, 5, 6]);
+  expect(reading?.high).toBe(56);
+  expect(reading?.low).toBe(36);
+  // 64° from Sunday 3 PM is never shown as now; this hour's forecast (07:00 Monday, index 19) is.
+  expect(reading?.temperature).toBe(60 - 19 / 2);
+  expect(reading?.currentFromForecast).toBe(true);
+  expect(reading?.hours[0]?.hour).toBe(7);
+});
+
+test("a fresh current reading is kept", () => {
+  const data = sundayPayload();
+  data.current = { temperature_2m: 45.7, time: "2026-12-07T07:15", weather_code: 3 };
+  const reading = parseFamilyForecast(data, MONDAY_MORNING, "America/Chicago");
+  expect(reading?.temperature).toBe(45.7);
+  expect(reading?.currentFromForecast).toBeUndefined();
+});
