@@ -322,3 +322,21 @@ test("gradient drafts edit each colour independently, save once, and reopen the 
   assert.equal(before.customGradient.start, "#336699", "updates cannot change an old snapshot");
   assert.equal(Object.isFrozen(h.settings.getSnapshot().customGradient), true);
 });
+
+test("screensaver choices persist, keep rotation order, and can all be turned off", () => {
+  const h = harness();
+  const before = h.settings.getSnapshot();
+  h.actions.setScreensaverPanel("calendar", false);
+  h.actions.setScreensaverPanel("scouts", false);
+  assert.deepEqual(h.settings.getSnapshot().screensaverPanels, ["weather", "christmas", "radar"]);
+  assert.equal(Object.isFrozen(h.settings.getSnapshot().screensaverPanels), true);
+  h.actions.setScreensaverPanel("calendar", true);
+  assert.deepEqual(h.settings.getSnapshot().screensaverPanels, ["weather", "calendar", "christmas", "radar"]);
+  assert.equal(before.screensaverPanels.length, 5, "earlier snapshots are not changed");
+  h.actions.setScreensaverIdleMinutes(30);
+  assert.equal(h.settings.getSnapshot().screensaverIdleMinutes, 30);
+  for (const panel of ["weather", "calendar", "christmas", "radar"]) {
+    h.actions.setScreensaverPanel(panel, false);
+  }
+  assert.deepEqual(h.settings.getSnapshot().screensaverPanels, []);
+});

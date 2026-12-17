@@ -1,12 +1,15 @@
 import { DEFAULT_CUSTOM_COLOUR } from "../../backgrounds/colours";
 import { DEFAULT_CUSTOM_GRADIENT } from "../../backgrounds/gradients";
 import type { SettingsDefaults } from "../../contracts/preferences";
+import { DEFAULT_SCREENSAVER_IDLE_MINUTES, SCREENSAVER_PANELS } from "../../screensaver/screensaverSettings";
 
 export const DEFAULT_SETTINGS: SettingsDefaults = {
   home: null, // null selects first-launch defaults; [] retains an empty Home.
   theme: "classic",
   performanceMode: false,
   radarView: null,
+  screensaverIdleMinutes: DEFAULT_SCREENSAVER_IDLE_MINUTES,
+  screensaverPanels: [...SCREENSAVER_PANELS],
   homeCardColumns: 3,
   homeAppLayout: "grid",
   background: "aurora",

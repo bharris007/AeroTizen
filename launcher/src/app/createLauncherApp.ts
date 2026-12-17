@@ -118,7 +118,7 @@ export const createLauncherApp = (
     if (!document.hidden) {
       void updates.check();
     }
-    return { dispose, home: home.bridge, settings: editor.bridge };
+    return { dispose, home: home.bridge, settings: editor.bridge, translations };
   } catch (error) {
     dispose();
     throw error;

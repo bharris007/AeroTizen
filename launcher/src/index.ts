@@ -43,6 +43,9 @@ import { createWeatherPlatform } from "./platform/tizen/createWeatherPlatform";
 import { defaultTemperatureUnit } from "./platform/tizen/defaultTemperatureUnit";
 import { createScoutsKeyHandler } from "./scouts/createScoutsControls";
 import { mountScouts } from "./scouts/mountScouts";
+import { createScreensaverTimings, parseScreensaverTestMode } from "./screensaver/createScreensaverControls";
+import { screensaverOptions } from "./screensaver/screensaverSettings";
+import { startScreensaver } from "./screensaver/startScreensaver";
 import { CALENDAR_RELAY_URL } from "./services/calendar/calendarRelay";
 import { createFamilyCalendar } from "./services/calendar/createFamilyCalendar";
 import { createAppsService } from "./services/createAppsService";
@@ -77,6 +80,7 @@ const christmasHost = document.getElementById("christmas-root");
 const eagleHost = document.getElementById("eagle-root");
 const scoutsHost = document.getElementById("scouts-root");
 const inputPlaybackHost = document.getElementById("input-playback-root");
+const screensaverHost = document.getElementById("screensaver-root");
 if (
   !backgroundHost ||
   !home ||
@@ -87,7 +91,8 @@ if (
   !christmasHost ||
   !eagleHost ||
   !scoutsHost ||
-  !inputPlaybackHost
+  !inputPlaybackHost ||
+  !screensaverHost
 ) {
   throw new Error("Launcher mount points are missing.");
 }
@@ -309,6 +314,7 @@ const dispose = () => {
 };
 
 let disposeApp: (() => void) | undefined;
+let disposeScreensaver: (() => void) | undefined;
 let unbindKeys: (() => void) | undefined;
 try {
   const app = createLauncherApp(
@@ -330,6 +336,27 @@ try {
     settings: app.settings,
   });
   unbindKeys = bindLauncherKeys(document, runtime.config.KEY, inputScopes);
+  // After a long quiet spell the launcher rotates through weather, calendar, countdown, Scouts and radar.
+  // It never starts over a video, the eagle cam, the fireplace or another app.
+  const screensaverTest = parseScreensaverTestMode(window.location.search);
+  disposeScreensaver = startScreensaver({
+    environment: {
+      runtime,
+      scouts: scouts.client,
+      translate: (key, values) => runtime.translate(key, values),
+      translations: app.translations,
+    },
+    host: screensaverHost,
+    isBlocked: () =>
+      document.hidden ||
+      dadTubeOverlay.isOpen() ||
+      eagle.bridge.isOpen() ||
+      fireplace.bridge.isOpen() ||
+      inputs.getSnapshot().playback !== "idle",
+    onOptionsChange: settings.subscribe,
+    options: () => screensaverOptions(settings.getSnapshot(), screensaverTest.idleMs),
+    timings: createScreensaverTimings(screensaverTest.panelMs),
+  }).dispose;
   const stopBoot = hotData?.stopBoot ?? startLauncherBoot(window, runtime, window.AeroStartup);
   if (import.meta.hot && hotData) {
     if (hotData.backgrounds) {
@@ -352,12 +379,14 @@ try {
       hotData.weather = weather;
       hotData.continueWatching = continueWatching;
       hotData.stopBoot = stopBoot;
+      disposeScreensaver?.();
       unbindKeys?.();
       app.dispose();
       dispose();
     });
   }
 } catch (error) {
+  disposeScreensaver?.();
   unbindKeys?.();
   disposeApp?.();
   dispose();

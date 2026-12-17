@@ -8,6 +8,7 @@ export type DateFormat = "compact" | "short" | "long" | "numeric-short" | "numer
 export type Theme = "classic" | "glass" | "pop" | "frost" | "gloss" | "amethyst" | "mint" | "halo";
 // "tv" follows the TV clock. "weather" follows the weather location's time zone.
 export type TimeZoneSource = "tv" | "weather";
+export type ScreensaverPanelId = "weather" | "calendar" | "christmas" | "scouts" | "radar";
 export interface CustomGradient {
   readonly angle: number;
   readonly end: string;
@@ -49,6 +50,8 @@ export interface SettingsValues {
   numerals: "latn" | "arab";
   performanceMode: boolean;
   radarView: RadarView | null;
+  screensaverIdleMinutes: number;
+  screensaverPanels: ScreensaverPanelId[];
   showContinueWatchingHeading: boolean;
   showDate: boolean;
   showInputsHeading: boolean;
@@ -68,7 +71,13 @@ export interface SettingsValues {
 export type SettingsSnapshot = Readonly<
   Omit<
     SettingsValues,
-    "calendars" | "home" | "inputNames" | "weatherLocation" | "continueWatchingApps" | "hdmiKeepVisible"
+    | "calendars"
+    | "home"
+    | "inputNames"
+    | "weatherLocation"
+    | "continueWatchingApps"
+    | "hdmiKeepVisible"
+    | "screensaverPanels"
   >
 > & {
   readonly calendars: readonly Readonly<CalendarSource>[];
@@ -77,6 +86,7 @@ export type SettingsSnapshot = Readonly<
   readonly continueWatchingApps: readonly string[];
   readonly hdmiKeepVisible: Readonly<Record<string, boolean>>;
   readonly inputNames: Readonly<Record<string, string>>;
+  readonly screensaverPanels: readonly ScreensaverPanelId[];
   readonly weatherLocation: Readonly<WeatherLocation> | null;
 };
 export type SettingsPreferences = Omit<SettingsValues, "home"> & { home: string[] | null };

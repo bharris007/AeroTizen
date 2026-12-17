@@ -258,3 +258,28 @@ test("radar zoom and pan survive a reload and invalid values are dropped", () =>
     null,
   );
 });
+
+test("screensaver settings default to 20 minutes with every panel, persist, and fall back when invalid", () => {
+  const key = "aerotizen.settings.v1";
+  const { settings, store } = loadSettings({});
+  assert.equal(settings.getSnapshot().screensaverIdleMinutes, 20);
+  assert.deepEqual(settings.getSnapshot().screensaverPanels, ["weather", "calendar", "christmas", "scouts", "radar"]);
+  settings.update({ screensaverIdleMinutes: 5, screensaverPanels: ["radar", "weather"] });
+  const reloaded = loadSettings(store).settings.getSnapshot();
+  assert.equal(reloaded.screensaverIdleMinutes, 5);
+  assert.deepEqual(reloaded.screensaverPanels, ["weather", "radar"], "kept in rotation order");
+  settings.update({ screensaverIdleMinutes: 0, screensaverPanels: [] });
+  const off = loadSettings(store).settings.getSnapshot();
+  assert.equal(off.screensaverIdleMinutes, 0, "Off is a choice");
+  assert.deepEqual(off.screensaverPanels, [], "an empty list is a choice, not a missing value");
+  const invalid = loadSettings({
+    [key]: JSON.stringify({ screensaverIdleMinutes: 7, screensaverPanels: ["radar", "bogus", "radar"] }),
+  }).settings.getSnapshot();
+  assert.equal(invalid.screensaverIdleMinutes, 20);
+  assert.deepEqual(invalid.screensaverPanels, ["radar"]);
+  const junk = loadSettings({
+    [key]: JSON.stringify({ screensaverIdleMinutes: "5", screensaverPanels: "weather" }),
+  }).settings.getSnapshot();
+  assert.equal(junk.screensaverIdleMinutes, 20);
+  assert.deepEqual(junk.screensaverPanels, ["weather", "calendar", "christmas", "scouts", "radar"]);
+});

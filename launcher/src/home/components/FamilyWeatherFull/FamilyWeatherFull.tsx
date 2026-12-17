@@ -36,11 +36,14 @@ const minuteText = (minute: number, format: TimeFormat, t: Translate) => {
 export const FamilyWeatherFull = ({
   forecast,
   now,
+  passive = false,
   timeFormat,
   unit,
 }: {
   forecast: FamilyForecastSnapshot;
   now: number;
+  // Shown with nobody at the remote (the screensaver): no "Press Back" hint.
+  passive?: boolean;
   timeFormat: TimeFormat;
   unit: TemperatureUnit;
 }) => {
@@ -190,7 +193,7 @@ export const FamilyWeatherFull = ({
           </div>
         ) : null}
       </div>
-      <p class={styles.hint}>{t("family.closeHint")}</p>
+      {passive ? null : <p class={styles.hint}>{t("family.closeHint")}</p>}
     </section>
   );
 };
