@@ -15,6 +15,7 @@ import type {
 } from "../contracts/launcher";
 import type {
   DateFormat,
+  ScreensaverPanelId,
   SettingsSnapshot,
   SettingsStore,
   SettingsValues,
@@ -92,6 +93,8 @@ export interface SettingsActions {
   setNetworkVisible(visible: boolean): void;
   setNumerals(numerals: "latn" | "arab"): void;
   setPerformanceMode(enabled: boolean): void;
+  setScreensaverIdleMinutes(minutes: number): void;
+  setScreensaverPanel(panel: ScreensaverPanelId, enabled: boolean): void;
   setSpeed(direction: number): void;
   setTempUnit(unit: TemperatureUnit): void;
   setTheme(theme: Theme): void;

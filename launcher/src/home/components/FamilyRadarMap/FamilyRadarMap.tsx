@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 
+import type { LauncherRuntime } from "../../../platform/tizen/launcherRuntime";
 import { enforceSingleRadarMap } from "../../../services/radar/enforceSingleRadarMap";
 import { loadRadarImage, RADAR_LOAD_WATCHDOG_MS, releaseRadarImage } from "../../../services/radar/radarImageLoader";
 import type { TimelineEntry } from "../../../services/radar/radarTimeline";
@@ -21,7 +22,6 @@ import {
 import { useStore } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import text from "../../../shared/styles/text.module.css";
-import type { HomeEnvironment } from "../../types";
 
 import styles from "./FamilyRadarMap.module.css";
 
@@ -41,6 +41,7 @@ export const FamilyRadarMap = ({
   enabled,
   entries,
   env,
+  isolated = false,
   frameIndex,
   label,
   latitude,
@@ -53,8 +54,11 @@ export const FamilyRadarMap = ({
   chrome?: "card" | "full";
   enabled: boolean;
   entries: readonly TimelineEntry[];
-  env: HomeEnvironment;
+  env: { runtime: Pick<LauncherRuntime, "radarMap"> };
   frameIndex: number;
+  // Not part of the one-map-per-document rule that Home enforces, so a second map (the
+  // screensaver's) neither removes nor is removed by the Home radar nodes.
+  isolated?: boolean;
   label: string;
   latitude: number;
   longitude: number;
@@ -98,7 +102,7 @@ export const FamilyRadarMap = ({
 
   useLayoutEffect(() => {
     const node = frameRef.current;
-    if (node) {
+    if (node && !isolated) {
       enforceSingleRadarMap(node);
     }
   });
@@ -444,7 +448,8 @@ export const FamilyRadarMap = ({
     <div
       class={styles.map}
       ref={frameRef}
-      data-family-radar-map
+      data-family-radar-map={isolated ? undefined : true}
+      data-radar-isolated={isolated ? true : undefined}
       data-radar-chrome={chrome}
       data-family-radar-status={catalogStatus}
       data-radar-frame={activeEntry?.time}

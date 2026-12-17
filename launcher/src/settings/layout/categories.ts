@@ -8,6 +8,7 @@ import {
   Info,
   Languages,
   LayoutDashboard,
+  Moon,
 } from "lucide-preact";
 export const categories = [
   { id: "appearance", title: "settings.appearance.title", hint: "settings.appearance.hint", icon: LayoutDashboard },
@@ -18,6 +19,7 @@ export const categories = [
   { id: "calendars", title: "settings.calendars.title", hint: "settings.calendars.hint", icon: CalendarDays },
   { id: "sources", title: "common.inputs", hint: "settings.sources.hint", icon: Cable },
   { id: "language", title: "settings.language.title", hint: "settings.language.hint", icon: Languages },
+  { id: "screensaver", title: "settings.screensaver.title", hint: "settings.screensaver.hint", icon: Moon },
   { id: "about", title: "settings.about.title", hint: "settings.about.hint", icon: Info },
 ] as const;
 export type Category = (typeof categories)[number]["id"];

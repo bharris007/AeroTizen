@@ -1,6 +1,7 @@
 import { normalizeColour } from "../../backgrounds/colours";
 import { normalizeGradient } from "../../backgrounds/gradients";
 import type { RadarView, SettingsDefaults, SettingsPreferences, WeatherLocation } from "../../contracts/preferences";
+import { SCREENSAVER_IDLE_CHOICES_MINUTES, SCREENSAVER_PANELS } from "../../screensaver/screensaverSettings";
 import { normalizeCalendars } from "../calendar/calendarSources";
 import { clampRadarZoom, RADAR_MAX_ZOOM, RADAR_MIN_ZOOM } from "../radar/radarView";
 
@@ -94,6 +95,13 @@ export const normalizeSettings = (
     ),
     performanceMode: boolean(data.performanceMode, defaults.performanceMode),
     radarView: radarView(data.radarView),
+    screensaverIdleMinutes: SCREENSAVER_IDLE_CHOICES_MINUTES.includes(data.screensaverIdleMinutes)
+      ? data.screensaverIdleMinutes
+      : defaults.screensaverIdleMinutes,
+    // A saved empty list is a choice (everything off); anything that is not a list falls back to all on.
+    screensaverPanels: Array.isArray(data.screensaverPanels)
+      ? SCREENSAVER_PANELS.filter((panel) => (data.screensaverPanels as unknown[]).includes(panel))
+      : [...defaults.screensaverPanels],
     homeCardColumns: typeof columns === "number" && [3, 4, 5].includes(columns) ? columns : defaults.homeCardColumns,
     homeAppLayout: choice(data.homeAppLayout, ["grid", "scroll"], defaults.homeAppLayout),
     background: text(data.background, defaults.background),

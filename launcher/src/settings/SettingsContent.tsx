@@ -16,6 +16,7 @@ import { ClockSettings } from "./sections/ClockSettings";
 import { ContinueWatchingSettings } from "./sections/ContinueWatchingSettings/ContinueWatchingSettings";
 import { InputSettings } from "./sections/inputs/InputSettings";
 import { LanguageSettings } from "./sections/LanguageSettings";
+import { ScreensaverSettings } from "./sections/ScreensaverSettings/ScreensaverSettings";
 import { WeatherSettings } from "./sections/weather/WeatherSettings/WeatherSettings";
 
 export const SettingsContent = ({ active, openedAt }: { active: boolean; openedAt: number }) => {
@@ -90,6 +91,7 @@ export const SettingsContent = ({ active, openedAt }: { active: boolean; openedA
             calendars: <CalendarSettings settings={settings} actions={actions} active={active} />,
             sources: <InputSettings settings={settings} actions={actions} inputs={inputs} />,
             language: <LanguageSettings language={settings.language} />,
+            screensaver: <ScreensaverSettings settings={settings} actions={actions} />,
             about: <AboutSettings active={active} />,
           }}
         />

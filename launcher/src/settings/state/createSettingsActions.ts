@@ -1,6 +1,7 @@
 import { colourToChannels, normalizeColour } from "../../backgrounds/colours";
 import { normalizeGradient } from "../../backgrounds/gradients";
 import type { SettingsStore, SettingsValues } from "../../contracts/preferences";
+import { SCREENSAVER_PANELS } from "../../screensaver/screensaverSettings";
 import { DEFAULT_SETTINGS } from "../../services/preferences/defaults";
 import type { MutableStore } from "../../shared/state/createStore";
 import type { SettingsActions, SettingsServices, ViewState } from "../types";
@@ -86,6 +87,13 @@ export const createSettingsActions = (
     setTheme: (theme) => commit({ theme }),
     setPerformanceMode: (performanceMode) => commit({ performanceMode }, services.applyBackground),
     setWeatherPhoto: (weatherPhoto) => commit({ weatherPhoto }, services.applyBackground),
+    setScreensaverIdleMinutes: (screensaverIdleMinutes) => commit({ screensaverIdleMinutes }),
+    setScreensaverPanel(panel, enabled) {
+      const chosen = settings.getSnapshot().screensaverPanels;
+      commit({
+        screensaverPanels: SCREENSAVER_PANELS.filter((id) => (id === panel ? enabled : chosen.includes(id))),
+      });
+    },
     setContinueWatching: (continueWatching) => commit({ continueWatching }),
     setContinueWatchingHeadingVisible: (showContinueWatchingHeading) => commit({ showContinueWatchingHeading }),
     toggleContinueApp(id) {

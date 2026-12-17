@@ -1,0 +1,227 @@
+import type { ScreensaverPanelId } from "../contracts/preferences";
+import { createStore, type Store } from "../shared/state/createStore";
+
+import { isScreensaverEnabled, SCREENSAVER_PANELS, type ScreensaverOptions } from "./screensaverSettings";
+
+export type ScreensaverPanel = ScreensaverPanelId;
+
+// How long each panel stays up before the next one fades in. How long to wait before the
+// screensaver starts, and which panels it shows, are Settings (see screensaverSettings.ts).
+export const SCREENSAVER_PANEL_MS = 60 * 1000;
+// The next panel is built this long before it is shown, so a radar map has loaded when it fades in.
+export const SCREENSAVER_PRELOAD_MS = 6000;
+export const SCREENSAVER_FADE_MS = 1500;
+export const SCREENSAVER_EXIT_FADE_MS = 300;
+// Short panels (the test mode) keep the same proportions.
+const MAX_FADE_SHARE = 0.25;
+
+export interface ScreensaverTimings {
+  readonly fadeMs: number;
+  readonly panelMs: number;
+  readonly preloadMs: number;
+}
+
+export const createScreensaverTimings = (panelMs: number = SCREENSAVER_PANEL_MS): ScreensaverTimings => ({
+  fadeMs: Math.min(SCREENSAVER_FADE_MS, panelMs * MAX_FADE_SHARE),
+  panelMs,
+  preloadMs: Math.min(SCREENSAVER_PRELOAD_MS, panelMs * MAX_FADE_SHARE),
+});
+
+export interface ScreensaverTestMode {
+  readonly idleMs?: number;
+  readonly panelMs?: number;
+}
+
+// Test mode: ?screensaverIdle=10&screensaverPanel=8 (seconds) tries it in a browser without the wait.
+// The idle time then ignores the saved setting.
+export const parseScreensaverTestMode = (search: string): ScreensaverTestMode => {
+  const seconds = (name: string) => {
+    const match = new RegExp("[?&]" + name + "=(\\d+(?:\\.\\d+)?)(?:&|$)").exec(search);
+    const value = match ? Number(match[1]) : 0;
+    return value > 0 ? value * 1000 : undefined;
+  };
+  return { idleMs: seconds("screensaverIdle"), panelMs: seconds("screensaverPanel") };
+};
+
+export type ScreensaverPhase = "leaving" | "off" | "on";
+
+export interface ScreensaverState {
+  readonly blending: boolean;
+  /** The panel on screen. It stays fully visible until the next one has faded in over it. */
+  readonly current: ScreensaverPanel;
+  /** The next panel, built but not yet shown (blending is false) or fading in (blending is true). */
+  readonly incoming: ScreensaverPanel | null;
+  readonly phase: ScreensaverPhase;
+}
+
+export interface ScreensaverTimers {
+  clearTimeout(id: number): void;
+  setTimeout(callback: () => void, ms: number): number;
+}
+
+export interface ScreensaverControls {
+  /** Any remote input while the screensaver is not covering the launcher. */
+  activity(): void;
+  dispose(): void;
+  /** True while the screensaver covers the launcher and owns the remote. */
+  isActive(): boolean;
+  /** The saved options changed: aim the idle wait at the new time (or stop it). */
+  reconfigure(): void;
+  readonly state: Store<ScreensaverState>;
+  /** Leaves the screensaver; false when it was not showing. */
+  wake(): boolean;
+}
+
+const OFF: ScreensaverState = { blending: false, current: SCREENSAVER_PANELS[0], incoming: null, phase: "off" };
+
+// The next enabled panel after this one, wrapping round; the same panel when it is the only one.
+export const nextScreensaverPanel = (
+  panel: ScreensaverPanel,
+  enabled: readonly ScreensaverPanel[] = SCREENSAVER_PANELS,
+): ScreensaverPanel => {
+  const start = SCREENSAVER_PANELS.indexOf(panel);
+  for (let offset = 1; offset <= SCREENSAVER_PANELS.length; offset++) {
+    const candidate = SCREENSAVER_PANELS[(start + offset) % SCREENSAVER_PANELS.length];
+    if (enabled.includes(candidate)) {
+      return candidate;
+    }
+  }
+  return panel;
+};
+
+export const createScreensaverControls = ({
+  isBlocked,
+  now,
+  options,
+  timers,
+  timings,
+}: {
+  /** True while a video, a live stream or another app has the screen: the idle wait then starts over. */
+  isBlocked(): boolean;
+  now(): number;
+  /** Read on every decision, so Settings changes apply without a restart. */
+  options(): ScreensaverOptions;
+  timers: ScreensaverTimers;
+  timings: ScreensaverTimings;
+}): ScreensaverControls => {
+  const state = createStore<ScreensaverState>(OFF);
+  let idleTimer: number | undefined;
+  let stepTimer: number | undefined;
+  let exitTimer: number | undefined;
+  let lastActivity = now();
+  let disposed = false;
+
+  const clearTimer = (id: number | undefined) => {
+    if (id !== undefined) {
+      timers.clearTimeout(id);
+    }
+  };
+  const update = (change: Partial<ScreensaverState>) => state.set({ ...state.getSnapshot(), ...change });
+
+  // One timer for the whole idle wait: a key press only moves lastActivity, and the timer
+  // re-aims at the new deadline when it fires, so a held key costs no timer churn.
+  // Off (no time, or no panel chosen) means no timer at all.
+  const scheduleIdle = () => {
+    clearTimer(idleTimer);
+    idleTimer = undefined;
+    const current = options();
+    if (disposed || !isScreensaverEnabled(current)) {
+      return;
+    }
+    idleTimer = timers.setTimeout(checkIdle, Math.max(0, lastActivity + current.idleMs - now()));
+  };
+  const checkIdle = () => {
+    idleTimer = undefined;
+    const current = options();
+    if (disposed || state.getSnapshot().phase !== "off" || !isScreensaverEnabled(current)) {
+      return;
+    }
+    if (now() - lastActivity < current.idleMs) {
+      scheduleIdle();
+      return;
+    }
+    if (isBlocked()) {
+      lastActivity = now();
+      scheduleIdle();
+      return;
+    }
+    start(current);
+  };
+
+  // Each panel: fully shown, then built hidden, then faded in over it, then it replaces it.
+  const step = (after: number, change: () => void) => {
+    stepTimer = timers.setTimeout(() => {
+      stepTimer = undefined;
+      if (!disposed && state.getSnapshot().phase === "on") {
+        change();
+      }
+    }, after);
+  };
+  const planNextPanel = () => {
+    step(timings.panelMs - timings.fadeMs - timings.preloadMs, () => {
+      const current = options();
+      if (isBlocked() || !isScreensaverEnabled(current)) {
+        wake();
+        return;
+      }
+      const shown = state.getSnapshot().current;
+      const next = nextScreensaverPanel(shown, current.panels);
+      if (next === shown) {
+        // Only one panel is chosen: it simply stays.
+        planNextPanel();
+        return;
+      }
+      update({ blending: false, incoming: next });
+      step(timings.preloadMs, () => {
+        update({ blending: true });
+        step(timings.fadeMs, () => {
+          update({ blending: false, current: next, incoming: null });
+          planNextPanel();
+        });
+      });
+    });
+  };
+  const start = (current: ScreensaverOptions) => {
+    // The first panel is the first chosen one, in rotation order.
+    state.set({ ...OFF, current: current.panels[0], phase: "on" });
+    planNextPanel();
+  };
+  const wake = () => {
+    if (state.getSnapshot().phase !== "on") {
+      return false;
+    }
+    clearTimer(stepTimer);
+    stepTimer = undefined;
+    lastActivity = now();
+    update({ phase: "leaving" });
+    exitTimer = timers.setTimeout(() => {
+      exitTimer = undefined;
+      state.set(OFF);
+      scheduleIdle();
+    }, SCREENSAVER_EXIT_FADE_MS);
+    return true;
+  };
+  scheduleIdle();
+  return {
+    activity() {
+      if (state.getSnapshot().phase !== "on") {
+        lastActivity = now();
+      }
+    },
+    dispose() {
+      disposed = true;
+      clearTimer(idleTimer);
+      clearTimer(stepTimer);
+      clearTimer(exitTimer);
+      state.set(OFF);
+    },
+    isActive: () => state.getSnapshot().phase === "on",
+    reconfigure() {
+      if (state.getSnapshot().phase === "off") {
+        scheduleIdle();
+      }
+    },
+    state,
+    wake,
+  };
+};

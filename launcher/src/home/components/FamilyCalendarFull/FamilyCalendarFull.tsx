@@ -19,8 +19,11 @@ const MAX_ALL_DAY_CHIPS = 3;
 const SPANS: readonly CalendarSpan[] = [1, 3, 5];
 const SPAN_LABELS = { 1: "family.days1", 3: "family.days3", 5: "family.days5" } as const;
 
+export type CalendarControls = Pick<HomeEnvironment, "calendarToday" | "pageCalendar" | "setCalendarSpan">;
+
 // Full-screen calendar: 1, 3 or 5 day columns with an all-day strip and a now line.
 // Remote: Left/Right page by the span, Up picks the span, OK returns to today, Back closes.
+// Without controls (the screensaver) it is a read-only board: no paging, span picker or hint.
 export const FamilyCalendarFull = ({
   env,
   events,
@@ -31,9 +34,9 @@ export const FamilyCalendarFull = ({
   timeFormat,
   timeZone,
 }: {
-  env: HomeEnvironment;
+  env: CalendarControls | null;
   events: readonly CalendarEvent[];
-  focus: CalendarFocus;
+  focus?: CalendarFocus;
   now: number;
   span: CalendarSpan;
   // First shown day, in days from today.
@@ -67,58 +70,64 @@ export const FamilyCalendarFull = ({
         <div class={styles.heading}>
           <div class={styles.kicker}>{t("family.calendar")}</div>
           <div class={styles.rangeRow}>
-            <button
-              type="button"
-              class={styles.page}
-              tabIndex={-1}
-              aria-label={t("family.earlier")}
-              onClick={() => env.pageCalendar(-1)}
-              data-calendar-page="-1"
-            >
-              <Icon icon={ChevronLeft} size={36} mirrorInRtl />
-            </button>
+            {env ? (
+              <button
+                type="button"
+                class={styles.page}
+                tabIndex={-1}
+                aria-label={t("family.earlier")}
+                onClick={() => env.pageCalendar(-1)}
+                data-calendar-page="-1"
+              >
+                <Icon icon={ChevronLeft} size={36} mirrorInRtl />
+              </button>
+            ) : null}
             <h2 class={styles.range + " " + text.truncate} data-calendar-range>
               {range}
             </h2>
-            <button
-              type="button"
-              class={styles.page}
-              tabIndex={-1}
-              aria-label={t("family.later")}
-              onClick={() => env.pageCalendar(1)}
-              data-calendar-page="1"
-            >
-              <Icon icon={ChevronRight} size={36} mirrorInRtl />
-            </button>
-            {start === 0 ? null : (
+            {env ? (
+              <button
+                type="button"
+                class={styles.page}
+                tabIndex={-1}
+                aria-label={t("family.later")}
+                onClick={() => env.pageCalendar(1)}
+                data-calendar-page="1"
+              >
+                <Icon icon={ChevronRight} size={36} mirrorInRtl />
+              </button>
+            ) : null}
+            {env && start !== 0 ? (
               <button type="button" class={styles.today} tabIndex={-1} onClick={env.calendarToday} data-calendar-today>
                 {t("family.backToToday")}
               </button>
-            )}
+            ) : null}
           </div>
         </div>
-        <div
-          class={styles.spans}
-          role="radiogroup"
-          aria-label={t("family.span")}
-          data-focused={focus === "span" ? "true" : undefined}
-          data-calendar-spans
-        >
-          {SPANS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              tabIndex={-1}
-              aria-checked={value === span}
-              class={styles.span}
-              onClick={() => env.setCalendarSpan(value)}
-              data-calendar-span-option={value}
-            >
-              {t(SPAN_LABELS[value])}
-            </button>
-          ))}
-        </div>
+        {env ? (
+          <div
+            class={styles.spans}
+            role="radiogroup"
+            aria-label={t("family.span")}
+            data-focused={focus === "span" ? "true" : undefined}
+            data-calendar-spans
+          >
+            {SPANS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                tabIndex={-1}
+                aria-checked={value === span}
+                class={styles.span}
+                onClick={() => env.setCalendarSpan(value)}
+                data-calendar-span-option={value}
+              >
+                {t(SPAN_LABELS[value])}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </header>
       <div class={styles.body} data-focused={focus === "grid" ? "true" : undefined} data-calendar-grid>
         <div class={styles.columnsHead}>
@@ -189,7 +198,7 @@ export const FamilyCalendarFull = ({
           </div>
         </div>
       </div>
-      <p class={styles.hint}>{t("family.calendarHint")}</p>
+      {env ? <p class={styles.hint}>{t("family.calendarHint")}</p> : null}
     </section>
   );
 };

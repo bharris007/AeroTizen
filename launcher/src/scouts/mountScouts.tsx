@@ -50,6 +50,7 @@ export const mountScouts = (
   render(<ScoutsView client={client} controls={controls} translate={translate} ui={ui} />, host);
   return {
     bridge: controls,
+    client,
     dispose() {
       controls.close();
       client.dispose();

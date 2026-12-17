@@ -21,11 +21,14 @@ const clockLabel = (language: string) =>
 export const ScoutsView = ({
   client,
   controls,
+  passive = false,
   translate,
   ui,
 }: {
   client: ScoutsClient;
-  controls: ScoutsControls;
+  controls: Pick<ScoutsControls, "activate" | "setDraft">;
+  // Shown with nobody at the remote (the screensaver): no remote-key hints or Pack source button.
+  passive?: boolean;
   translate: Translate;
   ui: Store<ScoutsUiState>;
 }) => {
@@ -128,11 +131,11 @@ export const ScoutsView = ({
       <div class={styles.foot}>
         <div
           class={styles.sync}
-          role={screen.screen === "board" ? "button" : undefined}
+          role={screen.screen === "board" && !passive ? "button" : undefined}
           data-scouts-sync={data.progress.syncStatus}
           data-offline={data.offline ? "true" : "false"}
           data-focused={screen.screen === "board" && screen.selected === "source" ? "true" : undefined}
-          onClick={screen.screen === "board" ? () => controls.activate("source") : undefined}
+          onClick={screen.screen === "board" && !passive ? () => controls.activate("source") : undefined}
         >
           <span class={styles.dot} aria-hidden="true" />
           <span>
@@ -141,29 +144,31 @@ export const ScoutsView = ({
             {screen.screen === "checklist" ? " · " + translate("scouts.viewOnly") : ""}
           </span>
         </div>
-        <div class={styles.keys}>
-          {screen.screen === "checklist" ? (
-            <span>
-              <kbd>{translate("scouts.keyBack")}</kbd>
-              {translate("scouts.hintBackTo")}
-              {checklist?.pinned ? (
-                <span>
-                  <kbd>{translate("scouts.keyHold")}</kbd>
-                  {translate("scouts.hintUnpin")}
-                </span>
-              ) : null}
-            </span>
-          ) : (
-            <span>
-              <kbd>{translate("scouts.keyOk")}</kbd>
-              {translate("scouts.hintOpen")}
-              <kbd>{translate("scouts.keyHold")}</kbd>
-              {translate("scouts.hintPin")}
-              <kbd>{translate("scouts.keyBack")}</kbd>
-              {translate("scouts.hintExit")}
-            </span>
-          )}
-        </div>
+        {passive ? null : (
+          <div class={styles.keys}>
+            {screen.screen === "checklist" ? (
+              <span>
+                <kbd>{translate("scouts.keyBack")}</kbd>
+                {translate("scouts.hintBackTo")}
+                {checklist?.pinned ? (
+                  <span>
+                    <kbd>{translate("scouts.keyHold")}</kbd>
+                    {translate("scouts.hintUnpin")}
+                  </span>
+                ) : null}
+              </span>
+            ) : (
+              <span>
+                <kbd>{translate("scouts.keyOk")}</kbd>
+                {translate("scouts.hintOpen")}
+                <kbd>{translate("scouts.keyHold")}</kbd>
+                {translate("scouts.hintPin")}
+                <kbd>{translate("scouts.keyBack")}</kbd>
+                {translate("scouts.hintExit")}
+              </span>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
