@@ -14,19 +14,10 @@ import { HomeChristmasSnow } from "../HomeChristmasSnow/HomeChristmasSnow";
 import { HomeControl } from "../HomeControl/HomeControl";
 
 import { HeaderPinMark } from "./HeaderPinMark";
+import { headerPinSources } from "./headerPinSources";
 import styles from "./HomeHeader.module.css";
 
 const TAB_KEYS = ["family-tab", "home-tab", "track-tab"] as const;
-
-const toneClass = (id: string) => {
-  if (id === "eagles") {
-    return styles.eagle;
-  }
-  if (id === "christmas") {
-    return styles.christmas;
-  }
-  return "";
-};
 
 export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
   const { t } = useTranslation();
@@ -82,7 +73,6 @@ export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
         </HomeControl>
         {pins.map((id) => {
           const app = apps.find((item) => item.id === id);
-          const tone = toneClass(id);
           const letter = (app?.name || id).slice(0, 1);
           return (
             <HomeControl
@@ -90,12 +80,18 @@ export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
               env={env}
               id={"header-pin-" + id}
               controlKey={pinKey(id)}
-              className={styles.shortcut + (tone ? " " + tone : "")}
+              className={styles.shortcut}
               preserveSelection
               title={pinTitle(id, app?.name)}
               dataAttributes={{ "data-header-pin": id }}
             >
-              <HeaderPinMark id={id} icon={app?.icon} letter={letter} />
+              <HeaderPinMark
+                id={id}
+                letter={letter}
+                sources={headerPinSources(app ? env.describe(app) : undefined)}
+                dadTubeId={env.runtime.config.DADTUBE_ID}
+                fireplaceId={env.runtime.config.FIREPLACE_ID}
+              />
             </HomeControl>
           );
         })}

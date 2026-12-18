@@ -1,10 +1,10 @@
 import { channelKey } from "../../../services/channels/channelRegistry";
 import { AppCard } from "../../../shared/components/AppCard/AppCard";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { channelArtwork } from "../../channels/channelArtwork";
 import { CHANNEL_TITLE_KEYS } from "../../channels/channelPresentation";
 import type { HomeEnvironment } from "../../types";
 import { ChannelBadges } from "../ChannelBadges/ChannelBadges";
-import { ChannelGlyph } from "../ChannelGlyph/ChannelGlyph";
 import { HomeControl } from "../HomeControl/HomeControl";
 
 import styles from "./ChannelCard.module.css";
@@ -25,6 +25,7 @@ export const ChannelCard = ({
   const { t } = useTranslation();
   const titleKey = CHANNEL_TITLE_KEYS[id as keyof typeof CHANNEL_TITLE_KEYS];
   const title = titleKey ? t(titleKey) : id;
+  const artwork = channelArtwork(id);
   return (
     <AppCard
       variant="home"
@@ -43,10 +44,8 @@ export const ChannelCard = ({
         </HomeControl>
       )}
     >
-      <span class={styles.fill} data-channel-fill={id} />
-      <span class={styles.mark} data-channel-mark={id}>
-        <ChannelGlyph id={id} />
-      </span>
+      {artwork ? <img class={styles.art} src={artwork.tile} alt="" data-channel-art={id} /> : null}
+      <span class={styles.scrim} />
       <span class={styles.name}>{title}</span>
       <ChannelBadges headerPinned={headerPinned} homePinned={homePinned} />
     </AppCard>
