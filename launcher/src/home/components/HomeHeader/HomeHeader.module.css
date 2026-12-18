@@ -60,29 +60,12 @@
     width: 40px;
     height: 40px;
   }
-}
 
-.christmas {
-  > svg {
-    width: 40px;
-    height: 40px;
-    transition: filter var(--motion-duration-focus) ease-out;
-  }
-
-  &[data-focused="true"] > svg {
-    filter: drop-shadow(0 0 6px rgba(255, 214, 102, 0.85)) drop-shadow(0 0 14px rgba(255, 82, 82, 0.55));
-  }
-}
-
-.eagle {
-  > svg {
-    width: 40px;
-    height: 40px;
-    transition: filter var(--motion-duration-focus) ease-out;
-  }
-
-  &[data-focused="true"] > svg {
-    filter: drop-shadow(0 0 6px rgba(255, 214, 102, 0.85)) drop-shadow(0 0 14px rgba(255, 255, 255, 0.45));
+  &[data-focused="true"] .pinFavicon,
+  &[data-focused="true"] .pinPlate {
+    box-shadow:
+      0 0 0 2px var(--focus),
+      0 1px 4px rgba(0, 0, 0, 0.5);
   }
 }
 
@@ -91,15 +74,51 @@
   transition: color var(--motion-duration-feedback) linear;
 }
 
-.pinArt {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+.pinFavicon,
+.pinPlate {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.38),
+    0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+.pinFavicon {
+  display: block;
   object-fit: cover;
+  background: #161616;
+}
+
+.pinPlate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #2c2c34;
+  color: #fff;
+}
+
+.dadTube {
+  background: #24180f;
+
+  > svg {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.fireplace {
+  background: #3a1408;
+}
+
+.fireplaceFlame {
+  width: 20px;
+  height: 20px;
 }
 
 .pinLetter {
-  font-size: 28px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1;
 }

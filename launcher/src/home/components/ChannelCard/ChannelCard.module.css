@@ -1,79 +1,49 @@
 .tile {
+  --app-background: #111;
   color: #fff;
 }
 
-.fill {
+.art {
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
   left: 0;
-
-  &[data-channel-fill="eagles"] {
-    background: #6e4a28;
-  }
-
-  &[data-channel-fill="scouts"] {
-    background: #2f6b45;
-  }
-
-  &[data-channel-fill="christmas"] {
-    background: #8d2d3a;
-  }
-
-  &[data-channel-fill="weather"] {
-    background: #2d628c;
-  }
-
-  &[data-channel-fill="calendar"] {
-    background: #4c4580;
-  }
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
 }
 
-.mark {
-  position: relative;
+/* Image scrim, not a live gradient: focused tiles scale every frame on a CPU-raster TV. */
+.scrim {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 112px;
-  height: 112px;
-
-  > svg {
-    width: 96px;
-    height: 96px;
-  }
-
-  &[data-channel-mark="eagles"] {
-    color: #f4d7a1;
-  }
-
-  &[data-channel-mark="scouts"] {
-    color: #d7f5c8;
-  }
-
-  &[data-channel-mark="christmas"] {
-    color: #fff;
-  }
-
-  &[data-channel-mark="weather"] {
-    color: #d7ecff;
-  }
-
-  &[data-channel-mark="calendar"] {
-    color: #efe7ff;
-  }
+  height: 38%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3ClinearGradient id='a' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='100'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='0.38' stop-color='%23000' stop-opacity='0.2'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0.82'/%3E%3C/linearGradient%3E%3Crect width='100' height='100' fill='url(%23a)'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
 }
 
 .name {
   position: absolute;
-  right: 18px;
-  bottom: 16px;
-  left: 18px;
-  z-index: 1;
+  right: 16px;
+  bottom: 14px;
+  left: 16px;
+  z-index: 2;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: #fff;
   font-family: var(--font-ui, "SamsungOne", "Roboto", Arial, sans-serif);
-  font-size: 28px;
+  font-size: calc(var(--app-card-size) * 0.084);
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.12;
   text-align: center;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.85);
 }
