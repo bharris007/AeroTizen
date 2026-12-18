@@ -40,7 +40,6 @@ export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
     window.Eagle?.prime?.();
     return () => window.Eagle?.unprime?.();
   }, [eagleNear]);
-  const shortcutKeys = ["gear", ...pins.map((id) => pinKey(id))];
   const settingsTitle = t(unread ? "settings.about.homeNotice" : "common.settings");
   const pinTitle = (id: string, appName: string | undefined) => {
     const titleKey = CHANNEL_TITLE_KEYS[id as keyof typeof CHANNEL_TITLE_KEYS];
@@ -59,7 +58,8 @@ export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
     >
       {HOME_CHRISTMAS_TOUCH && <HomeChristmasSnow />}
       <div class={styles.shortcuts} data-header-shortcuts>
-        <HeaderFocusIndicator env={env} keys={shortcutKeys} theme={settings.theme} />
+        {/* The gear keeps the round plate. Pins draw their own rounded-square ring. */}
+        <HeaderFocusIndicator env={env} keys={["gear"]} theme={settings.theme} />
         <HomeControl
           env={env}
           id="gear"
@@ -80,7 +80,7 @@ export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
               env={env}
               id={"header-pin-" + id}
               controlKey={pinKey(id)}
-              className={styles.shortcut}
+              className={styles.shortcut + " " + styles.pin}
               preserveSelection
               title={pinTitle(id, app?.name)}
               dataAttributes={{ "data-header-pin": id }}
