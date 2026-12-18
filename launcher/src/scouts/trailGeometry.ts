@@ -5,24 +5,33 @@ export interface TrailPoint {
   readonly y: number;
 }
 
-// Foot of the trail first, summit last. Both curves climb (y shrinks) so labels stack cleanly.
+// Foot of the painted dirt path first. The last point stops just below the golden peak.
+// Both curves climb (y shrinks) so the waypoint labels stack without crossing.
+export const PANE_SUMMIT: TrailPoint = { x: 61.5, y: 15.5 };
+export const PANORAMA_SUMMIT: TrailPoint = { x: 67.5, y: 20.5 };
+
 export const PANE_CURVE: readonly TrailPoint[] = [
-  { x: 46, y: 90 },
-  { x: 38, y: 76 },
-  { x: 50, y: 62 },
-  { x: 42, y: 48 },
-  { x: 54, y: 34 },
-  { x: 50, y: 14 },
+  { x: 32, y: 94 },
+  { x: 36, y: 88 },
+  { x: 46, y: 84 },
+  { x: 53, y: 78 },
+  { x: 55, y: 66 },
+  { x: 57, y: 52 },
+  { x: 59, y: 38 },
+  { x: 60.5, y: 26 },
 ];
 
 export const PANORAMA_CURVE: readonly TrailPoint[] = [
-  { x: 16, y: 84 },
-  { x: 28, y: 74 },
-  { x: 40, y: 64 },
-  { x: 52, y: 52 },
-  { x: 62, y: 40 },
-  { x: 70, y: 28 },
-  { x: 76, y: 15 },
+  { x: 24, y: 94 },
+  { x: 28, y: 87 },
+  { x: 33, y: 81 },
+  { x: 39, y: 75 },
+  { x: 48, y: 69 },
+  { x: 56, y: 62 },
+  { x: 61, y: 54 },
+  { x: 64, y: 40 },
+  { x: 66.5, y: 30 },
+  { x: 67.2, y: 25 },
 ];
 
 // Waypoints stay off the exact foot and the summit crest, which holds the rank emblem.

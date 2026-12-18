@@ -12,9 +12,10 @@
   min-width: 0;
   margin-right: 28px;
   overflow: hidden;
-  border: 2px solid rgba(186, 214, 255, 0.22);
+  border: 1px solid rgba(214, 228, 255, 0.32);
   border-radius: 28px;
   background: #071428;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
 }
 
 .pane:last-child {

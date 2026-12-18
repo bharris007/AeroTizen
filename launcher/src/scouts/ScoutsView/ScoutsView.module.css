@@ -8,9 +8,7 @@
   display: flex;
   flex-direction: column;
   padding: 48px 96px 36px;
-  background:
-    radial-gradient(ellipse 70% 50% at 50% 115%, rgba(255, 120, 40, 0.28), transparent 70%),
-    linear-gradient(180deg, #08121d 0%, #0c1c22 55%, #0e2420 100%);
+  background: linear-gradient(180deg, #071428 0%, #0c2144 58%, #123058 100%);
   color: #f3ead9;
   font-family: var(--font-ui, "SamsungOne", "Roboto", Arial, sans-serif);
 }
@@ -47,11 +45,14 @@
   display: flex;
   align-items: center;
   margin: 0;
-  padding: 4px;
-  border: 2px solid rgba(255, 255, 255, 0.18);
+  padding: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
   border-radius: 999px;
-  background: rgba(7, 18, 38, 0.72);
-  color: #d7e4f5;
+  background: rgba(8, 20, 46, 0.4);
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: #f4f7ff;
   font: inherit;
   font-size: 22px;
   font-weight: 700;
@@ -102,7 +103,11 @@
 .sync {
   display: flex;
   align-items: center;
-  border-radius: 12px;
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(6, 16, 36, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 
   &[data-focused="true"] {
     box-shadow: 0 0 0 3px #ff8a3d;

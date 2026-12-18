@@ -8,6 +8,7 @@ import type { ScoutsClientSnapshot } from "../createScoutsClient";
 import type { ScoutsControls, ScoutsUiState } from "../createScoutsControls";
 import { trailKey } from "../navigation";
 import { SCOUTS_SEED_PINS, SCOUTS_SEED_PROGRESS } from "../seed";
+import { TRAIL_ART } from "../TrailScene/TrailScene";
 
 import { ScoutsView } from "./ScoutsView";
 
@@ -85,6 +86,9 @@ test("the trail shows both scouts, moves the hiker to the focused adventure, and
   expect(huck?.querySelector('[data-summit="arrow-of-light"]')).toBeTruthy();
   expect(view.container.querySelector('[data-summit="bear"]')).toBeTruthy();
   expect(view.container.querySelector("[data-scouts-mode]")?.getAttribute("data-scouts-mode")).toBe("trail");
+  const photos = [...view.container.querySelectorAll("img")].map((image) => image.getAttribute("src"));
+  expect(photos.filter((src) => src === TRAIL_ART.pane)).toHaveLength(2);
+  expect(photos.filter((src) => src === TRAIL_ART.hiker)).toHaveLength(2);
 
   await act(() => {
     ui.set({ ...ui.getSnapshot(), selected: trailKey("14440047", "aol-duty-to-god") });

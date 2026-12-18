@@ -1,9 +1,15 @@
 import type { Translate } from "../../shared/i18n/createTranslations";
 import { type TrailBand, trailPercent, type TrailWaypoint, type YouthTrail } from "../trail";
-import { PANE_CURVE, PANORAMA_CURVE, placeWaypoints, pointList, trailStroke } from "../trailGeometry";
+import {
+  PANE_CURVE,
+  PANE_SUMMIT,
+  PANORAMA_CURVE,
+  PANORAMA_SUMMIT,
+  placeWaypoints,
+  pointList,
+  trailStroke,
+} from "../trailGeometry";
 
-import { MountainBackdrop } from "./MountainBackdrop";
-import { ScoutHiker } from "./ScoutHiker";
 import { SummitEmblem } from "./SummitEmblem";
 import styles from "./TrailScene.module.css";
 
@@ -12,6 +18,12 @@ const STROKE: Readonly<Record<TrailBand, string>> = {
   progress: "#ffc14d",
   upcoming: "#5eb6ff",
 };
+
+export const TRAIL_ART = {
+  hiker: "assets/scouts/scout-hiker.png",
+  pane: "assets/scouts/trail-bg-pane.jpg",
+  panorama: "assets/scouts/trail-bg-panoramic.jpg",
+} as const;
 
 const bandStatus = (band: TrailBand, t: Translate) => {
   if (band === "complete") {
@@ -45,6 +57,7 @@ export const TrailScene = ({
   variant: "pane" | "panorama";
 }) => {
   const curve = variant === "panorama" ? PANORAMA_CURVE : PANE_CURVE;
+  const summit = variant === "panorama" ? PANORAMA_SUMMIT : PANE_SUMMIT;
   const points = placeWaypoints(curve, trail.waypoints.length);
   const stroke = trailStroke(
     curve,
@@ -55,7 +68,6 @@ export const TrailScene = ({
   const hikerPoint = hikerIndex >= 0 && points[hikerIndex] ? points[hikerIndex] : curve[0];
   const hikerAdventure = hikerIndex >= 0 ? trail.waypoints[hikerIndex]?.adventureId : undefined;
   const restAdventure = trail.restIndex >= 0 ? trail.waypoints[trail.restIndex]?.adventureId : undefined;
-  const summit = curve[curve.length - 1];
   const bands: readonly TrailBand[] = ["complete", "progress", "upcoming"];
   return (
     <div
@@ -64,9 +76,8 @@ export const TrailScene = ({
       data-rest-adventure={restAdventure ?? ""}
       data-youth={trail.youthId}
     >
-      <div class={styles.backdrop}>
-        <MountainBackdrop idPrefix={"trail-" + trail.youthId + "-" + variant} variant={variant} />
-      </div>
+      <img class={styles.photo} src={TRAIL_ART[variant]} alt="" />
+      {variant === "pane" ? <div class={styles.vignette} /> : null}
       <svg class={styles.trail} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         {bands.map((band) =>
           stroke[band].length > 1 ? (
@@ -105,7 +116,7 @@ export const TrailScene = ({
         data-adventure={hikerAdventure ?? ""}
         style={{ left: hikerPoint.x + "%", top: hikerPoint.y + "%" }}
       >
-        <ScoutHiker />
+        <img class={styles.hikerImage} src={TRAIL_ART.hiker} alt="" />
       </div>
       <div class={styles.identity}>
         <h2 class={styles.scoutName}>{trail.firstName}</h2>

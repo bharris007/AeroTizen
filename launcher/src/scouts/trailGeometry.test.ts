@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { PANE_CURVE, placeWaypoints, trailStroke } from "./trailGeometry";
+import { PANE_CURVE, PANE_SUMMIT, PANORAMA_CURVE, PANORAMA_SUMMIT, placeWaypoints, trailStroke } from "./trailGeometry";
 
 test("waypoints climb the pane and the stroke changes colour with the bands", () => {
   const points = placeWaypoints(PANE_CURVE, 4);
@@ -21,6 +21,13 @@ test("a finished trail is green all the way to the summit", () => {
   expect(stroke.progress).toEqual([]);
   expect(stroke.upcoming).toEqual([]);
   expect(stroke.complete.length).toBeGreaterThan(1);
+});
+
+test("the painted paths stop just below each golden peak", () => {
+  expect(PANE_CURVE[PANE_CURVE.length - 1].y).toBeGreaterThan(PANE_SUMMIT.y);
+  expect(PANORAMA_CURVE[PANORAMA_CURVE.length - 1].y).toBeGreaterThan(PANORAMA_SUMMIT.y);
+  expect(PANE_SUMMIT).toEqual({ x: 61.5, y: 15.5 });
+  expect(PANORAMA_SUMMIT).toEqual({ x: 67.5, y: 20.5 });
 });
 
 test("an empty trail is the blue path up to the summit", () => {
