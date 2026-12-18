@@ -336,8 +336,8 @@ try {
     settings: app.settings,
   });
   unbindKeys = bindLauncherKeys(document, runtime.config.KEY, inputScopes);
-  // After a long quiet spell the launcher rotates through weather, calendar, countdown, Scouts and radar.
-  // It never starts over a video, the eagle cam, the fireplace or another app.
+  // After a long quiet spell the launcher rotates through weather, calendar, countdown, one trail
+  // slide per scout, and radar. It never starts over a video, the eagle cam, the fireplace or another app.
   const screensaverTest = parseScreensaverTestMode(window.location.search);
   disposeScreensaver = startScreensaver({
     environment: {
@@ -355,6 +355,7 @@ try {
       inputs.getSnapshot().playback !== "idle",
     onOptionsChange: settings.subscribe,
     options: () => screensaverOptions(settings.getSnapshot(), screensaverTest.idleMs),
+    scoutsSlideCount: () => scouts.client.getSnapshot().progress.youth.length,
     timings: createScreensaverTimings(screensaverTest.panelMs),
   }).dispose;
   const stopBoot = hotData?.stopBoot ?? startLauncherBoot(window, runtime, window.AeroStartup);

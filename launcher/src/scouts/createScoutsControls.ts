@@ -11,16 +11,20 @@ import {
   moveBoard,
   moveGrid,
   moveList,
+  moveTrail,
   parseAllKey,
   parseElectiveKey,
   parseTileKey,
+  parseTrailKey,
   requirementKey,
+  SCOUTS_MODE_KEY,
   SOURCE_ADDRESS_KEY,
   SOURCE_KEY,
   SOURCE_TOKEN_KEY,
   tileKey,
 } from "./navigation";
 import { boardModel, checklistModel, electiveItems } from "./progress";
+import { trailModel } from "./trail";
 
 export const SCOUTS_HOLD_MS = 600;
 export const SCOUTS_OK_KEY_CODE = 13;
@@ -40,7 +44,7 @@ export interface ScoutsUiState {
   readonly open: boolean;
   readonly originYouthIndex: number;
   readonly returnKey: string;
-  readonly screen: "board" | "checklist" | "electives" | "source";
+  readonly screen: "board" | "checklist" | "electives" | "source" | "trail";
   readonly selected: string;
   readonly youthId: string | null;
 }
@@ -107,6 +111,49 @@ export const createScoutsControls = ({
       youthId: null,
     });
   };
+  const showTrail = (selected: string, originYouthIndex: number) => {
+    const current = ui.getSnapshot();
+    ui.set({
+      ...current,
+      adventureId: null,
+      originYouthIndex,
+      returnKey: "",
+      screen: "trail",
+      selected,
+      youthId: null,
+    });
+  };
+  const toggleMode = () => {
+    const current = ui.getSnapshot();
+    const snapshot = data();
+    if (current.screen === "trail") {
+      const trail = parseTrailKey(current.selected);
+      const columns = boardModel(snapshot.progress, snapshot.pins);
+      const column = columns[current.originYouthIndex] ?? columns[0];
+      const selected = trail
+        ? tileKey(trail.youthId, trail.adventureId)
+        : (column?.required[0]?.key ?? column?.allKey ?? SOURCE_KEY);
+      showBoard(selected, current.originYouthIndex);
+      return;
+    }
+    const trails = trailModel(snapshot.progress, snapshot.pins);
+    const tile = parseTileKey(current.selected);
+    if (tile) {
+      const youthIndex = trails.findIndex((item) => item.youthId === tile.youthId);
+      const trail = youthIndex >= 0 ? trails[youthIndex] : undefined;
+      const match = trail?.waypoints.find((waypoint) => waypoint.adventureId === tile.adventureId);
+      if (trail && match) {
+        showTrail(match.key, youthIndex);
+        return;
+      }
+    }
+    const fromAll = parseAllKey(current.selected);
+    const requested = fromAll ? trails.findIndex((item) => item.youthId === fromAll) : current.originYouthIndex;
+    const youthIndex = requested >= 0 && requested < trails.length ? requested : 0;
+    const trail = trails[youthIndex];
+    const rest = trail && trail.restIndex >= 0 ? trail.waypoints[trail.restIndex] : undefined;
+    showTrail(rest?.key ?? SCOUTS_MODE_KEY, youthIndex);
+  };
   const leaveSource = () => {
     const current = ui.getSnapshot();
     client.setEndpoint(current.draftAddress, current.draftToken);
@@ -115,6 +162,22 @@ export const createScoutsControls = ({
   const activate = (key: string) => {
     const current = ui.getSnapshot();
     const snapshot = data();
+    if (key === SCOUTS_MODE_KEY) {
+      toggleMode();
+      return;
+    }
+    const trailStop = parseTrailKey(key);
+    if (trailStop) {
+      ui.set({
+        ...current,
+        adventureId: trailStop.adventureId,
+        returnKey: key,
+        screen: "checklist",
+        selected: requirementKey(0),
+        youthId: trailStop.youthId,
+      });
+      return;
+    }
     const tile = parseTileKey(key);
     if (tile) {
       ui.set({
@@ -169,8 +232,8 @@ export const createScoutsControls = ({
       const elective = parseElectiveKey(current.selected);
       return elective ? { adventureId: elective.adventureId, youthId: elective.youthId } : null;
     }
-    if (current.screen === "board") {
-      const tile = parseTileKey(current.selected);
+    if (current.screen === "board" || current.screen === "trail") {
+      const tile = current.screen === "trail" ? parseTrailKey(current.selected) : parseTileKey(current.selected);
       if (!tile) {
         return null;
       }
@@ -261,6 +324,22 @@ export const createScoutsControls = ({
             });
             return;
           }
+          if (parseTrailKey(current.returnKey)) {
+            const trails = trailModel(snapshot.progress, snapshot.pins);
+            const youthIndex = trails.findIndex((item) =>
+              item.waypoints.some((waypoint) => waypoint.key === current.returnKey),
+            );
+            ui.set({
+              ...current,
+              adventureId: null,
+              originYouthIndex: youthIndex >= 0 ? youthIndex : current.originYouthIndex,
+              returnKey: "",
+              screen: "trail",
+              selected: current.returnKey,
+              youthId: null,
+            });
+            return;
+          }
           const selected =
             current.youthId && current.adventureId ? tileKey(current.youthId, current.adventureId) : current.selected;
           showBoard(selected, current.originYouthIndex);
@@ -304,7 +383,28 @@ export const createScoutsControls = ({
       if (!direction) {
         return;
       }
+      if (current.screen === "trail") {
+        const trails = trailModel(snapshot.progress, snapshot.pins);
+        const next = moveTrail(
+          trails.map((trail) => ({
+            keys: trail.waypoints.map((waypoint) => waypoint.key),
+            youthId: trail.youthId,
+          })),
+          current.selected,
+          direction,
+          current.originYouthIndex,
+        );
+        ui.set({ ...current, originYouthIndex: next.originYouthIndex, selected: next.selected });
+        return;
+      }
       const columns = boardModel(snapshot.progress, snapshot.pins);
+      if (current.selected === SCOUTS_MODE_KEY) {
+        if (direction === "down") {
+          const column = columns[current.originYouthIndex] ?? columns[0];
+          ui.set({ ...current, selected: column?.allKey ?? SOURCE_KEY });
+        }
+        return;
+      }
       const cells = boardCells(
         columns.map((column) => ({
           allKey: column.allKey,
@@ -314,6 +414,10 @@ export const createScoutsControls = ({
         })),
       );
       const next = moveBoard(cells, current.selected, direction, current.originYouthIndex);
+      if (direction === "up" && next.selected === current.selected && current.selected !== SOURCE_KEY) {
+        ui.set({ ...current, originYouthIndex: next.originYouthIndex, selected: SCOUTS_MODE_KEY });
+        return;
+      }
       ui.set({ ...current, originYouthIndex: next.originYouthIndex, selected: next.selected });
     },
     keyup(code) {
@@ -326,7 +430,8 @@ export const createScoutsControls = ({
         return;
       }
       const snapshot = data();
-      const first = boardModel(snapshot.progress, snapshot.pins)[0];
+      const first = trailModel(snapshot.progress, snapshot.pins)[0];
+      const rest = first && first.restIndex >= 0 ? first.waypoints[first.restIndex] : undefined;
       ui.set({
         adventureId: null,
         draftAddress: snapshot.apiBaseUrl,
@@ -334,8 +439,8 @@ export const createScoutsControls = ({
         open: true,
         originYouthIndex: 0,
         returnKey: "",
-        screen: "board",
-        selected: first?.required[0]?.key ?? first?.allKey ?? SOURCE_KEY,
+        screen: "trail",
+        selected: rest?.key ?? SCOUTS_MODE_KEY,
         youthId: null,
       });
       void client.refresh();

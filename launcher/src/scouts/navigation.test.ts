@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { boardCells, moveBoard, moveGrid, moveList, tileKey } from "./navigation";
+import { boardCells, moveBoard, moveGrid, moveList, moveTrail, SCOUTS_MODE_KEY, tileKey } from "./navigation";
 import { boardModel } from "./progress";
 import { SCOUTS_SEED_PINS, SCOUTS_SEED_PROGRESS } from "./seed";
 
@@ -57,6 +57,42 @@ test("more than two pinned electives continue on later rows", () => {
   expect(moveBoard(cells, "a", "down", 0).selected).toBe("c");
   expect(moveBoard(cells, "c", "down", 0).selected).toBe("e");
   expect(moveBoard(cells, "e", "down", 0).selected).toBe("source");
+});
+
+test("trail movement climbs one scout, crosses to the other, and reaches the mode toggle", () => {
+  const columns = [
+    { keys: ["a0", "a1", "a2"], youthId: "huck" },
+    { keys: ["b0", "b1"], youthId: "jonah" },
+  ];
+  let cursor = { originYouthIndex: 0, selected: "a1" };
+  const step = (direction: "down" | "left" | "right" | "up") => {
+    cursor = moveTrail(columns, cursor.selected, direction, cursor.originYouthIndex);
+  };
+  step("up");
+  expect(cursor.selected).toBe("a2");
+  step("up");
+  expect(cursor).toEqual({ originYouthIndex: 0, selected: SCOUTS_MODE_KEY });
+  step("up");
+  expect(cursor.selected).toBe(SCOUTS_MODE_KEY);
+  step("down");
+  expect(cursor.selected).toBe("a2");
+  step("down");
+  step("down");
+  step("down");
+  expect(cursor.selected).toBe("source");
+  step("down");
+  expect(cursor.selected).toBe("source");
+  step("up");
+  expect(cursor.selected).toBe("a0");
+  step("right");
+  expect(cursor).toEqual({ originYouthIndex: 1, selected: "b0" });
+  step("up");
+  step("right");
+  expect(cursor.selected).toBe("b1");
+  step("left");
+  expect(cursor).toEqual({ originYouthIndex: 0, selected: "a1" });
+  step("left");
+  expect(cursor.selected).toBe("a1");
 });
 
 test("elective and requirement lists stop at their edges", () => {

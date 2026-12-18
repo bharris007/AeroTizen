@@ -1,0 +1,27 @@
+.board {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.pane {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  margin-right: 28px;
+  overflow: hidden;
+  border: 2px solid rgba(186, 214, 255, 0.22);
+  border-radius: 28px;
+  background: #071428;
+}
+
+.pane:last-child {
+  margin-right: 0;
+}
+
+.paneActive {
+  border-color: rgba(255, 214, 120, 0.7);
+  box-shadow: 0 0 0 2px rgba(255, 214, 120, 0.28);
+}

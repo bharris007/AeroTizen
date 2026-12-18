@@ -1,6 +1,7 @@
 import { cleanup, screen } from "@testing-library/preact";
 import { afterEach, expect, test } from "vitest";
 
+import { SCOUTS_SEED_PINS, SCOUTS_SEED_PROGRESS } from "../../scouts/seed";
 import { renderWithEnglish } from "../../test/renderWithEnglish";
 import type { ScreensaverPanel as PanelName } from "../createScreensaverControls";
 import { createScreensaverEnvironment } from "../test/createScreensaverEnvironment";
@@ -33,11 +34,28 @@ test("the Christmas panel is the countdown scene", () => {
   expect(container.querySelector("[data-christmas-countdown]")).not.toBeNull();
 });
 
-test("the Scouts panel is the pack board with no key hints, and it catches up once", () => {
-  const { container, scouts } = show("scouts");
-  expect(container.querySelector('[data-scouts-screen="board"]')).not.toBeNull();
-  expect(container.querySelector("kbd")).toBeNull();
+test("each Scouts slide is one scout's full-screen trail, with no key hints", () => {
+  const { env, scouts } = createScreensaverEnvironment();
+  scouts.set({
+    ...scouts.getSnapshot(),
+    pins: SCOUTS_SEED_PINS,
+    progress: SCOUTS_SEED_PROGRESS,
+  });
+  const huck = renderWithEnglish(<ScreensaverPanel environment={env} panel="scouts-0" />);
+  expect(huck.container.querySelector("[data-scouts-trail]")?.getAttribute("data-youth")).toBe("14440047");
+  expect(huck.container.textContent).toContain("Huck");
+  expect(huck.container.textContent).toContain("Arrow of Light");
+  expect(huck.container.querySelector("[data-hiker]")?.getAttribute("data-adventure")).toBe("151");
+  expect(huck.container.querySelector("kbd")).toBeNull();
   expect(scouts.refresh).toHaveBeenCalledTimes(1);
+  huck.unmount();
+
+  const jonah = renderWithEnglish(<ScreensaverPanel environment={env} panel="scouts-1" />);
+  expect(jonah.container.querySelector("[data-scouts-trail]")?.getAttribute("data-youth")).toBe("14440049");
+  expect(jonah.container.textContent).toContain("Jonah");
+  expect(jonah.container.querySelector('[data-summit="bear"]')).not.toBeNull();
+  expect(scouts.refresh).toHaveBeenCalledTimes(2);
+  jonah.unmount();
 });
 
 test("the radar panel watches the radar service and leaves Home's own radar map alone", () => {

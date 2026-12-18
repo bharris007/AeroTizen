@@ -5,6 +5,7 @@ import type { ScreensaverPanelId } from "../contracts/preferences";
 import {
   createScreensaverControls,
   createScreensaverTimings,
+  expandScreensaverSlides,
   nextScreensaverPanel,
   parseScreensaverTestMode,
   SCREENSAVER_EXIT_FADE_MS,
@@ -142,6 +143,22 @@ test("it steps aside if something takes the screen while it is showing", () => {
   blocked = true;
   vi.advanceTimersByTime(SCREENSAVER_PANEL_MS);
   expect(controls.isActive()).toBe(false);
+  controls.dispose();
+});
+
+test("two scouts become two trail slides inside the same rotation", () => {
+  const controls = createScreensaverControls({
+    isBlocked: () => false,
+    now: () => Date.now(),
+    options: () => ({ idleMs: IDLE_MS, panels: ["calendar", "scouts", "radar"] }),
+    scoutsSlideCount: () => 2,
+    timers: window,
+    timings: createScreensaverTimings(),
+  });
+  const seen = panelsSeen(controls);
+  vi.advanceTimersByTime(IDLE_MS + SCREENSAVER_PANEL_MS * 4 + 1);
+  expect(seen).toEqual(["calendar", "scouts-0", "scouts-1", "radar", "calendar"]);
+  expect(expandScreensaverSlides(["scouts"], 1)).toEqual(["scouts"]);
   controls.dispose();
 });
 

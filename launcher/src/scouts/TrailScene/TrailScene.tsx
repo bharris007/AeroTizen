@@ -1,0 +1,185 @@
+import type { Translate } from "../../shared/i18n/createTranslations";
+import { type TrailBand, trailPercent, type TrailWaypoint, type YouthTrail } from "../trail";
+import { PANE_CURVE, PANORAMA_CURVE, placeWaypoints, pointList, trailStroke } from "../trailGeometry";
+
+import { MountainBackdrop } from "./MountainBackdrop";
+import { ScoutHiker } from "./ScoutHiker";
+import { SummitEmblem } from "./SummitEmblem";
+import styles from "./TrailScene.module.css";
+
+const STROKE: Readonly<Record<TrailBand, string>> = {
+  complete: "#3ee08a",
+  progress: "#ffc14d",
+  upcoming: "#5eb6ff",
+};
+
+const bandStatus = (band: TrailBand, t: Translate) => {
+  if (band === "complete") {
+    return t("scouts.completed");
+  }
+  if (band === "progress") {
+    return t("scouts.inProgress");
+  }
+  return t("scouts.notStarted");
+};
+
+const accessibleName = (waypoint: TrailWaypoint, t: Translate) => {
+  const status = bandStatus(waypoint.band, t);
+  if (waypoint.band === "progress") {
+    return waypoint.name + ", " + status + ", " + trailPercent(waypoint.percentCompleted);
+  }
+  return waypoint.name + ", " + status;
+};
+
+export const TrailScene = ({
+  focusedKey,
+  onActivate,
+  t,
+  trail,
+  variant,
+}: {
+  focusedKey: string | null;
+  onActivate?: (key: string) => void;
+  t: Translate;
+  trail: YouthTrail;
+  variant: "pane" | "panorama";
+}) => {
+  const curve = variant === "panorama" ? PANORAMA_CURVE : PANE_CURVE;
+  const points = placeWaypoints(curve, trail.waypoints.length);
+  const stroke = trailStroke(
+    curve,
+    trail.waypoints.map((waypoint) => waypoint.band),
+  );
+  const focusedIndex = trail.waypoints.findIndex((waypoint) => waypoint.key === focusedKey);
+  const hikerIndex = focusedIndex >= 0 ? focusedIndex : trail.restIndex;
+  const hikerPoint = hikerIndex >= 0 && points[hikerIndex] ? points[hikerIndex] : curve[0];
+  const hikerAdventure = hikerIndex >= 0 ? trail.waypoints[hikerIndex]?.adventureId : undefined;
+  const restAdventure = trail.restIndex >= 0 ? trail.waypoints[trail.restIndex]?.adventureId : undefined;
+  const summit = curve[curve.length - 1];
+  const bands: readonly TrailBand[] = ["complete", "progress", "upcoming"];
+  return (
+    <div
+      class={styles.scene}
+      data-trail-variant={variant}
+      data-rest-adventure={restAdventure ?? ""}
+      data-youth={trail.youthId}
+    >
+      <div class={styles.backdrop}>
+        <MountainBackdrop idPrefix={"trail-" + trail.youthId + "-" + variant} variant={variant} />
+      </div>
+      <svg class={styles.trail} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {bands.map((band) =>
+          stroke[band].length > 1 ? (
+            <g key={band}>
+              <polyline
+                points={pointList(stroke[band])}
+                fill="none"
+                stroke={STROKE[band]}
+                stroke-width={band === "upcoming" ? 7 : 12}
+                stroke-opacity="0.35"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                vector-effect="non-scaling-stroke"
+              />
+              <polyline
+                points={pointList(stroke[band])}
+                fill="none"
+                stroke={STROKE[band]}
+                stroke-width={band === "upcoming" ? 3 : 4.5}
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-dasharray={band === "upcoming" ? "7 9" : undefined}
+                vector-effect="non-scaling-stroke"
+              />
+            </g>
+          ) : null,
+        )}
+      </svg>
+      <div class={styles.glow} style={{ left: summit.x + "%", top: summit.y + "%" }} />
+      <div class={styles.emblem} style={{ left: summit.x + "%", top: summit.y + "%" }}>
+        <SummitEmblem rankId={trail.rankId} />
+      </div>
+      <div
+        class={styles.hiker}
+        data-hiker
+        data-adventure={hikerAdventure ?? ""}
+        style={{ left: hikerPoint.x + "%", top: hikerPoint.y + "%" }}
+      >
+        <ScoutHiker />
+      </div>
+      <div class={styles.identity}>
+        <h2 class={styles.scoutName}>{trail.firstName}</h2>
+        <p class={styles.rank}>
+          {trail.rankName}
+          {trail.rankName ? " · " + trailPercent(trail.percentCompleted) : ""}
+        </p>
+        {variant === "panorama" ? (
+          <p class={styles.counts}>
+            {t("scouts.trailCounts", {
+              done: trail.requiredDone,
+              earned: trail.electiveDone,
+              electives: trail.electiveRequired,
+              total: trail.requiredTotal,
+            })}
+          </p>
+        ) : null}
+      </div>
+      {trail.waypoints.map((waypoint, index) => {
+        const point = points[index];
+        if (!point) {
+          return null;
+        }
+        const focused = waypoint.key === focusedKey;
+        const common = {
+          "data-adventure": waypoint.adventureId,
+          "data-band": waypoint.band,
+          "data-focused": focused ? "true" : undefined,
+          "data-trail-waypoint": waypoint.adventureId,
+          class: styles.waypoint,
+          style: { left: point.x + "%", top: point.y + "%" },
+        };
+        const body = (
+          <>
+            <span class={styles.marker} aria-hidden="true">
+              {waypoint.band === "complete" ? (
+                <svg viewBox="0 0 16 16" class={styles.check}>
+                  <path
+                    d="M3.2 8.2 L6.6 11.5 L12.8 4.6"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              ) : null}
+            </span>
+            <span class={styles.waypointName}>
+              {waypoint.band === "progress"
+                ? waypoint.name + " · " + trailPercent(waypoint.percentCompleted)
+                : waypoint.name}
+            </span>
+          </>
+        );
+        if (!onActivate) {
+          return (
+            <div key={waypoint.key} {...common}>
+              {body}
+            </div>
+          );
+        }
+        return (
+          <button
+            key={waypoint.key}
+            type="button"
+            {...common}
+            aria-label={accessibleName(waypoint, t)}
+            onClick={() => onActivate(waypoint.key)}
+          >
+            {body}
+          </button>
+        );
+      })}
+    </div>
+  );
+};

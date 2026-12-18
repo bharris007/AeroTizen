@@ -1,0 +1,50 @@
+.slide {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  color: #f4f7ff;
+  background: #071433;
+  font-family: var(--font-ui, "SamsungOne", "Roboto", Arial, sans-serif);
+}
+
+.top {
+  position: absolute;
+  z-index: 6;
+  top: 36px;
+  right: 72px;
+  left: 80px;
+  display: flex;
+  align-items: baseline;
+}
+
+.title {
+  margin: 0;
+  font-size: 42px;
+  font-weight: 600;
+}
+
+.pack {
+  margin: 0 0 0 18px;
+  color: #b7c6da;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.clock {
+  margin: 0 0 0 auto;
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.empty {
+  position: absolute;
+  z-index: 6;
+  top: 46%;
+  right: 80px;
+  left: 80px;
+  font-size: 36px;
+  font-weight: 600;
+  text-align: center;
+}

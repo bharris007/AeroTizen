@@ -15,6 +15,7 @@ export const startScreensaver = ({
   isBlocked,
   onOptionsChange,
   options,
+  scoutsSlideCount,
   timings,
   window: win = window,
 }: {
@@ -25,10 +26,19 @@ export const startScreensaver = ({
   /** Called when the saved options may have changed. Returns the way to stop listening. */
   onOptionsChange(listener: () => void): () => void;
   options(): ScreensaverOptions;
+  /** How many full-screen trail slides replace the Scouts panel. Defaults to one. */
+  scoutsSlideCount?: () => number;
   timings: ScreensaverTimings;
   window?: Window;
 }) => {
-  const controls = createScreensaverControls({ isBlocked, now: () => Date.now(), options, timers: win, timings });
+  const controls = createScreensaverControls({
+    isBlocked,
+    now: () => Date.now(),
+    options,
+    scoutsSlideCount,
+    timers: win,
+    timings,
+  });
   const stopWatchingOptions = onOptionsChange(controls.reconfigure);
   const unbindInput = bindScreensaverInput(win, controls, () => Date.now());
   render(

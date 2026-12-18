@@ -2,7 +2,7 @@ import { vi } from "vitest";
 
 import type { FamilyCalendarSnapshot } from "../../contracts/familyCalendar";
 import type { FamilyForecastSnapshot } from "../../contracts/familyForecast";
-import type { ScoutsClient } from "../../scouts/createScoutsClient";
+import type { ScoutsClient, ScoutsClientSnapshot } from "../../scouts/createScoutsClient";
 import { createStore } from "../../shared/state/createStore";
 import type { ScreensaverEnvironment } from "../ScreensaverPanel/ScreensaverPanel";
 
@@ -49,14 +49,15 @@ export const createScreensaverEnvironment = () => {
     dispose() {},
     watch: vi.fn(() => () => undefined),
   };
+  const snapshot: ScoutsClientSnapshot = {
+    apiBaseUrl: "",
+    offline: false,
+    pins: { schemaVersion: 1, youth: [] },
+    pinsToken: "",
+    progress: { schemaVersion: 1, syncStatus: "seed", syncedAt: null, youth: [] },
+  };
   const scouts = {
-    ...createStore({
-      apiBaseUrl: "",
-      offline: false,
-      pins: { schemaVersion: 1 as const, youth: [] },
-      pinsToken: "",
-      progress: { schemaVersion: 1 as const, syncStatus: "seed" as const, syncedAt: null, youth: [] },
-    }),
+    ...createStore(snapshot),
     dispose() {},
     refresh: vi.fn(() => Promise.resolve()),
     setEndpoint() {},

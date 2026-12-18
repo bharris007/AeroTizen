@@ -122,7 +122,14 @@ test("Settings > Screensaver is driven by the remote, saves, and the rotation fo
     await page.clock.runFor(1000);
     await expect(page.locator('[data-screensaver-panel="christmas"][data-visible="true"]')).toBeVisible();
     await page.clock.runFor(60 * 1000);
-    await expect(page.locator('[data-screensaver-panel="scouts"][data-visible="true"]')).toBeVisible();
+    const huck = page.locator('[data-screensaver-panel="scouts-0"][data-visible="true"]');
+    await expect(huck).toBeVisible();
+    await expect(huck).toContainText("Huck");
+    await expect(huck).toContainText("Arrow of Light");
+    await page.clock.runFor(60 * 1000);
+    const jonah = page.locator('[data-screensaver-panel="scouts-1"][data-visible="true"]');
+    await expect(jonah).toBeVisible();
+    await expect(jonah).toContainText("Jonah");
     await page.keyboard.press("ArrowDown");
     await page.clock.runFor(500);
     await expect(page.locator("[data-screensaver]")).toHaveCount(0);

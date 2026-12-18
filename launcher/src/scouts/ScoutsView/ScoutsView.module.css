@@ -43,36 +43,37 @@
   margin-left: auto;
 }
 
-.icon,
-.iconOn {
+.mode {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 66px;
-  height: 66px;
-  margin-left: 14px;
-  border-radius: 20px;
+  margin: 0;
+  padding: 4px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(7, 18, 38, 0.72);
+  color: #d7e4f5;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+
+  &[data-focused="true"] {
+    box-shadow: 0 0 0 3px #ffe08a;
+  }
 }
 
-.icon svg,
-.iconOn svg {
-  width: 34px;
-  height: 34px;
-}
+.modeOption {
+  padding: 8px 18px;
+  border-radius: 999px;
 
-.icon {
-  color: #7f918a;
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.iconOn {
-  color: #1a0f06;
-  background: #ff9a45;
+  &[data-active="true"] {
+    background: #f2c14b;
+    color: #1c1406;
+  }
 }
 
 .clock {
   margin-left: 18px;
-  color: #9fb0a8;
+  color: #d5e2f2;
   font-size: 30px;
   font-weight: 600;
 }

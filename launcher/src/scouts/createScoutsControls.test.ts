@@ -5,7 +5,7 @@ import { createStore } from "../shared/state/createStore";
 
 import { createScoutsClient } from "./createScoutsClient";
 import { createScoutsControls, type ScoutsUiState } from "./createScoutsControls";
-import { tileKey } from "./navigation";
+import { SCOUTS_MODE_KEY, tileKey, trailKey } from "./navigation";
 import { SCOUTS_SEED_PINS, SCOUTS_SEED_PROGRESS } from "./seed";
 
 const PINS_TOKEN = "build-pins-token";
@@ -82,6 +82,9 @@ const harness = () => {
 test("arrows open a checklist and Back closes it without changing a requirement", () => {
   const { controls, tap, ui } = harness();
   controls.open();
+  expect(ui.getSnapshot().screen).toBe("trail");
+  controls.activate(SCOUTS_MODE_KEY);
+  expect(ui.getSnapshot()).toMatchObject({ screen: "board", selected: tileKey("14440047", "151") });
   const { KEY } = launcherConfig;
   press(controls, KEY.RIGHT);
   press(controls, KEY.RIGHT);
@@ -100,6 +103,46 @@ test("arrows open a checklist and Back closes it without changing a requirement"
   expect(ui.getSnapshot()).toMatchObject({ screen: "board", selected: tileKey("14440049", "118") });
   press(controls, KEY.BACK);
   expect(ui.getSnapshot().open).toBe(false);
+});
+
+test("the trail opens on the current adventure and Back returns to that waypoint", async () => {
+  const { advance, client, controls, tap, ui } = harness();
+  controls.open();
+  const { KEY } = launcherConfig;
+  expect(ui.getSnapshot()).toMatchObject({ screen: "trail", selected: trailKey("14440047", "151") });
+  press(controls, KEY.RIGHT);
+  expect(ui.getSnapshot()).toMatchObject({ originYouthIndex: 1, selected: trailKey("14440049", "118") });
+  tap(KEY.ENTER);
+  expect(ui.getSnapshot()).toMatchObject({ adventureId: "118", screen: "checklist", youthId: "14440049" });
+  tap(KEY.ENTER);
+  expect(ui.getSnapshot().screen).toBe("checklist");
+  press(controls, KEY.BACK);
+  expect(ui.getSnapshot()).toMatchObject({ screen: "trail", selected: trailKey("14440049", "118") });
+  press(controls, 13);
+  advance(600);
+  controls.keyup(13);
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(ui.getSnapshot().screen).toBe("trail");
+  expect(client.getSnapshot().pins.youth[1].adventureIds.includes("118")).toBe(false);
+});
+
+test("Up from the top of a trail reaches the mode toggle and OK returns to the cards", () => {
+  const { controls, tap, ui } = harness();
+  controls.open();
+  const { KEY } = launcherConfig;
+  for (let step = 0; step < 8; step += 1) {
+    press(controls, KEY.UP);
+  }
+  expect(ui.getSnapshot()).toMatchObject({ screen: "trail", selected: SCOUTS_MODE_KEY });
+  tap(KEY.ENTER);
+  expect(ui.getSnapshot()).toMatchObject({ screen: "board", selected: tileKey("14440047", "151") });
+  press(controls, KEY.UP);
+  expect(ui.getSnapshot().selected).toBe("all:14440047");
+  press(controls, KEY.UP);
+  expect(ui.getSnapshot().selected).toBe(SCOUTS_MODE_KEY);
+  press(controls, KEY.DOWN);
+  expect(ui.getSnapshot().selected).toBe("all:14440047");
 });
 
 test("a short OK opens an elective and holding OK pins it", async () => {
