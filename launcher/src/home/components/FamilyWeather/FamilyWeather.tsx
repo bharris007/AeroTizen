@@ -14,7 +14,7 @@ import { HomeControl } from "../HomeControl/HomeControl";
 
 import styles from "./FamilyWeather.module.css";
 
-// The Home pane shows five days and eight hours; the full-screen view shows them all.
+// The Home pane shows five days and eight hours. The full-screen view shows up to ten days.
 const PANE_DAYS = 5;
 const PANE_HOURS = 8;
 

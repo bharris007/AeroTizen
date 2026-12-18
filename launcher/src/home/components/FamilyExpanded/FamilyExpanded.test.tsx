@@ -75,7 +75,7 @@ function named(name: string) {
   return name;
 }
 
-const environment = (patch: Partial<HomeState>) => {
+const environment = (patch: Partial<HomeState>, nextForecast: FamilyForecastSnapshot = forecast) => {
   const env = createCardEnvironment("family-calendar");
   env.state.set({ ...env.state.getSnapshot(), page: "family", ...patch });
   const calendar: FamilyCalendarSnapshot = {
@@ -86,7 +86,7 @@ const environment = (patch: Partial<HomeState>) => {
   };
   return {
     ...env,
-    runtime: { ...env.runtime, familyCalendar: createStore(calendar), familyForecast: createStore(forecast) },
+    runtime: { ...env.runtime, familyCalendar: createStore(calendar), familyForecast: createStore(nextForecast) },
     status: { time: createStore(NOON) },
   } as unknown as typeof env;
 };
@@ -172,6 +172,23 @@ test("full-screen weather shows current conditions, details, hours and days", ()
   expect(screen.getByText("2-day forecast")).toBeDefined();
   expect(container.querySelectorAll("[data-family-days] [data-family-day]")).toHaveLength(2);
   expect(screen.getByText("Press Back to close")).toBeDefined();
+});
+
+test("full-screen weather fills ten days and dates a weekday the second time it appears", () => {
+  const days = Array.from({ length: 12 }, (_, index) => ({
+    code: 1,
+    dayOfMonth: 15 + index,
+    high: 50 + index,
+    low: 30,
+    weekday: (4 + index) % 7,
+  }));
+  const env = environment({ expanded: "weather" }, { ...forecast, days });
+  const { container } = renderWithEnglish(<FamilyExpanded env={env} timeFormat="12" unit="F" />);
+  const labels = [...container.querySelectorAll("[data-family-days] [data-family-day]")].map(
+    (row) => row.firstElementChild?.textContent,
+  );
+  expect(screen.getByText("10-day forecast")).toBeDefined();
+  expect(labels).toEqual(["Today", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu 22", "Fri 23", "Sat 24"]);
 });
 
 test("full-screen calendar shows day columns for the span with a now line on today", () => {

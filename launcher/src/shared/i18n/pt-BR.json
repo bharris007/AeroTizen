@@ -32,6 +32,7 @@
   "family.day4": "qui",
   "family.day5": "sex",
   "family.day6": "sáb",
+  "family.dayAndDate": "{{day}} {{date}}",
   "family.hour24": "{{hour}}:00",
   "family.hourAm": "{{hour}} AM",
   "family.hourPm": "{{hour}} PM",

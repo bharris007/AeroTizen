@@ -65,9 +65,31 @@ test("parses the five-day strip and today's sunrise and sunset", () => {
   expect(reading?.sunriseMinute).toBe(7 * 60 + 5);
   expect(reading?.sunsetMinute).toBe(16 * 60 + 55);
   expect(reading?.days).toEqual([
-    { code: 3, high: 61, low: 40, weekday: 4 },
-    { code: 61, high: 55, low: 38, weekday: 5 },
+    { code: 3, dayOfMonth: 15, high: 61, low: 40, weekday: 4 },
+    { code: 61, dayOfMonth: 16, high: 55, low: 38, weekday: 5 },
   ]);
+});
+
+test("keeps ten days from today and drops a row from yesterday", () => {
+  const dates = Array.from({ length: 11 }, (_, index) => "2026-01-" + String(14 + index).padStart(2, "0"));
+  const reading = parseFamilyForecast(
+    {
+      current: { temperature_2m: 60, weather_code: 3 },
+      daily: {
+        temperature_2m_max: dates.map((_, index) => 50 + index),
+        temperature_2m_min: dates.map((_, index) => 30 + index),
+        time: dates,
+        weather_code: dates.map(() => 1),
+      },
+    },
+    LATE_EVENING,
+    "America/Chicago",
+  );
+
+  expect(reading?.days).toHaveLength(10);
+  expect(reading?.days[0]).toMatchObject({ dayOfMonth: 15, weekday: 4 });
+  expect(reading?.days[9]).toMatchObject({ dayOfMonth: 24, weekday: 6 });
+  expect(reading?.days.map((day) => day.dayOfMonth)).toEqual([15, 16, 17, 18, 19, 20, 21, 22, 23, 24]);
 });
 
 test("leaves days and sun times empty when the daily block lacks them", () => {

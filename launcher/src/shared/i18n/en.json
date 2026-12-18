@@ -32,6 +32,7 @@
   "family.day4": "Thu",
   "family.day5": "Fri",
   "family.day6": "Sat",
+  "family.dayAndDate": "{{day}} {{date}}",
   "family.hour24": "{{hour}}:00",
   "family.hourAm": "{{hour}} AM",
   "family.hourPm": "{{hour}} PM",

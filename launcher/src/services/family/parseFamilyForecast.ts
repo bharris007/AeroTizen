@@ -145,8 +145,10 @@ const parseDays = (daily: Record<string, unknown> | null, today: number): Parsed
     if (dayNumber(Number(match[1]), Number(match[2]), Number(match[3])) < today) {
       continue;
     }
-    const weekday = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))).getUTCDay();
-    days.push(Object.freeze(withPrecipitation({ code, high, low, weekday }, chances[index])));
+    const monthDay = Number(match[3]);
+    const weekday = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, monthDay)).getUTCDay();
+    const dated = monthDay >= 1 && monthDay <= 31 ? { dayOfMonth: monthDay } : {};
+    days.push(Object.freeze(withPrecipitation({ code, ...dated, high, low, weekday }, chances[index])));
   }
   return { days: Object.freeze(days), todayIndex };
 };
@@ -281,7 +283,9 @@ export const familyForecastSignature = (
     status === "ready" ? reading.high : null,
     status === "ready" ? reading.low : null,
     status === "ready" ? reading.hours.map((hour) => [hour.hour, hour.temperature, hour.code, hour.precipitation]) : [],
-    status === "ready" ? reading.days.map((day) => [day.weekday, day.high, day.low, day.code, day.precipitation]) : [],
+    status === "ready"
+      ? reading.days.map((day) => [day.weekday, day.dayOfMonth, day.high, day.low, day.code, day.precipitation])
+      : [],
     status === "ready" ? reading.conditions : null,
     status === "ready" ? [reading.sunriseMinute, reading.sunsetMinute] : [],
   ]);

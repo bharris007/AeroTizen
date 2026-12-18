@@ -10,6 +10,9 @@ export interface FamilyHour {
 
 export interface FamilyDay {
   readonly code: number;
+  // Day of the month (1–31) from the forecast's own calendar date.
+  // The full-screen view uses it when a weekday name would repeat past the first week.
+  readonly dayOfMonth?: number;
   readonly high: number;
   readonly low: number;
   // Highest chance of precipitation in percent, when the forecast has it.

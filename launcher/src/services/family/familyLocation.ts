@@ -3,7 +3,8 @@ import type { TemperatureUnit, WeatherLocation } from "../../contracts/preferenc
 export const FRANKLIN_LATITUDE = 35.9251;
 export const FRANKLIN_LONGITUDE = -86.8689;
 export const FRANKLIN_TIME_ZONE = "America/Chicago";
-const FORECAST_DAYS = 7;
+// Today plus the following days on the full-screen forecast.
+const FORECAST_DAYS = 10;
 const OPEN_METEO_FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
 const FRANKLIN_LABEL = "Franklin, TN";

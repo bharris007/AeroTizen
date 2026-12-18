@@ -40,14 +40,14 @@
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
+  justify-content: space-between;
   min-width: 0;
+  min-height: 0;
 }
 
 .hero {
   display: flex;
-  flex: 1 1 auto;
   flex-direction: column;
-  justify-content: center;
 }
 
 .location {
@@ -178,13 +178,30 @@
   font-weight: 500;
 }
 
+.screen[data-passive="true"] .layout {
+  height: calc(100% - 56px);
+}
+
 .week {
+  display: flex;
   flex: 0 0 640px;
-  align-self: center;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   -webkit-margin-start: 48px;
 }
 
+/* The live-radar button sits in the top-right corner of the expanded view. */
+.screen:not([data-passive="true"]) .week {
+  -webkit-margin-end: 56px;
+}
+
 .days {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -192,8 +209,9 @@
 
 .day {
   display: flex;
+  flex: 1 1 0%;
   align-items: center;
-  padding: 10px 0;
+  min-height: 0;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
   font-size: 28px;
 
@@ -207,7 +225,7 @@
 }
 
 .dayName {
-  flex: 0 0 120px;
+  flex: 0 0 148px;
 }
 
 .dayChance {
