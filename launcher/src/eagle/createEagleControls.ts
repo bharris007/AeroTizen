@@ -8,7 +8,9 @@ import { createStore, type Store } from "../shared/state/createStore";
 //   show    unmute and be on screen now, always at the live edge
 //   sleep   stop and free the stream
 export const EAGLE_PAGE_ORIGIN = "https://dadtube.vercel.app";
-export const EAGLE_PAGE_URL = EAGLE_PAGE_ORIGIN + "/eagle?v=4";
+// The TV caches this address. Bump the query when the host page changes so the
+// next launcher build loads the new player instead of a stored copy.
+export const EAGLE_PAGE_URL = EAGLE_PAGE_ORIGIN + "/eagle?v=5";
 
 export type EagleCommand = "prime" | "show" | "sleep" | "unprime";
 
