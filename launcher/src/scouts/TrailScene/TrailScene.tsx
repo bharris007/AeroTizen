@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from "preact/hooks";
+
 import type { Translate } from "../../shared/i18n/createTranslations";
 import { type TrailBand, trailPercent, type TrailWaypoint, type YouthTrail } from "../trail";
 import {
@@ -9,6 +11,7 @@ import {
   pointList,
   trailStroke,
 } from "../trailGeometry";
+import { placeWaypointLabel } from "../waypointLabel";
 
 import { SummitEmblem } from "./SummitEmblem";
 import styles from "./TrailScene.module.css";
@@ -43,6 +46,43 @@ const accessibleName = (waypoint: TrailWaypoint, t: Translate) => {
   return waypoint.name + ", " + status;
 };
 
+const LABEL_GAP_PX = { pane: 14, panorama: 18 } as const;
+
+const anchorWaypointLabels = (scene: HTMLElement, variant: "pane" | "panorama") => {
+  const sceneBox = scene.getBoundingClientRect();
+  if (sceneBox.width <= 0 || sceneBox.height <= 0) {
+    return;
+  }
+  const gapPx = LABEL_GAP_PX[variant];
+  for (const marker of scene.querySelectorAll("[data-trail-marker]")) {
+    if (!(marker instanceof HTMLElement)) {
+      continue;
+    }
+    const adventureId = marker.getAttribute("data-trail-marker");
+    const label = adventureId ? scene.querySelector('[data-trail-waypoint="' + adventureId + '"]') : null;
+    if (!(label instanceof HTMLElement)) {
+      continue;
+    }
+    const markerBox = marker.getBoundingClientRect();
+    const labelBox = label.getBoundingClientRect();
+    const placed = placeWaypointLabel({
+      gapPx,
+      label: { width: labelBox.width, height: labelBox.height },
+      marker: {
+        centerX: markerBox.left + markerBox.width / 2 - sceneBox.left,
+        centerY: markerBox.top + markerBox.height / 2 - sceneBox.top,
+        radius: Math.max(markerBox.width, markerBox.height) / 2,
+      },
+      sceneHeight: sceneBox.height,
+      sceneWidth: sceneBox.width,
+    });
+    label.style.left = placed.left + "px";
+    label.style.top = placed.top + "px";
+    label.style.marginLeft = "0";
+    label.dataset.labelSide = placed.side;
+  }
+};
+
 export const TrailScene = ({
   focusedKey,
   onActivate,
@@ -56,9 +96,15 @@ export const TrailScene = ({
   trail: YouthTrail;
   variant: "pane" | "panorama";
 }) => {
+  const sceneRef = useRef<HTMLDivElement>(null);
   const curve = variant === "panorama" ? PANORAMA_CURVE : PANE_CURVE;
   const summit = variant === "panorama" ? PANORAMA_SUMMIT : PANE_SUMMIT;
   const points = placeWaypoints(curve, trail.waypoints.length);
+  useLayoutEffect(() => {
+    if (sceneRef.current) {
+      anchorWaypointLabels(sceneRef.current, variant);
+    }
+  }, [trail, variant]);
   const stroke = trailStroke(
     curve,
     trail.waypoints.map((waypoint) => waypoint.band),
@@ -74,6 +120,7 @@ export const TrailScene = ({
       data-trail-variant={variant}
       data-rest-adventure={restAdventure ?? ""}
       data-youth={trail.youthId}
+      ref={sceneRef}
     >
       <img class={styles.photo} src={TRAIL_ART[variant]} alt="" />
       {variant === "pane" ? <div class={styles.vignette} /> : null}

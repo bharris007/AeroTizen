@@ -86,8 +86,8 @@ test("the trail shows both scouts, parks each hiker, and opens the focused adven
   expect(huck?.querySelector("[data-hiker]")?.getAttribute("data-adventure")).toBe("151");
   expect(view.container.querySelector('[data-trail-pane="14440047"]')?.getAttribute("data-focused")).toBe("true");
   expect(view.container.querySelector("[data-trail-waypoint][data-focused='true']")).toBeNull();
-  expect(huck?.querySelector('[data-summit="arrow-of-light"]')).toBeTruthy();
-  expect(view.container.querySelector('[data-summit="bear"]')).toBeTruthy();
+  expect(huck?.querySelector('[data-summit="arrow-of-light"]')?.getAttribute("viewBox")).toBe("0 0 120 120");
+  expect(view.container.querySelector('[data-summit="bear"]')?.getAttribute("viewBox")).toBe("0 0 120 120");
   expect(view.container.querySelector("[data-scouts-mode]")?.getAttribute("data-scouts-mode")).toBe("trail");
   expect(view.container.textContent).toContain("exit");
   expect(view.container.textContent).not.toContain("pin / unpin");

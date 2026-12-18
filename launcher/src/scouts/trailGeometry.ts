@@ -37,6 +37,10 @@ export const PANORAMA_CURVE: readonly TrailPoint[] = [
 // Waypoints stay off the exact foot and the summit crest, which holds the rank emblem.
 const WAYPOINT_START = 0.08;
 const WAYPOINT_END = 0.8;
+const WAYPOINT_SPREAD_LIMIT = 0.92;
+const WAYPOINT_SPREAD_STEP = 0.004;
+// Scene-percent gap that keeps 22–26px trail labels from colliding on a 1920×1080 TV.
+export const MIN_WAYPOINT_Y_GAP = 5.6;
 const SAMPLE_COUNT = 48;
 
 export interface TrailStroke {
@@ -92,10 +96,31 @@ export const waypointDistances = (total: number, count: number): readonly number
   return distances;
 };
 
-export const placeWaypoints = (curve: readonly TrailPoint[], count: number): readonly TrailPoint[] => {
+// Curve-length spacing bunches waypoints where the painted path runs sideways. Push later
+// markers uphill until neighbouring labels have room, without leaving the trail.
+export const spreadWaypointDistances = (curve: readonly TrailPoint[], count: number): readonly number[] => {
   const total = curveLength(curve);
-  return waypointDistances(total, count).map((distance) => pointOnCurve(curve, distance));
+  const distances = [...waypointDistances(total, count)];
+  if (distances.length < 2 || total <= 0) {
+    return distances;
+  }
+  const limit = total * WAYPOINT_SPREAD_LIMIT;
+  const step = Math.max(total * WAYPOINT_SPREAD_STEP, 0.05);
+  for (let index = 1; index < distances.length; index += 1) {
+    const previous = pointOnCurve(curve, distances[index - 1] ?? 0);
+    let distance = distances[index] ?? previous.y;
+    let point = pointOnCurve(curve, distance);
+    while (previous.y - point.y < MIN_WAYPOINT_Y_GAP && distance < limit) {
+      distance = Math.min(limit, distance + step);
+      point = pointOnCurve(curve, distance);
+    }
+    distances[index] = distance;
+  }
+  return distances;
 };
+
+export const placeWaypoints = (curve: readonly TrailPoint[], count: number): readonly TrailPoint[] =>
+  spreadWaypointDistances(curve, count).map((distance) => pointOnCurve(curve, distance));
 
 const sampleCurve = (curve: readonly TrailPoint[], total: number) => {
   const samples: { distance: number; point: TrailPoint }[] = [];
@@ -110,7 +135,7 @@ const sampleCurve = (curve: readonly TrailPoint[], total: number) => {
 // one, and a dashed blue line takes whatever is left up to the summit.
 export const trailStroke = (curve: readonly TrailPoint[], bands: readonly TrailBand[]): TrailStroke => {
   const total = curveLength(curve);
-  const distances = waypointDistances(total, bands.length);
+  const distances = spreadWaypointDistances(curve, bands.length);
   let completeEnd = -1;
   let progressEnd = -1;
   let allComplete = bands.length > 0;
