@@ -7,10 +7,13 @@ import { AdventureChecklist } from "../AdventureChecklist/AdventureChecklist";
 import type { ScoutsClient } from "../createScoutsClient";
 import type { ScoutsControls, ScoutsUiState } from "../createScoutsControls";
 import { ElectivesBoard } from "../ElectivesBoard/ElectivesBoard";
+import { SCOUTS_MODE_KEY } from "../navigation";
 import { NightSky } from "../NightSky/NightSky";
 import { boardModel, checklistModel, electiveItems, formatSynced } from "../progress";
 import { revealFocused } from "../revealFocused";
 import { SourceEditor } from "../SourceEditor/SourceEditor";
+import { trailModel } from "../trail";
+import { TrailBoard } from "../TrailBoard/TrailBoard";
 import { YouthColumn } from "../YouthColumn/YouthColumn";
 
 import styles from "./ScoutsView.module.css";
@@ -65,6 +68,7 @@ export const ScoutsView = ({
     screen.screen === "electives" && screen.youthId ? electiveItems(data.progress, data.pins, screen.youthId) : [];
   const synced = formatSynced(data.progress.syncedAt, language, Date.now());
   const subtitle = checklist === null ? translate("scouts.pack") : checklist.firstName + " · " + checklist.rankName;
+  const browsing = screen.screen === "board" || screen.screen === "trail";
   return (
     <div
       id="scouts"
@@ -77,22 +81,35 @@ export const ScoutsView = ({
       <div class={styles.top}>
         <h1 class={styles.title}>{translate("scouts.title")}</h1>
         <p class={styles.sub}>{subtitle}</p>
-        <div class={styles.icons} aria-hidden="true">
-          <span class={styles.icon}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
-              <path d="M12 3 7.2 9h3.2L6 15h3l-4 6h14l-4-6h3l-4.4-6H16z" />
-              <path d="m12 2 .7 1.4 1.6.2-1.2 1 .4 1.6L12 5.4 10.5 6.2l.4-1.6-1.2-1 1.6-.2z" />
-            </svg>
-          </span>
-          <span class={styles.iconOn}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
-              <path d="M12 3 3 20h18L12 3Z" />
-              <path d="M12 10 8.2 20M12 10 15.8 20" />
-            </svg>
-          </span>
+        <div class={styles.icons}>
+          {browsing && !passive ? (
+            <button
+              type="button"
+              class={styles.mode}
+              data-scouts-mode={screen.screen === "trail" ? "trail" : "cards"}
+              data-focused={screen.selected === SCOUTS_MODE_KEY ? "true" : undefined}
+              aria-label={translate("scouts.modeToggle")}
+              onClick={() => controls.activate(SCOUTS_MODE_KEY)}
+            >
+              <span class={styles.modeOption} data-active={screen.screen === "board" ? "true" : "false"}>
+                {translate("scouts.modeCards")}
+              </span>
+              <span class={styles.modeOption} data-active={screen.screen === "trail" ? "true" : "false"}>
+                {translate("scouts.modeTrail")}
+              </span>
+            </button>
+          ) : null}
           <span class={styles.clock}>{clockLabel(language)}</span>
         </div>
       </div>
+      {screen.screen === "trail" && (
+        <TrailBoard
+          focusedKey={screen.selected}
+          onActivate={controls.activate}
+          t={translate}
+          trails={trailModel(data.progress, data.pins)}
+        />
+      )}
       {screen.screen === "board" && (
         <div class={styles.columns} ref={board}>
           {columns.map((column) => (
@@ -131,11 +148,11 @@ export const ScoutsView = ({
       <div class={styles.foot}>
         <div
           class={styles.sync}
-          role={screen.screen === "board" && !passive ? "button" : undefined}
+          role={browsing && !passive ? "button" : undefined}
           data-scouts-sync={data.progress.syncStatus}
           data-offline={data.offline ? "true" : "false"}
-          data-focused={screen.screen === "board" && screen.selected === "source" ? "true" : undefined}
-          onClick={screen.screen === "board" && !passive ? () => controls.activate("source") : undefined}
+          data-focused={browsing && screen.selected === "source" ? "true" : undefined}
+          onClick={browsing && !passive ? () => controls.activate("source") : undefined}
         >
           <span class={styles.dot} aria-hidden="true" />
           <span>

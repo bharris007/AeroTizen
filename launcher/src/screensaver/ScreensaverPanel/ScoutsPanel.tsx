@@ -1,29 +1,41 @@
 import { useEffect } from "preact/hooks";
 
 import type { ScoutsClient } from "../../scouts/createScoutsClient";
-import type { ScoutsUiState } from "../../scouts/createScoutsControls";
-import { ScoutsView } from "../../scouts/ScoutsView/ScoutsView";
+import { trailModel } from "../../scouts/trail";
+import { TrailScene } from "../../scouts/TrailScene/TrailScene";
+import { useStore } from "../../shared/hooks/useStore";
 import type { Translate } from "../../shared/i18n/createTranslations";
-import { createStore } from "../../shared/state/createStore";
 
-// The pack board, always open and with nothing focused: it is looked at, never driven.
-const BOARD = createStore<ScoutsUiState>({
-  adventureId: null,
-  draftAddress: "",
-  draftToken: "",
-  open: true,
-  originYouthIndex: 0,
-  returnKey: "",
-  screen: "board",
-  selected: "",
-  youthId: null,
-});
-const NO_CONTROLS = { activate() {}, setDraft() {} };
+import styles from "./ScoutsPanel.module.css";
 
-export const ScoutsPanel = ({ client, translate }: { client: ScoutsClient; translate: Translate }) => {
-  // The board is kept fresh by Scouts itself only while it is open, so catch up once as it comes round.
+const clockLabel = (language: string) =>
+  new Intl.DateTimeFormat(language, { hour: "numeric", minute: "2-digit" }).format(new Date());
+
+export const ScoutsPanel = ({
+  client,
+  translate,
+  youthIndex,
+}: {
+  client: ScoutsClient;
+  translate: Translate;
+  youthIndex: number;
+}) => {
   useEffect(() => {
     void client.refresh();
   }, [client]);
-  return <ScoutsView client={client} controls={NO_CONTROLS} passive translate={translate} ui={BOARD} />;
+  const data = useStore(client);
+  const trails = trailModel(data.progress, data.pins);
+  const trail = trails[youthIndex] ?? trails[trails.length - 1] ?? null;
+  const language = document.documentElement.lang || "en";
+  return (
+    <div class={styles.slide} data-scouts-trail data-youth={trail?.youthId ?? ""} data-youth-index={youthIndex}>
+      {trail ? <TrailScene focusedKey={null} t={translate} trail={trail} variant="panorama" /> : null}
+      <div class={styles.top}>
+        <p class={styles.title}>{translate("scouts.title")}</p>
+        <p class={styles.pack}>{translate("scouts.pack")}</p>
+        <p class={styles.clock}>{clockLabel(language)}</p>
+      </div>
+      {trail ? null : <p class={styles.empty}>{translate("scouts.notSynced")}</p>}
+    </div>
+  );
 };

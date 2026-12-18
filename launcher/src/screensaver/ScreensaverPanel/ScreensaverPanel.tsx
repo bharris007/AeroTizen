@@ -2,7 +2,7 @@ import type { LauncherRuntime } from "../../platform/tizen/launcherRuntime";
 import type { ScoutsClient } from "../../scouts/createScoutsClient";
 import type { Translations } from "../../shared/i18n/createTranslations";
 import type { Translate } from "../../shared/i18n/createTranslations";
-import type { ScreensaverPanel as PanelName } from "../createScreensaverControls";
+import { scoutsSlideIndex, type ScreensaverPanel as PanelName } from "../createScreensaverControls";
 
 import { CalendarPanel } from "./CalendarPanel";
 import { ChristmasPanel } from "./ChristmasPanel";
@@ -24,6 +24,10 @@ export interface ScreensaverEnvironment {
 }
 
 export const ScreensaverPanel = ({ environment, panel }: { environment: ScreensaverEnvironment; panel: PanelName }) => {
+  const scoutsIndex = scoutsSlideIndex(panel);
+  if (scoutsIndex !== null) {
+    return <ScoutsPanel client={environment.scouts} translate={environment.translate} youthIndex={scoutsIndex} />;
+  }
   switch (panel) {
     case "weather":
       return <WeatherPanel runtime={environment.runtime} />;
@@ -31,9 +35,9 @@ export const ScreensaverPanel = ({ environment, panel }: { environment: Screensa
       return <CalendarPanel runtime={environment.runtime} />;
     case "christmas":
       return <ChristmasPanel runtime={environment.runtime} translate={environment.translate} />;
-    case "scouts":
-      return <ScoutsPanel client={environment.scouts} translate={environment.translate} />;
     case "radar":
       return <RadarPanel runtime={environment.runtime} />;
+    default:
+      return null;
   }
 };

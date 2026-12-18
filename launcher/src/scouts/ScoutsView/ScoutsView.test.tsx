@@ -1,4 +1,4 @@
-import { act } from "@testing-library/preact";
+import { act, fireEvent } from "@testing-library/preact";
 import { expect, test, vi } from "vitest";
 
 import { createTranslations } from "../../shared/i18n/createTranslations";
@@ -6,7 +6,9 @@ import { createStore } from "../../shared/state/createStore";
 import { renderWithEnglish } from "../../test/renderWithEnglish";
 import type { ScoutsClientSnapshot } from "../createScoutsClient";
 import type { ScoutsControls, ScoutsUiState } from "../createScoutsControls";
+import { trailKey } from "../navigation";
 import { SCOUTS_SEED_PINS, SCOUTS_SEED_PROGRESS } from "../seed";
+import { TRAIL_ART } from "../TrailScene/TrailScene";
 
 import { ScoutsView } from "./ScoutsView";
 
@@ -48,7 +50,7 @@ const renderScouts = (screen: ScoutsUiState["screen"], extra: Partial<ScoutsUiSt
       ui={ui}
     />,
   );
-  return { controls, data, view };
+  return { controls, data, ui, view };
 };
 
 test("the board shows both scouts, their ranks and the pinned electives", () => {
@@ -67,6 +69,35 @@ test("the board shows both scouts, their ranks and the pinned electives", () => 
   expect(text).toContain("Pack 290");
   expect(text).not.toContain("+ Add elective");
   expect(view.getAllByRole("button", { name: "+ Add elective" })).toHaveLength(2);
+});
+
+test("the trail shows both scouts, moves the hiker to the focused adventure, and opens it", async () => {
+  const { controls, ui, view } = renderScouts("trail", { selected: trailKey("14440047", "151") });
+  expect(view.container.querySelector("[data-scouts-screen]")?.getAttribute("data-scouts-screen")).toBe("trail");
+  expect(view.getByRole("heading", { name: "Huck" })).toBeTruthy();
+  expect(view.getByRole("heading", { name: "Jonah" })).toBeTruthy();
+  const huck = view.container.querySelector('[data-trail-variant="pane"][data-youth="14440047"]');
+  const names = [...(huck?.querySelectorAll("[data-trail-waypoint]") ?? [])].map((node) =>
+    node.getAttribute("data-adventure"),
+  );
+  expect(names).toEqual(["64", "aol-citizenship", "160", "151", "162", "154", "aol-first-aid", "aol-duty-to-god"]);
+  expect(new Set(names).size).toBe(names.length);
+  expect(huck?.querySelector("[data-hiker]")?.getAttribute("data-adventure")).toBe("151");
+  expect(huck?.querySelector('[data-summit="arrow-of-light"]')).toBeTruthy();
+  expect(view.container.querySelector('[data-summit="bear"]')).toBeTruthy();
+  expect(view.container.querySelector("[data-scouts-mode]")?.getAttribute("data-scouts-mode")).toBe("trail");
+  const photos = [...view.container.querySelectorAll("img")].map((image) => image.getAttribute("src"));
+  expect(photos.filter((src) => src === TRAIL_ART.pane)).toHaveLength(2);
+  expect(photos.filter((src) => src === TRAIL_ART.hiker)).toHaveLength(2);
+
+  await act(() => {
+    ui.set({ ...ui.getSnapshot(), selected: trailKey("14440047", "aol-duty-to-god") });
+  });
+  expect(huck?.querySelector("[data-hiker]")?.getAttribute("data-adventure")).toBe("aol-duty-to-god");
+  expect(huck?.querySelector('[data-trail-waypoint="aol-duty-to-god"]')?.getAttribute("data-focused")).toBe("true");
+  const duty = view.getByRole("button", { name: /Duty to God/ });
+  fireEvent.click(duty);
+  expect(controls.activate).toHaveBeenCalledWith(trailKey("14440047", "aol-duty-to-god"));
 });
 
 test("a checklist shows the requirement text and a hidden adventure stays a placeholder", () => {

@@ -1,4 +1,5 @@
 export const ELECTIVE_COLUMNS = 4;
+export const SCOUTS_MODE_KEY = "scouts-mode";
 export const SOURCE_ADDRESS_KEY = "source-address";
 export const SOURCE_KEY = "source";
 export const SOURCE_TOKEN_KEY = "source-token";
@@ -18,9 +19,15 @@ export interface BoardColumn {
   readonly youthId: string;
 }
 
+export interface TrailColumn {
+  readonly keys: readonly string[];
+  readonly youthId: string;
+}
+
 export type GridDirection = "down" | "left" | "right" | "up";
 
 export const tileKey = (youthId: string, adventureId: string) => "tile:" + youthId + ":" + adventureId;
+export const trailKey = (youthId: string, adventureId: string) => "trail:" + youthId + ":" + adventureId;
 export const allElectivesKey = (youthId: string) => "all:" + youthId;
 export const electiveKey = (youthId: string, adventureId: string) => "elective:" + youthId + ":" + adventureId;
 export const requirementKey = (index: number) => "requirement:" + String(index);
@@ -38,6 +45,7 @@ const splitKey = (prefix: string, key: string) => {
 };
 
 export const parseTileKey = (key: string) => splitKey("tile:", key);
+export const parseTrailKey = (key: string) => splitKey("trail:", key);
 export const parseElectiveKey = (key: string) => splitKey("elective:", key);
 export const parseAllKey = (key: string) => (key.startsWith("all:") && key.length > 4 ? key.slice(4) : null);
 
@@ -157,6 +165,70 @@ export const moveGrid = (keys: readonly string[], selected: string, direction: G
   }
   const nextIndex = Math.min(keys.length - 1, nextRow * columns + column);
   return keys[nextIndex];
+};
+
+const clampIndex = (index: number, length: number) => Math.min(Math.max(index, 0), length - 1);
+
+// Up climbs toward the summit, then the Cards/Trail toggle. Down walks back to the
+// sync row. Left and right change which scout's trail has the remote, keeping altitude.
+export const moveTrail = (
+  columns: readonly TrailColumn[],
+  selected: string,
+  direction: GridDirection,
+  originYouthIndex: number,
+): { readonly originYouthIndex: number; readonly selected: string } => {
+  if (columns.length === 0) {
+    return { originYouthIndex, selected };
+  }
+  const origin = clampIndex(originYouthIndex, columns.length);
+  if (selected === SCOUTS_MODE_KEY) {
+    if (direction !== "down") {
+      return { originYouthIndex: origin, selected };
+    }
+    const top = columns[origin].keys[columns[origin].keys.length - 1];
+    return { originYouthIndex: origin, selected: top ?? SOURCE_KEY };
+  }
+  if (selected === SOURCE_KEY) {
+    if (direction !== "up") {
+      return { originYouthIndex: origin, selected };
+    }
+    return { originYouthIndex: origin, selected: columns[origin].keys[0] ?? SCOUTS_MODE_KEY };
+  }
+  let youthIndex = -1;
+  let index = -1;
+  for (let columnIndex = 0; columnIndex < columns.length; columnIndex += 1) {
+    const found = columns[columnIndex].keys.indexOf(selected);
+    if (found >= 0) {
+      youthIndex = columnIndex;
+      index = found;
+      break;
+    }
+  }
+  if (youthIndex < 0) {
+    return { originYouthIndex: origin, selected: columns[origin].keys[0] ?? SCOUTS_MODE_KEY };
+  }
+  const keys = columns[youthIndex].keys;
+  if (direction === "up") {
+    if (index >= keys.length - 1) {
+      return { originYouthIndex: youthIndex, selected: SCOUTS_MODE_KEY };
+    }
+    return { originYouthIndex: youthIndex, selected: keys[index + 1] };
+  }
+  if (direction === "down") {
+    if (index <= 0) {
+      return { originYouthIndex: youthIndex, selected: SOURCE_KEY };
+    }
+    return { originYouthIndex: youthIndex, selected: keys[index - 1] };
+  }
+  const nextYouth = youthIndex + (direction === "left" ? -1 : 1);
+  if (nextYouth < 0 || nextYouth >= columns.length) {
+    return { originYouthIndex: youthIndex, selected };
+  }
+  const nextKeys = columns[nextYouth].keys;
+  if (nextKeys.length === 0) {
+    return { originYouthIndex: nextYouth, selected: SCOUTS_MODE_KEY };
+  }
+  return { originYouthIndex: nextYouth, selected: nextKeys[Math.min(index, nextKeys.length - 1)] };
 };
 
 export const moveList = (keys: readonly string[], selected: string, direction: "down" | "up") => {

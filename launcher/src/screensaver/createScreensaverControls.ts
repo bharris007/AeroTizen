@@ -3,7 +3,62 @@ import { createStore, type Store } from "../shared/state/createStore";
 
 import { isScreensaverEnabled, SCREENSAVER_PANELS, type ScreensaverOptions } from "./screensaverSettings";
 
-export type ScreensaverPanel = ScreensaverPanelId;
+export type ScreensaverPanel = ScreensaverPanelId | `scouts-${number}`;
+
+const SCOUTS_SLIDE = /^scouts-(\d+)$/;
+
+export const scoutsSlideIndex = (slide: string): number | null => {
+  if (slide === "scouts") {
+    return 0;
+  }
+  const match = SCOUTS_SLIDE.exec(slide);
+  return match ? Number(match[1]) : null;
+};
+
+// One full-screen trail slide per scout. A single scout keeps the plain "scouts" id.
+export const expandScreensaverSlides = (
+  panels: readonly ScreensaverPanelId[],
+  scoutsCount: number,
+): readonly ScreensaverPanel[] => {
+  const count = Math.max(1, Math.floor(scoutsCount));
+  const slides: ScreensaverPanel[] = [];
+  for (const panel of panels) {
+    if (panel !== "scouts") {
+      slides.push(panel);
+      continue;
+    }
+    if (count === 1) {
+      slides.push("scouts");
+      continue;
+    }
+    for (let index = 0; index < count; index += 1) {
+      slides.push(`scouts-${index}`);
+    }
+  }
+  return slides;
+};
+
+export const nextExpandedSlide = (current: ScreensaverPanel, slides: readonly ScreensaverPanel[]): ScreensaverPanel => {
+  if (slides.length === 0) {
+    return current;
+  }
+  const index = slides.indexOf(current);
+  if (index >= 0) {
+    return slides[(index + 1) % slides.length];
+  }
+  const family: ScreensaverPanelId = scoutsSlideIndex(current) !== null ? "scouts" : (current as ScreensaverPanelId);
+  const start = SCREENSAVER_PANELS.indexOf(family);
+  for (let offset = 1; offset <= SCREENSAVER_PANELS.length; offset += 1) {
+    const candidate = SCREENSAVER_PANELS[(Math.max(start, 0) + offset) % SCREENSAVER_PANELS.length];
+    const match = slides.find(
+      (slide) => slide === candidate || (candidate === "scouts" && scoutsSlideIndex(slide) !== null),
+    );
+    if (match) {
+      return match;
+    }
+  }
+  return slides[0];
+};
 
 // How long each panel stays up before the next one fades in. How long to wait before the
 // screensaver starts, and which panels it shows, are Settings (see screensaverSettings.ts).
@@ -76,9 +131,9 @@ const OFF: ScreensaverState = { blending: false, current: SCREENSAVER_PANELS[0],
 
 // The next enabled panel after this one, wrapping round; the same panel when it is the only one.
 export const nextScreensaverPanel = (
-  panel: ScreensaverPanel,
-  enabled: readonly ScreensaverPanel[] = SCREENSAVER_PANELS,
-): ScreensaverPanel => {
+  panel: ScreensaverPanelId,
+  enabled: readonly ScreensaverPanelId[] = SCREENSAVER_PANELS,
+): ScreensaverPanelId => {
   const start = SCREENSAVER_PANELS.indexOf(panel);
   for (let offset = 1; offset <= SCREENSAVER_PANELS.length; offset++) {
     const candidate = SCREENSAVER_PANELS[(start + offset) % SCREENSAVER_PANELS.length];
@@ -93,6 +148,7 @@ export const createScreensaverControls = ({
   isBlocked,
   now,
   options,
+  scoutsSlideCount = () => 1,
   timers,
   timings,
 }: {
@@ -101,6 +157,8 @@ export const createScreensaverControls = ({
   now(): number;
   /** Read on every decision, so Settings changes apply without a restart. */
   options(): ScreensaverOptions;
+  /** How many trail slides the Scouts panel splits into. Read when the next slide is chosen. */
+  scoutsSlideCount?: () => number;
   timers: ScreensaverTimers;
   timings: ScreensaverTimings;
 }): ScreensaverControls => {
@@ -165,7 +223,7 @@ export const createScreensaverControls = ({
         return;
       }
       const shown = state.getSnapshot().current;
-      const next = nextScreensaverPanel(shown, current.panels);
+      const next = nextExpandedSlide(shown, expandScreensaverSlides(current.panels, scoutsSlideCount()));
       if (next === shown) {
         // Only one panel is chosen: it simply stays.
         planNextPanel();
@@ -183,7 +241,8 @@ export const createScreensaverControls = ({
   };
   const start = (current: ScreensaverOptions) => {
     // The first panel is the first chosen one, in rotation order.
-    state.set({ ...OFF, current: current.panels[0], phase: "on" });
+    const first = expandScreensaverSlides(current.panels, scoutsSlideCount())[0] ?? SCREENSAVER_PANELS[0];
+    state.set({ ...OFF, current: first, phase: "on" });
     planNextPanel();
   };
   const wake = () => {
