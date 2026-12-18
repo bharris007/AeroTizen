@@ -1,6 +1,7 @@
 import type { ScreensaverPanelId } from "../contracts/preferences";
 import { createStore, type Store } from "../shared/state/createStore";
 
+import { isInQuietTime, msUntilNextHour } from "./quietTime";
 import { isScreensaverEnabled, SCREENSAVER_PANELS, type ScreensaverOptions } from "./screensaverSettings";
 
 export type ScreensaverPanel = ScreensaverPanelId | `scouts-${number}`;
@@ -166,8 +167,10 @@ export const createScreensaverControls = ({
   let idleTimer: number | undefined;
   let stepTimer: number | undefined;
   let exitTimer: number | undefined;
+  let quietTimer: number | undefined;
   let lastActivity = now();
   let disposed = false;
+  const quietNow = () => isInQuietTime(options().quietTimes ?? [], new Date(now()));
 
   const clearTimer = (id: number | undefined) => {
     if (id !== undefined) {
@@ -186,7 +189,10 @@ export const createScreensaverControls = ({
     if (disposed || !isScreensaverEnabled(current)) {
       return;
     }
-    idleTimer = timers.setTimeout(checkIdle, Math.max(0, lastActivity + current.idleMs - now()));
+    const idleDelay = Math.max(0, lastActivity + current.idleMs - now());
+    // During quiet time the idle wait must not spin: the next hour is the soonest the window can end.
+    const delay = quietNow() ? Math.max(idleDelay, msUntilNextHour(now())) : idleDelay;
+    idleTimer = timers.setTimeout(checkIdle, delay);
   };
   const checkIdle = () => {
     idleTimer = undefined;
@@ -200,6 +206,10 @@ export const createScreensaverControls = ({
     }
     if (isBlocked()) {
       lastActivity = now();
+      scheduleIdle();
+      return;
+    }
+    if (quietNow()) {
       scheduleIdle();
       return;
     }
@@ -245,6 +255,31 @@ export const createScreensaverControls = ({
     state.set({ ...OFF, current: first, phase: "on" });
     planNextPanel();
   };
+  const scheduleQuietWatch = () => {
+    clearTimer(quietTimer);
+    quietTimer = undefined;
+    const current = options();
+    const enabled = (current.quietTimes ?? []).some((rule) => rule.enabled);
+    if (disposed || !isScreensaverEnabled(current) || !enabled) {
+      return;
+    }
+    quietTimer = timers.setTimeout(onQuietBoundary, msUntilNextHour(now()));
+  };
+  const onQuietBoundary = () => {
+    quietTimer = undefined;
+    if (disposed) {
+      return;
+    }
+    const phase = state.getSnapshot().phase;
+    if (quietNow()) {
+      if (phase === "on") {
+        wake();
+      }
+    } else if (phase === "off") {
+      scheduleIdle();
+    }
+    scheduleQuietWatch();
+  };
   const wake = () => {
     if (state.getSnapshot().phase !== "on") {
       return false;
@@ -261,6 +296,7 @@ export const createScreensaverControls = ({
     return true;
   };
   scheduleIdle();
+  scheduleQuietWatch();
   return {
     activity() {
       if (state.getSnapshot().phase !== "on") {
@@ -272,13 +308,18 @@ export const createScreensaverControls = ({
       clearTimer(idleTimer);
       clearTimer(stepTimer);
       clearTimer(exitTimer);
+      clearTimer(quietTimer);
       state.set(OFF);
     },
     isActive: () => state.getSnapshot().phase === "on",
     reconfigure() {
-      if (state.getSnapshot().phase === "off") {
+      const phase = state.getSnapshot().phase;
+      if (phase === "on" && quietNow()) {
+        wake();
+      } else if (phase === "off") {
         scheduleIdle();
       }
+      scheduleQuietWatch();
     },
     state,
     wake,

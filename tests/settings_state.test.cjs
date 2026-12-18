@@ -340,3 +340,41 @@ test("screensaver choices persist, keep rotation order, and can all be turned of
   }
   assert.deepEqual(h.settings.getSnapshot().screensaverPanels, []);
 });
+
+test("quiet time rules can be added, edited and removed without changing earlier snapshots", () => {
+  const h = harness();
+  const before = h.settings.getSnapshot();
+  assert.equal(before.quietTimes[0].days, "weekdays");
+  assert.equal(before.quietTimes[0].startHour, 7);
+  assert.equal(before.quietTimes[0].endHour, 8);
+  h.actions.cycleQuietTimeDays(before.quietTimes[0].id);
+  h.actions.stepQuietTimeHour(before.quietTimes[0].id, "startHour", -1);
+  h.actions.stepQuietTimeHour(before.quietTimes[0].id, "endHour", 1);
+  h.actions.setQuietTimeEnabled(before.quietTimes[0].id, false);
+  assert.deepEqual(h.settings.getSnapshot().quietTimes[0], {
+    id: "weekday-morning",
+    enabled: false,
+    days: "weekends",
+    startHour: 6,
+    endHour: 9,
+  });
+  assert.equal(before.quietTimes[0].enabled, true, "earlier snapshots stay on the old rule");
+  assert.equal(before.quietTimes[0].startHour, 7);
+  h.actions.addQuietTime();
+  assert.equal(h.settings.getSnapshot().quietTimes.length, 2);
+  const added = h.settings.getSnapshot().quietTimes[1];
+  assert.equal(added.enabled, true);
+  assert.equal(added.days, "everyday");
+  assert.equal(added.startHour, 21);
+  assert.equal(added.endHour, 22);
+  assert.equal(Object.isFrozen(added), true);
+  h.actions.removeQuietTime(added.id);
+  h.actions.removeQuietTime("weekday-morning");
+  assert.deepEqual(h.settings.getSnapshot().quietTimes, []);
+  for (let count = 0; count < 8; count += 1) {
+    h.actions.addQuietTime();
+  }
+  assert.equal(h.settings.getSnapshot().quietTimes.length, 8);
+  h.actions.addQuietTime();
+  assert.equal(h.settings.getSnapshot().quietTimes.length, 8);
+});

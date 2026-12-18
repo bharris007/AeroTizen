@@ -66,13 +66,16 @@ export interface SettingsServices {
   weather: Store<WeatherSnapshot>;
 }
 export interface SettingsActions {
+  addQuietTime(): void;
   adjustColour(channel: ColourChannel, direction: number): void;
   adjustGradientAngle(direction: number): void;
   closeColourPicker(apply: boolean): void;
+  cycleQuietTimeDays(id: string): void;
   openColourPicker(): void;
   openGradientPicker(): void;
   openStore(): void;
   removeCalendar(id: string): void;
+  removeQuietTime(id: string): void;
   saveInputName(port: string, value: string): void;
   setBackground(background: string): void;
   setCalendarEnabled(id: string, enabled: boolean): void;
@@ -93,6 +96,7 @@ export interface SettingsActions {
   setNetworkVisible(visible: boolean): void;
   setNumerals(numerals: "latn" | "arab"): void;
   setPerformanceMode(enabled: boolean): void;
+  setQuietTimeEnabled(id: string, enabled: boolean): void;
   setScreensaverIdleMinutes(minutes: number): void;
   setScreensaverPanel(panel: ScreensaverPanelId, enabled: boolean): void;
   setSpeed(direction: number): void;
@@ -103,6 +107,7 @@ export interface SettingsActions {
   setTimeZone(source: TimeZoneSource): void;
   setWeatherPhoto(enabled: boolean): void;
   setWeatherVisible(visible: boolean): void;
+  stepQuietTimeHour(id: string, edge: "endHour" | "startHour", direction: number): void;
   toggleApp(id: string): void;
   toggleContinueApp(id: string): void;
   useSamsungHome(): void;

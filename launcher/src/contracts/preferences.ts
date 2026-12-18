@@ -9,6 +9,14 @@ export type Theme = "classic" | "glass" | "pop" | "frost" | "gloss" | "amethyst"
 // "tv" follows the TV clock. "weather" follows the weather location's time zone.
 export type TimeZoneSource = "tv" | "weather";
 export type ScreensaverPanelId = "weather" | "calendar" | "christmas" | "scouts" | "radar";
+export type QuietTimeDays = "everyday" | "weekdays" | "weekends";
+export interface QuietTime {
+  readonly days: QuietTimeDays;
+  readonly enabled: boolean;
+  readonly endHour: number;
+  readonly id: string;
+  readonly startHour: number;
+}
 export interface CustomGradient {
   readonly angle: number;
   readonly end: string;
@@ -51,6 +59,7 @@ export interface SettingsValues {
   performanceMode: boolean;
   pinnedHeaderIds: string[];
   pinnedHomeIds: string[];
+  quietTimes: QuietTime[];
   radarView: RadarView | null;
   screensaverIdleMinutes: number;
   screensaverPanels: ScreensaverPanelId[];
@@ -81,6 +90,7 @@ export type SettingsSnapshot = Readonly<
     | "hdmiKeepVisible"
     | "pinnedHeaderIds"
     | "pinnedHomeIds"
+    | "quietTimes"
     | "screensaverPanels"
   >
 > & {
@@ -93,6 +103,7 @@ export type SettingsSnapshot = Readonly<
   readonly continueWatchingApps: readonly string[];
   readonly hdmiKeepVisible: Readonly<Record<string, boolean>>;
   readonly inputNames: Readonly<Record<string, string>>;
+  readonly quietTimes: readonly Readonly<QuietTime>[];
   readonly screensaverPanels: readonly ScreensaverPanelId[];
   readonly weatherLocation: Readonly<WeatherLocation> | null;
 };

@@ -1,6 +1,13 @@
 import { colourToChannels, normalizeColour } from "../../backgrounds/colours";
 import { normalizeGradient } from "../../backgrounds/gradients";
 import type { SettingsStore, SettingsValues } from "../../contracts/preferences";
+import {
+  addedQuietTime,
+  createQuietTimeId,
+  MAX_QUIET_TIMES,
+  nextQuietTimeDays,
+  stepHour,
+} from "../../screensaver/quietTime";
 import { SCREENSAVER_PANELS } from "../../screensaver/screensaverSettings";
 import { DEFAULT_SETTINGS } from "../../services/preferences/defaults";
 import type { MutableStore } from "../../shared/state/createStore";
@@ -82,6 +89,50 @@ export const createSettingsActions = (
           });
         }
         view.set({ ...view.getSnapshot(), colourPicker: null });
+      });
+    },
+    addQuietTime() {
+      const current = settings.getSnapshot().quietTimes;
+      if (current.length >= MAX_QUIET_TIMES) {
+        return;
+      }
+      const id = createQuietTimeId(
+        Date.now(),
+        current.map((rule) => rule.id),
+      );
+      commit({ quietTimes: [...current, addedQuietTime(id)] });
+    },
+    cycleQuietTimeDays(id) {
+      commit({
+        quietTimes: settings
+          .getSnapshot()
+          .quietTimes.map((rule) => (rule.id === id ? { ...rule, days: nextQuietTimeDays(rule.days) } : rule)),
+      });
+    },
+    removeQuietTime(id) {
+      commit({ quietTimes: settings.getSnapshot().quietTimes.filter((rule) => rule.id !== id) });
+    },
+    setQuietTimeEnabled(id, enabled) {
+      commit({
+        quietTimes: settings.getSnapshot().quietTimes.map((rule) => (rule.id === id ? { ...rule, enabled } : rule)),
+      });
+    },
+    stepQuietTimeHour(id, edge, direction) {
+      const steps = Math.trunc(direction);
+      if (steps === 0) {
+        return;
+      }
+      commit({
+        quietTimes: settings.getSnapshot().quietTimes.map((rule) => {
+          if (rule.id !== id) {
+            return rule;
+          }
+          const hour = stepHour(edge === "startHour" ? rule.startHour : rule.endHour, steps);
+          if (edge === "startHour") {
+            return { ...rule, startHour: hour };
+          }
+          return { ...rule, endHour: hour };
+        }),
       });
     },
     setTheme: (theme) => commit({ theme }),

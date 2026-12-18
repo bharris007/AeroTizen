@@ -6,6 +6,7 @@ import type {
 } from "../contracts/preferences";
 import { createStore } from "../shared/state/createStore";
 import { equalRecord } from "../shared/state/equalRecord";
+import { snapshotList } from "../shared/state/snapshotList";
 
 import { sameCalendars } from "./calendar/calendarSources";
 import { DEFAULT_PINNED_HOME_IDS } from "./channels/channelRegistry";
@@ -51,6 +52,7 @@ const snapshot = (values: SettingsPreferences, previous?: SettingsSnapshot): Set
       previous && equalRecord(previous.continueWatchingApps, values.continueWatchingApps)
         ? previous.continueWatchingApps
         : Object.freeze([...values.continueWatchingApps]),
+    quietTimes: snapshotList(values.quietTimes, previous?.quietTimes),
     screensaverPanels:
       previous && equalRecord(previous.screensaverPanels, values.screensaverPanels)
         ? previous.screensaverPanels
@@ -84,6 +86,7 @@ export const createSettingsService = (options: SettingsServiceOptions): Settings
       home: homeInitialized ? [...state.home] : null,
       pinnedHeaderIds: [...state.pinnedHeaderIds],
       pinnedHomeIds: pinnedHomeInitialized ? [...state.pinnedHomeIds] : null,
+      quietTimes: state.quietTimes.map((rule) => ({ ...rule })),
     };
   };
   const persist = (state: SettingsSnapshot) => {
