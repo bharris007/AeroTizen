@@ -284,6 +284,38 @@ test("screensaver settings default to 20 minutes with every panel, persist, and 
   assert.deepEqual(junk.screensaverPanels, ["weather", "calendar", "christmas", "scouts", "radar"]);
 });
 
+test("quiet times default to weekday mornings, persist, and drop invalid rules", () => {
+  const key = "aerotizen.settings.v1";
+  const weekdayMorning = { id: "weekday-morning", enabled: true, days: "weekdays", startHour: 7, endHour: 8 };
+  const { settings, store } = loadSettings({});
+  assert.deepEqual(settings.getSnapshot().quietTimes, [weekdayMorning]);
+  assert.equal(Object.isFrozen(settings.getSnapshot().quietTimes), true);
+  assert.equal(Object.isFrozen(settings.getSnapshot().quietTimes[0]), true);
+  const evening = { id: "evening", enabled: true, days: "everyday", startHour: 21, endHour: 22 };
+  settings.update({ quietTimes: [evening, { ...weekdayMorning, enabled: false }] });
+  const reloaded = loadSettings(store).settings.getSnapshot();
+  assert.deepEqual(reloaded.quietTimes, [evening, { ...weekdayMorning, enabled: false }]);
+  settings.update({ quietTimes: [] });
+  assert.deepEqual(loadSettings(store).settings.getSnapshot().quietTimes, []);
+  const invalid = loadSettings({
+    [key]: JSON.stringify({
+      quietTimes: [
+        weekdayMorning,
+        { id: "bad", enabled: "yes", days: "weekdays", startHour: 1, endHour: 2 },
+        { id: "night", enabled: true, days: "everyday", startHour: 22, endHour: 6 },
+        { id: "night", enabled: true, days: "weekends", startHour: 1, endHour: 2 },
+        { id: "float", enabled: true, days: "weekdays", startHour: 7.5, endHour: 8 },
+      ],
+    }),
+  }).settings.getSnapshot();
+  assert.deepEqual(invalid.quietTimes, [
+    weekdayMorning,
+    { id: "night", enabled: true, days: "everyday", startHour: 22, endHour: 6 },
+  ]);
+  const missing = loadSettings({ [key]: JSON.stringify({ quietTimes: "nope" }) }).settings.getSnapshot();
+  assert.deepEqual(missing.quietTimes, [weekdayMorning]);
+});
+
 test("header pins start empty and Home pins start as calendar and weather until cleared", () => {
   const key = "aerotizen.settings.v1";
   const first = loadSettings({});

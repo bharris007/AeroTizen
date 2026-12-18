@@ -2,6 +2,8 @@ const { test, expect } = require("./launcher_fixture.cjs");
 
 const IDLE_MS = 20 * 60 * 1000;
 const PANEL_MS = 60 * 1000;
+// Monday 3:00 PM, outside the default weekday 7:00–8:00 quiet window, so these journeys stay deterministic.
+const outsideQuietHours = () => new Date(2026, 11, 14, 15, 0, 0);
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://**/*", (route) => route.fulfill({ contentType: "application/json", body: "{}" }));
@@ -23,7 +25,7 @@ test("after twenty quiet minutes the screensaver rotates, and the key that wakes
 }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.clock.install();
+  await page.clock.install({ time: outsideQuietHours() });
   await page.goto("/");
   await page.waitForFunction(() => AeroTizen.apps.getSnapshot().ready);
   const saver = page.locator("[data-screensaver]");
@@ -72,7 +74,7 @@ test("after twenty quiet minutes the screensaver rotates, and the key that wakes
 test("Settings > Screensaver is driven by the remote, saves, and the rotation follows it", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.clock.install();
+  await page.clock.install({ time: outsideQuietHours() });
   await page.goto("/");
   await page.waitForFunction(() => AeroTizen.apps.getSnapshot().ready);
   await page.getByRole("button", { name: "Settings", exact: true }).click();
@@ -161,6 +163,179 @@ test("Settings > Screensaver is driven by the remote, saves, and the rotation fo
     await page.evaluate(() => AeroTizen.settings.update({ screensaverPanels: ["radar"] }));
     await page.clock.runFor(5 * 60 * 1000);
     await expect(page.locator('[data-screensaver-panel="radar"][data-visible="true"]')).toBeVisible();
+  });
+  expect(errors).toEqual([]);
+});
+
+const weekdayMorning = "Weekdays · 7:00 AM – 8:00 AM";
+
+const press = async (page, key, times = 1) => {
+  for (let index = 0; index < times; index += 1) {
+    await page.keyboard.press(key);
+  }
+};
+
+test("Settings > Screensaver quiet time is edited from the remote and survives a reload", async ({ page }) => {
+  test.setTimeout(60_000);
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.clock.install({ time: outsideQuietHours() });
+  await page.goto("/");
+  await page.waitForFunction(() => AeroTizen.apps.getSnapshot().ready);
+  await page.evaluate(() => AeroTizen.settings.update({ timeFormat: "12" }));
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.locator('[data-key="section:screensaver"]').click();
+  await expect(page.locator('[data-section-pane="screensaver"]')).toBeVisible();
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("aerotizen.settings.v1")));
+  const heading = (name) => page.getByRole("heading", { name, exact: true });
+
+  await test.step("the first run offers weekday mornings from 7:00 to 8:00", async () => {
+    await expect(heading("Quiet Time")).toBeVisible();
+    await expect(heading(weekdayMorning)).toBeVisible();
+    await expect(page.getByRole("switch", { name: weekdayMorning })).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByRole("button", { name: "Days, Weekdays" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Add quiet time" })).toBeVisible();
+    if (process.env.QUIET_TIME_SHOT) {
+      await heading("Quiet Time").evaluate((node) => node.scrollIntoView({ block: "start" }));
+      await page.screenshot({ animations: "disabled", path: process.env.QUIET_TIME_SHOT });
+    }
+  });
+
+  await test.step("OK cycles the days and the arrows step the hours", async () => {
+    await expect(page.getByRole("button", { name: "Off", exact: true })).toBeFocused();
+    await press(page, "ArrowDown", 8);
+    await expect(page.getByRole("button", { name: "Remove " + weekdayMorning })).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.getByRole("button", { name: "Days, Weekdays" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(heading("Weekends · 7:00 AM – 8:00 AM")).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(heading("Every day · 7:00 AM – 8:00 AM")).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(heading(weekdayMorning)).toBeVisible();
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.getByRole("switch", { name: weekdayMorning })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("slider", { name: "Start, 7:00 AM" })).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    const earlier = "Weekdays · 6:00 AM – 8:00 AM";
+    await expect(heading(earlier)).toBeVisible();
+    await page.keyboard.press("ArrowUp");
+    await expect(page.getByRole("switch", { name: earlier })).toBeFocused();
+    await press(page, "ArrowRight", 2);
+    await expect(page.getByRole("button", { name: "Remove " + earlier })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("slider", { name: "End, 8:00 AM" })).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(heading("Weekdays · 6:00 AM – 9:00 AM")).toBeVisible();
+  });
+
+  await test.step("another window can be added, removed, and the edit is still there after a reload", async () => {
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("button", { name: "Add quiet time" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    const evening = "Every day · 9:00 PM – 10:00 PM";
+    await expect(heading(evening)).toBeVisible();
+    await expect(heading("Weekdays · 6:00 AM – 9:00 AM")).toBeVisible();
+    await press(page, "ArrowUp", 2);
+    await expect(page.getByRole("button", { name: "Days, Every day" })).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("button", { name: "Remove " + evening })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(heading(evening)).toHaveCount(0);
+    expect(await saved()).toMatchObject({
+      quietTimes: [{ id: "weekday-morning", enabled: true, days: "weekdays", startHour: 6, endHour: 9 }],
+    });
+    await page.reload();
+    await page.waitForFunction(() => AeroTizen.apps.getSnapshot().ready);
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.locator('[data-key="section:screensaver"]').click();
+    await expect(heading("Weekdays · 6:00 AM – 9:00 AM")).toBeVisible();
+    await expect(heading(evening)).toHaveCount(0);
+  });
+
+  await test.step("removing the last window stays empty across a reload", async () => {
+    await expect(page.getByRole("button", { name: "Off", exact: true })).toBeFocused();
+    await press(page, "ArrowDown", 8);
+    await expect(page.getByRole("button", { name: "Remove Weekdays · 6:00 AM – 9:00 AM" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(heading("Weekdays · 6:00 AM – 9:00 AM")).toHaveCount(0);
+    await page.reload();
+    await page.waitForFunction(() => AeroTizen.apps.getSnapshot().ready);
+    expect((await saved()).quietTimes).toEqual([]);
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.locator('[data-key="section:screensaver"]').click();
+    await expect(heading(weekdayMorning)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Add quiet time" })).toBeVisible();
+  });
+  expect(errors).toEqual([]);
+});
+
+test("quiet time suppresses the screensaver on weekday mornings, weekends, overnight, and a second window", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const saver = page.locator("[data-screensaver]");
+  await page.clock.install({ time: new Date(2026, 11, 14, 6, 40, 0) });
+  await page.goto("/");
+  await page.waitForFunction(() => AeroTizen.apps.getSnapshot().ready);
+  await page.evaluate(() => AeroTizen.settings.update({ screensaverIdleMinutes: 5 }));
+
+  await test.step("an active screensaver leaves when weekday quiet time starts and stays off until 8:00", async () => {
+    await page.clock.runFor(5 * 60 * 1000);
+    await expect(saver).toBeVisible();
+    await page.clock.runFor(15 * 60 * 1000);
+    await page.clock.runFor(500);
+    await expect(saver).toHaveCount(0);
+    await page.clock.runFor(20 * 60 * 1000);
+    await expect(saver).toHaveCount(0);
+    await page.clock.runFor(40 * 60 * 1000);
+    await expect(saver).toBeVisible();
+  });
+
+  await test.step("Saturday morning is not a weekday window, so the screensaver starts", async () => {
+    await page.clock.setSystemTime(new Date(2026, 11, 12, 7, 10, 0));
+    await page.reload();
+    await page.waitForFunction(() => AeroTizen.apps.getSnapshot().ready);
+    await page.clock.runFor(5 * 60 * 1000 - 1000);
+    await expect(saver).toHaveCount(0);
+    await page.clock.runFor(1000);
+    await expect(saver).toBeVisible();
+  });
+
+  await test.step("a second window keeps Saturday evening quiet until it ends", async () => {
+    await page.evaluate(() =>
+      AeroTizen.settings.update({
+        quietTimes: [
+          { id: "weekday-morning", enabled: true, days: "weekdays", startHour: 7, endHour: 8 },
+          { id: "evening", enabled: true, days: "everyday", startHour: 21, endHour: 22 },
+        ],
+      }),
+    );
+    await page.clock.setSystemTime(new Date(2026, 11, 12, 21, 10, 0));
+    await page.reload();
+    await page.waitForFunction(() => AeroTizen.apps.getSnapshot().ready);
+    await page.clock.runFor(5 * 60 * 1000);
+    await expect(saver).toHaveCount(0);
+    await page.clock.runFor(45 * 60 * 1000);
+    await expect(saver).toBeVisible();
+  });
+
+  await test.step("an overnight weekday window holds Friday night and releases at Saturday midnight", async () => {
+    await page.evaluate(() =>
+      AeroTizen.settings.update({
+        quietTimes: [{ id: "night", enabled: true, days: "weekdays", startHour: 22, endHour: 6 }],
+      }),
+    );
+    await page.clock.setSystemTime(new Date(2026, 11, 18, 23, 0, 0));
+    await page.reload();
+    await page.waitForFunction(() => AeroTizen.apps.getSnapshot().ready);
+    await page.clock.runFor(5 * 60 * 1000);
+    await expect(saver).toHaveCount(0);
+    await page.clock.runFor(55 * 60 * 1000);
+    await expect(saver).toBeVisible();
   });
   expect(errors).toEqual([]);
 });

@@ -1,8 +1,11 @@
-import { fireEvent, screen } from "@testing-library/preact";
+import { cleanup, fireEvent, screen } from "@testing-library/preact";
 import { expect, test, vi } from "vitest";
 
-import type { SettingsSnapshot } from "../../../contracts/preferences";
+import type { QuietTime, SettingsSnapshot } from "../../../contracts/preferences";
+import { DEFAULT_QUIET_TIME_ID, MAX_QUIET_TIMES } from "../../../screensaver/quietTime";
 import { DEFAULT_SETTINGS } from "../../../services/preferences/defaults";
+import { InputScopeContext } from "../../../shared/input/context";
+import { createInputScope } from "../../../shared/input/createInputScope";
 import { createNavigation } from "../../../shared/navigation/createNavigation";
 import { createStore } from "../../../shared/state/createStore";
 import { renderWithEnglish } from "../../../test/renderWithEnglish";
@@ -17,10 +20,29 @@ const environment = {
 };
 vi.mock("../../hooks/useSettingsEnvironment", () => ({ useSettingsEnvironment: () => environment }));
 
+const input = createInputScope();
+const quietActions = () => ({
+  addQuietTime: vi.fn(),
+  cycleQuietTimeDays: vi.fn(),
+  removeQuietTime: vi.fn(),
+  setQuietTimeEnabled: vi.fn(),
+  setScreensaverIdleMinutes: vi.fn(),
+  setScreensaverPanel: vi.fn(),
+  stepQuietTimeHour: vi.fn(),
+});
 const render = (overrides: Partial<typeof DEFAULT_SETTINGS> = {}) => {
-  const actions = { setScreensaverIdleMinutes: vi.fn(), setScreensaverPanel: vi.fn() };
-  const settings = { ...DEFAULT_SETTINGS, homeInitialized: true, ...overrides } as unknown as SettingsSnapshot;
-  renderWithEnglish(<ScreensaverSettings settings={settings} actions={actions as unknown as SettingsActions} />);
+  const actions = quietActions();
+  const settings = {
+    ...DEFAULT_SETTINGS,
+    homeInitialized: true,
+    timeFormat: "12",
+    ...overrides,
+  } as unknown as SettingsSnapshot;
+  renderWithEnglish(
+    <InputScopeContext.Provider value={input}>
+      <ScreensaverSettings settings={settings} actions={actions as unknown as SettingsActions} />
+    </InputScopeContext.Provider>,
+  );
   return actions;
 };
 
@@ -52,4 +74,45 @@ test("it says so when nothing will run: no screens chosen, or the time is Off", 
 test("the explanation shows when it is on", () => {
   render();
   expect(screen.getByRole("status").textContent).toContain("Any remote button brings you back");
+});
+
+const weekdayMorning = "Weekdays · 7:00 AM – 8:00 AM";
+
+test("quiet time starts as weekday mornings and the remote controls report each edit", () => {
+  const actions = render();
+  expect(screen.getByRole("heading", { name: "Quiet Time" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: weekdayMorning })).toBeTruthy();
+  expect(screen.getByRole("switch", { name: weekdayMorning }).getAttribute("aria-checked")).toBe("true");
+  fireEvent.click(screen.getByRole("switch", { name: weekdayMorning }));
+  expect(actions.setQuietTimeEnabled).toHaveBeenCalledWith(DEFAULT_QUIET_TIME_ID, false);
+  fireEvent.click(screen.getByRole("button", { name: "Days, Weekdays" }));
+  expect(actions.cycleQuietTimeDays).toHaveBeenCalledWith(DEFAULT_QUIET_TIME_ID);
+  fireEvent.click(screen.getByRole("button", { name: "Decrease Start, 7:00 AM" }));
+  expect(actions.stepQuietTimeHour).toHaveBeenCalledWith(DEFAULT_QUIET_TIME_ID, "startHour", -1);
+  fireEvent.click(screen.getByRole("button", { name: "Increase End, 8:00 AM" }));
+  expect(actions.stepQuietTimeHour).toHaveBeenCalledWith(DEFAULT_QUIET_TIME_ID, "endHour", 1);
+  fireEvent.click(screen.getByRole("button", { name: "Remove " + weekdayMorning }));
+  expect(actions.removeQuietTime).toHaveBeenCalledWith(DEFAULT_QUIET_TIME_ID);
+  fireEvent.click(screen.getByRole("button", { name: "Add quiet time" }));
+  expect(actions.addQuietTime).toHaveBeenCalledOnce();
+});
+
+test("a second quiet window is shown with the clock format, and Add stops at the limit", () => {
+  const evening: QuietTime = { id: "evening", enabled: true, days: "everyday", startHour: 21, endHour: 22 };
+  render({ quietTimes: [evening], timeFormat: "24" });
+  expect(screen.getByRole("heading", { name: "Every day · 21:00 – 22:00" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Add quiet time" }).getAttribute("aria-disabled")).not.toBe("true");
+  cleanup();
+  const full = Array.from({ length: MAX_QUIET_TIMES }, (_, index) => ({ ...evening, id: "rule-" + index }));
+  const blocked = render({ quietTimes: full, timeFormat: "24" });
+  const add = screen.getByRole("button", { name: "Add quiet time" });
+  expect(add.getAttribute("aria-disabled")).toBe("true");
+  fireEvent.click(add);
+  expect(blocked.addQuietTime).not.toHaveBeenCalled();
+});
+
+test("with every quiet window removed, only Add quiet time remains", () => {
+  render({ quietTimes: [] });
+  expect(screen.queryByRole("heading", { name: weekdayMorning })).toBeNull();
+  expect(screen.getByRole("button", { name: "Add quiet time" })).toBeTruthy();
 });

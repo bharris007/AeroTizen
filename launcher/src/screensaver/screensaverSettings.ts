@@ -1,4 +1,4 @@
-import type { ScreensaverPanelId } from "../contracts/preferences";
+import type { QuietTime, ScreensaverPanelId } from "../contracts/preferences";
 
 // Rotation order. Settings keep the enabled ones in this order.
 export const SCREENSAVER_PANELS: readonly ScreensaverPanelId[] = [
@@ -21,14 +21,23 @@ const MINUTE_MS = 60 * 1000;
 export interface ScreensaverOptions {
   readonly idleMs: number;
   readonly panels: readonly ScreensaverPanelId[];
+  readonly quietTimes?: readonly QuietTime[];
 }
 
 export const screensaverOptions = (
-  settings: { readonly screensaverIdleMinutes: number; readonly screensaverPanels: readonly ScreensaverPanelId[] },
+  settings: {
+    readonly quietTimes?: readonly QuietTime[];
+    readonly screensaverIdleMinutes: number;
+    readonly screensaverPanels: readonly ScreensaverPanelId[];
+  },
   testIdleMs?: number,
 ): ScreensaverOptions => {
   const panels = SCREENSAVER_PANELS.filter((panel) => settings.screensaverPanels.includes(panel));
-  return { idleMs: testIdleMs ?? settings.screensaverIdleMinutes * MINUTE_MS, panels };
+  return {
+    idleMs: testIdleMs ?? settings.screensaverIdleMinutes * MINUTE_MS,
+    panels,
+    quietTimes: settings.quietTimes ?? [],
+  };
 };
 
 export const isScreensaverEnabled = ({ idleMs, panels }: ScreensaverOptions) => idleMs > 0 && panels.length > 0;

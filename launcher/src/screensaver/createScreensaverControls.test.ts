@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import type { ScreensaverPanelId } from "../contracts/preferences";
+import type { QuietTime, ScreensaverPanelId } from "../contracts/preferences";
 
 import {
   createScreensaverControls,
@@ -13,6 +13,7 @@ import {
   SCREENSAVER_PANEL_MS,
   SCREENSAVER_PRELOAD_MS,
 } from "./createScreensaverControls";
+import { DEFAULT_QUIET_TIMES } from "./quietTime";
 import {
   DEFAULT_SCREENSAVER_IDLE_MINUTES,
   SCREENSAVER_PANELS,
@@ -223,8 +224,95 @@ test("panel order wraps, skipping any that are not chosen", () => {
 
 test("the saved settings become the options; test mode overrides the idle time", () => {
   const saved = { screensaverIdleMinutes: 10, screensaverPanels: ["radar", "weather"] satisfies ScreensaverPanelId[] };
-  expect(screensaverOptions(saved)).toEqual({ idleMs: 10 * MINUTE_MS, panels: ["weather", "radar"] });
+  expect(screensaverOptions(saved)).toEqual({ idleMs: 10 * MINUTE_MS, panels: ["weather", "radar"], quietTimes: [] });
   expect(screensaverOptions(saved, 3000).idleMs).toBe(3000);
+  const quietTimes = [{ id: "night", enabled: true, days: "everyday" as const, startHour: 22, endHour: 6 }];
+  expect(screensaverOptions({ ...saved, quietTimes }).quietTimes).toEqual(quietTimes);
+});
+
+const at = (day: number, hour: number, minute = 0) => new Date(2026, 11, day, hour, minute, 0, 0);
+const withQuiet = (quietTimes: readonly QuietTime[], idleMs = 5 * MINUTE_MS): ScreensaverOptions => ({
+  idleMs,
+  panels: ["weather"],
+  quietTimes,
+});
+
+test("quiet time holds the screensaver, then lets it start once the window ends", () => {
+  vi.setSystemTime(at(14, 7, 10));
+  const { controls } = setup({ initial: withQuiet(DEFAULT_QUIET_TIMES) });
+  vi.advanceTimersByTime(5 * MINUTE_MS);
+  expect(controls.isActive()).toBe(false);
+  vi.advanceTimersByTime(45 * MINUTE_MS);
+  expect(controls.isActive()).toBe(true);
+  controls.dispose();
+});
+
+test("the same weekday window does not hold the screensaver on a weekend morning", () => {
+  vi.setSystemTime(at(12, 7, 10));
+  const { controls } = setup({ initial: withQuiet(DEFAULT_QUIET_TIMES) });
+  vi.advanceTimersByTime(5 * MINUTE_MS - 1);
+  expect(controls.isActive()).toBe(false);
+  vi.advanceTimersByTime(1);
+  expect(controls.isActive()).toBe(true);
+  controls.dispose();
+});
+
+test("a disabled quiet window and a second window are judged separately", () => {
+  const rules: QuietTime[] = [
+    { id: "morning", enabled: false, days: "weekdays", startHour: 7, endHour: 8 },
+    { id: "evening", enabled: true, days: "everyday", startHour: 21, endHour: 22 },
+  ];
+  vi.setSystemTime(at(14, 7, 10));
+  const morning = setup({ initial: withQuiet(rules) });
+  vi.advanceTimersByTime(5 * MINUTE_MS);
+  expect(morning.controls.isActive()).toBe(true);
+  morning.controls.dispose();
+
+  vi.setSystemTime(at(12, 21, 10));
+  const evening = setup({ initial: withQuiet(rules) });
+  vi.advanceTimersByTime(5 * MINUTE_MS);
+  expect(evening.controls.isActive()).toBe(false);
+  vi.advanceTimersByTime(45 * MINUTE_MS);
+  expect(evening.controls.isActive()).toBe(true);
+  evening.controls.dispose();
+});
+
+test("an overnight window holds Friday night and lets go at Saturday midnight", () => {
+  const overnight: QuietTime[] = [{ id: "night", enabled: true, days: "weekdays", startHour: 22, endHour: 6 }];
+  vi.setSystemTime(at(18, 23, 0));
+  const { controls } = setup({ initial: withQuiet(overnight) });
+  vi.advanceTimersByTime(5 * MINUTE_MS);
+  expect(controls.isActive()).toBe(false);
+  vi.advanceTimersByTime(55 * MINUTE_MS);
+  expect(controls.isActive()).toBe(true);
+  controls.dispose();
+});
+
+test("quiet time sends an active screensaver back to the launcher and keeps it there", () => {
+  vi.setSystemTime(at(14, 6, 40));
+  const { controls } = setup({ initial: withQuiet(DEFAULT_QUIET_TIMES) });
+  vi.advanceTimersByTime(5 * MINUTE_MS);
+  expect(controls.isActive()).toBe(true);
+  vi.advanceTimersByTime(15 * MINUTE_MS);
+  expect(controls.isActive()).toBe(false);
+  expect(controls.state.getSnapshot().phase).toBe("leaving");
+  vi.advanceTimersByTime(SCREENSAVER_EXIT_FADE_MS);
+  expect(controls.state.getSnapshot().phase).toBe("off");
+  vi.advanceTimersByTime(10 * MINUTE_MS);
+  expect(controls.isActive()).toBe(false);
+  controls.dispose();
+});
+
+test("turning on a quiet window that covers now leaves the screensaver immediately", () => {
+  vi.setSystemTime(at(14, 7, 30));
+  const { change, controls } = setup({ initial: withQuiet([]) });
+  vi.advanceTimersByTime(5 * MINUTE_MS);
+  expect(controls.isActive()).toBe(true);
+  change(withQuiet(DEFAULT_QUIET_TIMES));
+  expect(controls.isActive()).toBe(false);
+  vi.advanceTimersByTime(SCREENSAVER_EXIT_FADE_MS);
+  expect(controls.state.getSnapshot().phase).toBe("off");
+  controls.dispose();
 });
 
 test("test mode: the idle and panel seconds come from the address, with the fades kept to a quarter of a short panel", () => {

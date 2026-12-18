@@ -337,7 +337,8 @@ try {
   });
   unbindKeys = bindLauncherKeys(document, runtime.config.KEY, inputScopes);
   // After a long quiet spell the launcher rotates through weather, calendar, countdown, one trail
-  // slide per scout, and radar. It never starts over a video, the eagle cam, the fireplace or another app.
+  // slide per scout, and radar. Quiet Time hours leave Home on screen. It never starts over a video,
+  // the eagle cam, the fireplace or another app.
   const screensaverTest = parseScreensaverTestMode(window.location.search);
   disposeScreensaver = startScreensaver({
     environment: {
