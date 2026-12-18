@@ -1,0 +1,33 @@
+.badges {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  right: 14px;
+  display: flex;
+
+  > * + * {
+    -webkit-margin-start: 8px;
+  }
+
+  [dir="rtl"] & {
+    right: auto;
+    left: 14px;
+  }
+}
+
+.badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.88);
+
+  > svg {
+    width: 20px;
+    height: 20px;
+  }
+}

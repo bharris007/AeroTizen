@@ -36,8 +36,11 @@ test("Scouts trail focus stays on the pane until Down, and OK opens one scout", 
   // Radar sits on the weather card, so Up reaches radar and a second Up reaches the header.
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("ArrowUp");
-  await page.keyboard.press("ArrowLeft");
-  await expect(page.locator("#scouts-shortcut")).toHaveAttribute("data-focused", "true");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator('[data-channel="scouts"]')).toHaveAttribute("data-focused", "true");
   await page.keyboard.press("Enter");
 
   const scouts = page.locator("#scouts");

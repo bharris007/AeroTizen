@@ -143,5 +143,5 @@ export interface HomeBridge {
   keyup(code: number): void;
   refreshApps(): void;
   render(): void;
-  showPage(page: "apps" | "family" | "home"): void;
+  showPage(page: "apps" | "family" | "home" | "track"): void;
 }

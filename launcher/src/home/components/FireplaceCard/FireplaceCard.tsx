@@ -7,12 +7,29 @@ import { HomeAppCard } from "../HomeAppCard/HomeAppCard";
 
 import styles from "./FireplaceCard.module.css";
 
-export const FireplaceCard = memo(({ env, registered }: { env: HomeEnvironment; registered: boolean }) => {
-  const { t } = useTranslation();
-  const id = env.runtime.config.FIREPLACE_ID;
-  return (
-    <HomeAppCard env={env} id={id} registered={registered} className={styles.card} title={t("common.fireplace")}>
-      <FlameIcon class={styles.flame} />
-    </HomeAppCard>
-  );
-});
+export const FireplaceCard = memo(
+  ({
+    env,
+    headerPinned = false,
+    registered,
+  }: {
+    env: HomeEnvironment;
+    headerPinned?: boolean;
+    registered: boolean;
+  }) => {
+    const { t } = useTranslation();
+    const id = env.runtime.config.FIREPLACE_ID;
+    return (
+      <HomeAppCard
+        env={env}
+        id={id}
+        registered={registered}
+        className={styles.card}
+        title={t("common.fireplace")}
+        headerPinned={headerPinned}
+      >
+        <FlameIcon class={styles.flame} />
+      </HomeAppCard>
+    );
+  },
+);

@@ -8,6 +8,7 @@ import { createStore } from "../shared/state/createStore";
 import { equalRecord } from "../shared/state/equalRecord";
 
 import { sameCalendars } from "./calendar/calendarSources";
+import { DEFAULT_PINNED_HOME_IDS } from "./channels/channelRegistry";
 import { DEFAULT_SETTINGS } from "./preferences/defaults";
 import { normalizeSettings } from "./preferences/normalizeSettings";
 
@@ -20,9 +21,20 @@ export interface SettingsServiceOptions {
 }
 
 const snapshot = (values: SettingsPreferences, previous?: SettingsSnapshot): SettingsSnapshot => {
+  const headerIds = values.pinnedHeaderIds;
+  const resolvedHome = values.pinnedHomeIds ?? [...DEFAULT_PINNED_HOME_IDS];
   const next = Object.freeze({
     ...values,
     homeInitialized: values.home !== null,
+    pinnedHomeInitialized: values.pinnedHomeIds !== null,
+    pinnedHeaderIds:
+      previous && equalRecord(previous.pinnedHeaderIds, headerIds)
+        ? previous.pinnedHeaderIds
+        : Object.freeze([...headerIds]),
+    pinnedHomeIds:
+      previous && equalRecord(previous.pinnedHomeIds, resolvedHome)
+        ? previous.pinnedHomeIds
+        : Object.freeze([...resolvedHome]),
     customGradient:
       previous && equalRecord(previous.customGradient, values.customGradient)
         ? previous.customGradient
@@ -66,8 +78,13 @@ export const createSettingsService = (options: SettingsServiceOptions): Settings
   const subscriptions = new Set<() => void>();
   let disposed = false;
   const values = (state: SettingsSnapshot) => {
-    const { homeInitialized, ...preferences } = state;
-    return { ...preferences, home: homeInitialized ? [...state.home] : null };
+    const { homeInitialized, pinnedHomeInitialized, ...preferences } = state;
+    return {
+      ...preferences,
+      home: homeInitialized ? [...state.home] : null,
+      pinnedHeaderIds: [...state.pinnedHeaderIds],
+      pinnedHomeIds: pinnedHomeInitialized ? [...state.pinnedHomeIds] : null,
+    };
   };
   const persist = (state: SettingsSnapshot) => {
     try {

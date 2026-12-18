@@ -24,9 +24,7 @@ export const FamilyExpanded = ({
   unit: TemperatureUnit;
 }) => {
   const { t } = useTranslation();
-  const expanded = useStoreSelector(env.state, (state) =>
-    state.page === "family" && state.active ? state.expanded : null,
-  );
+  const expanded = useStoreSelector(env.state, (state) => (state.active ? state.expanded : null));
   const forecast = useStore(env.runtime.familyForecast);
   const now = useStore(env.status.time);
   const { events } = useStore(env.runtime.familyCalendar);

@@ -1,23 +1,32 @@
 import { Settings } from "lucide-preact";
 import { useEffect } from "preact/hooks";
 
+import { pinKey } from "../../../services/channels/channelRegistry";
 import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
 import { HeaderStatus } from "../../../status/HeaderStatus/HeaderStatus";
+import { CHANNEL_TITLE_KEYS } from "../../channels/channelPresentation";
 import { HOME_CHRISTMAS_TOUCH } from "../../christmasTouch";
 import type { HomeEnvironment } from "../../types";
-import { ChristmasTreeIcon } from "../ChristmasTreeIcon/ChristmasTreeIcon";
-import { EagleIcon } from "../EagleIcon/EagleIcon";
 import { HeaderFocusIndicator } from "../HeaderFocusIndicator/HeaderFocusIndicator";
 import { HomeChristmasSnow } from "../HomeChristmasSnow/HomeChristmasSnow";
 import { HomeControl } from "../HomeControl/HomeControl";
-import { ScoutsTentIcon } from "../ScoutsTentIcon/ScoutsTentIcon";
 
+import { HeaderPinMark } from "./HeaderPinMark";
 import styles from "./HomeHeader.module.css";
 
-// The remote crosses the Scouts and Christmas icons on its way to the eagle, so warming starts there.
-const EAGLE_NEIGHBOURS = ["eagle-shortcut", "christmas-shortcut", "scouts-shortcut"];
+const TAB_KEYS = ["family-tab", "home-tab", "track-tab"] as const;
+
+const toneClass = (id: string) => {
+  if (id === "eagles") {
+    return styles.eagle;
+  }
+  if (id === "christmas") {
+    return styles.christmas;
+  }
+  return "";
+};
 
 export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
   const { t } = useTranslation();
@@ -25,8 +34,13 @@ export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
   const active = useStoreSelector(env.state, (state) => state.active);
   const { unread } = useStore(env.updates);
   const settings = useStore(env.settings);
-  const eagleNear = useStoreSelector(env.state, (state) => state.active && EAGLE_NEIGHBOURS.includes(state.selected));
-  // With the remote on the eagle or the icons beside it, the live stream starts muted behind the scenes
+  const { apps } = useStore(env.inventory);
+  const pins = settings.pinnedHeaderIds;
+  const eagleNear = useStoreSelector(
+    env.state,
+    (state) => state.active && (state.selected === "channel:eagles" || state.selected === "pin:eagles"),
+  );
+  // With the remote on the eagle tile or its header pin, the live stream starts muted
   // so OK shows live video at once.
   useEffect(() => {
     if (!eagleNear) {
@@ -35,17 +49,26 @@ export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
     window.Eagle?.prime?.();
     return () => window.Eagle?.unprime?.();
   }, [eagleNear]);
+  const shortcutKeys = ["gear", ...pins.map((id) => pinKey(id))];
   const settingsTitle = t(unread ? "settings.about.homeNotice" : "common.settings");
+  const pinTitle = (id: string, appName: string | undefined) => {
+    const titleKey = CHANNEL_TITLE_KEYS[id as keyof typeof CHANNEL_TITLE_KEYS];
+    if (titleKey) {
+      return t(titleKey);
+    }
+    return appName || id;
+  };
   return (
     <header
       class={styles.header}
       data-home-header
       data-expanded={settings.clockLayout === "custom" ? "true" : "false"}
+      data-header-pins={pins.length}
       aria-hidden={!active}
     >
       {HOME_CHRISTMAS_TOUCH && <HomeChristmasSnow />}
       <div class={styles.shortcuts} data-header-shortcuts>
-        <HeaderFocusIndicator env={env} theme={settings.theme} />
+        <HeaderFocusIndicator env={env} keys={shortcutKeys} theme={settings.theme} />
         <HomeControl
           env={env}
           id="gear"
@@ -57,39 +80,28 @@ export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
           <Icon icon={Settings} />
           {unread && <span class={styles.notice} data-home-update-notice aria-hidden="true" />}
         </HomeControl>
-        <HomeControl
-          env={env}
-          id="eagle-shortcut"
-          controlKey="eagle-shortcut"
-          className={styles.shortcut + " " + styles.eagle}
-          preserveSelection
-          title={t("eagle.title")}
-        >
-          <EagleIcon />
-        </HomeControl>
-        <HomeControl
-          env={env}
-          id="christmas-shortcut"
-          controlKey="christmas-shortcut"
-          className={styles.shortcut + " " + styles.christmas}
-          preserveSelection
-          title={t("christmas.mode")}
-        >
-          <ChristmasTreeIcon />
-        </HomeControl>
-        <HomeControl
-          env={env}
-          id="scouts-shortcut"
-          controlKey="scouts-shortcut"
-          className={styles.shortcut}
-          preserveSelection
-          title={t("scouts.title")}
-        >
-          <ScoutsTentIcon />
-        </HomeControl>
+        {pins.map((id) => {
+          const app = apps.find((item) => item.id === id);
+          const tone = toneClass(id);
+          const letter = (app?.name || id).slice(0, 1);
+          return (
+            <HomeControl
+              key={id}
+              env={env}
+              id={"header-pin-" + id}
+              controlKey={pinKey(id)}
+              className={styles.shortcut + (tone ? " " + tone : "")}
+              preserveSelection
+              title={pinTitle(id, app?.name)}
+              dataAttributes={{ "data-header-pin": id }}
+            >
+              <HeaderPinMark id={id} icon={app?.icon} letter={letter} />
+            </HomeControl>
+          );
+        })}
       </div>
       <nav class={styles.tabs} data-header-tabs aria-label={t("home.views")}>
-        <HeaderFocusIndicator env={env} group="tabs" theme={settings.theme} />
+        <HeaderFocusIndicator env={env} group="tabs" keys={TAB_KEYS} theme={settings.theme} />
         <HomeControl
           env={env}
           id="family-tab"
@@ -109,6 +121,16 @@ export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
           pressed={page === "home"}
         >
           {t("home.home")}
+        </HomeControl>
+        <HomeControl
+          env={env}
+          id="track-tab"
+          controlKey="track-tab"
+          className={styles.tab}
+          title={t("channels.track")}
+          pressed={page === "track"}
+        >
+          {t("channels.track")}
         </HomeControl>
       </nav>
       <HeaderStatus settings={env.settings} status={env.status} clock={env.runtime.clock} />

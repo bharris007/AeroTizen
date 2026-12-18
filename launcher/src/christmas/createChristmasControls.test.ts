@@ -177,6 +177,13 @@ test("bursts and celebrations end on their timers, at most two bursts fly at onc
   expect(bingo()).toMatchObject({ bursts: [], checked: [0, 1, 2, 3, 4, 5] });
 });
 
+test("the countdown channel opens on the countdown", () => {
+  const { controls, screen } = createHarness();
+  controls.open("countdown");
+  expect(screen()).toBe("countdown");
+  expect(controls.isOpen()).toBe(true);
+});
+
 test("the last square of a full card starts the finale", () => {
   const all = Array.from({ length: 25 }, (_, index) => index).filter((index) => index !== 12 && index !== 24);
   const { advance, bingo, check, openCard } = createHarness(undefined, { [SEASON_KEY]: JSON.stringify(all) });

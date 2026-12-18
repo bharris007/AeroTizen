@@ -3,6 +3,7 @@ import { normalizeGradient } from "../../backgrounds/gradients";
 import type { RadarView, SettingsDefaults, SettingsPreferences, WeatherLocation } from "../../contracts/preferences";
 import { SCREENSAVER_IDLE_CHOICES_MINUTES, SCREENSAVER_PANELS } from "../../screensaver/screensaverSettings";
 import { normalizeCalendars } from "../calendar/calendarSources";
+import { HEADER_PIN_LIMIT, normalizePinnedHomeIds } from "../channels/channelRegistry";
 import { clampRadarZoom, RADAR_MAX_ZOOM, RADAR_MIN_ZOOM } from "../radar/radarView";
 
 const record = (value: unknown): Record<string, unknown> =>
@@ -94,6 +95,8 @@ export const normalizeSettings = (
       defaults.theme,
     ),
     performanceMode: boolean(data.performanceMode, defaults.performanceMode),
+    pinnedHeaderIds: ids(data.pinnedHeaderIds, HEADER_PIN_LIMIT),
+    pinnedHomeIds: normalizePinnedHomeIds(data.pinnedHomeIds),
     radarView: radarView(data.radarView),
     screensaverIdleMinutes: SCREENSAVER_IDLE_CHOICES_MINUTES.includes(data.screensaverIdleMinutes)
       ? data.screensaverIdleMinutes

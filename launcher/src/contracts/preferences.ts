@@ -49,6 +49,8 @@ export interface SettingsValues {
   language: string;
   numerals: "latn" | "arab";
   performanceMode: boolean;
+  pinnedHeaderIds: string[];
+  pinnedHomeIds: string[];
   radarView: RadarView | null;
   screensaverIdleMinutes: number;
   screensaverPanels: ScreensaverPanelId[];
@@ -77,19 +79,27 @@ export type SettingsSnapshot = Readonly<
     | "weatherLocation"
     | "continueWatchingApps"
     | "hdmiKeepVisible"
+    | "pinnedHeaderIds"
+    | "pinnedHomeIds"
     | "screensaverPanels"
   >
 > & {
   readonly calendars: readonly Readonly<CalendarSource>[];
   readonly home: readonly string[];
   readonly homeInitialized: boolean;
+  readonly pinnedHeaderIds: readonly string[];
+  readonly pinnedHomeIds: readonly string[];
+  readonly pinnedHomeInitialized: boolean;
   readonly continueWatchingApps: readonly string[];
   readonly hdmiKeepVisible: Readonly<Record<string, boolean>>;
   readonly inputNames: Readonly<Record<string, string>>;
   readonly screensaverPanels: readonly ScreensaverPanelId[];
   readonly weatherLocation: Readonly<WeatherLocation> | null;
 };
-export type SettingsPreferences = Omit<SettingsValues, "home"> & { home: string[] | null };
+export type SettingsPreferences = Omit<SettingsValues, "home" | "pinnedHomeIds"> & {
+  home: string[] | null;
+  pinnedHomeIds: string[] | null;
+};
 export type SettingsDefaults = Omit<SettingsPreferences, "tempUnit" | "timeFormat"> & {
   tempUnit: TemperatureUnit | null;
   timeFormat: TimeFormat | null;

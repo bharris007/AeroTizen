@@ -107,14 +107,5 @@ test("the Wi-Fi status sits at the far right past the clock and the remote never
     await page.keyboard.press(key);
     stops.push(await focused());
   }
-  expect(stops).toEqual([
-    "home-tab",
-    "home-tab",
-    "family-tab",
-    "scouts-shortcut",
-    "christmas-shortcut",
-    "eagle-shortcut",
-    "gear",
-    "gear",
-  ]);
+  expect(stops).toEqual(["home-tab", "track-tab", "home-tab", "family-tab", "gear", "gear", "gear", "gear"]);
 });
