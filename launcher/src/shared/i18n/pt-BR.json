@@ -386,6 +386,8 @@
   "scouts.hintOpen": "abrir",
   "scouts.hintPin": "fixar / soltar",
   "scouts.hintExit": "sair",
+  "scouts.hintBackPane": "ao painel",
+  "scouts.hintBackTrails": "aos dois escoteiros",
   "scouts.hintBackTo": "para Scouts",
   "scouts.hintUnpin": "soltar",
   "scouts.requirementsHeading": "Requisitos",

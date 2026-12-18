@@ -386,6 +386,8 @@
   "scouts.hintOpen": "ouvrir",
   "scouts.hintPin": "épingler / retirer",
   "scouts.hintExit": "quitter",
+  "scouts.hintBackPane": "au volet",
+  "scouts.hintBackTrails": "aux deux scouts",
   "scouts.hintBackTo": "vers Scouts",
   "scouts.hintUnpin": "retirer",
   "scouts.requirementsHeading": "Exigences",

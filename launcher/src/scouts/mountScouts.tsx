@@ -17,6 +17,7 @@ const closed = (address: string, token: string): ScoutsUiState => ({
   open: false,
   originYouthIndex: 0,
   returnKey: "",
+  returnScreen: "",
   screen: "board",
   selected: "",
   youthId: null,

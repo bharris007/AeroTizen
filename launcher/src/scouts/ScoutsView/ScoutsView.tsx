@@ -1,25 +1,42 @@
 import { useLayoutEffect, useRef } from "preact/hooks";
 
 import { useStore } from "../../shared/hooks/useStore";
+import type { MessageKey } from "../../shared/i18n/catalogues";
 import type { Translate } from "../../shared/i18n/createTranslations";
 import type { Store } from "../../shared/state/createStore";
 import { AdventureChecklist } from "../AdventureChecklist/AdventureChecklist";
 import type { ScoutsClient } from "../createScoutsClient";
 import type { ScoutsControls, ScoutsUiState } from "../createScoutsControls";
 import { ElectivesBoard } from "../ElectivesBoard/ElectivesBoard";
-import { SCOUTS_MODE_KEY } from "../navigation";
+import { parseTrailKey, parseTrailPaneKey, SCOUTS_MODE_KEY } from "../navigation";
 import { NightSky } from "../NightSky/NightSky";
 import { boardModel, checklistModel, electiveItems, formatSynced } from "../progress";
 import { revealFocused } from "../revealFocused";
 import { SourceEditor } from "../SourceEditor/SourceEditor";
 import { trailModel } from "../trail";
 import { TrailBoard } from "../TrailBoard/TrailBoard";
+import { TrailScene } from "../TrailScene/TrailScene";
 import { YouthColumn } from "../YouthColumn/YouthColumn";
 
 import styles from "./ScoutsView.module.css";
 
 const clockLabel = (language: string) =>
   new Intl.DateTimeFormat(language, { hour: "numeric", minute: "2-digit" }).format(new Date());
+
+const onTrailScreen = (screen: ScoutsUiState["screen"]) => screen === "trail" || screen === "trail-detail";
+
+const adventureSelected = (screen: ScoutsUiState["screen"], selected: string) =>
+  screen === "trail-detail" || (screen === "trail" && parseTrailKey(selected) !== null);
+
+const backHint = (screen: ScoutsUiState["screen"], selected: string): MessageKey => {
+  if (screen === "trail-detail") {
+    return "scouts.hintBackTrails";
+  }
+  if (screen === "trail" && parseTrailKey(selected)) {
+    return "scouts.hintBackPane";
+  }
+  return "scouts.hintExit";
+};
 
 export const ScoutsView = ({
   client,
@@ -68,7 +85,11 @@ export const ScoutsView = ({
     screen.screen === "electives" && screen.youthId ? electiveItems(data.progress, data.pins, screen.youthId) : [];
   const synced = formatSynced(data.progress.syncedAt, language, Date.now());
   const subtitle = checklist === null ? translate("scouts.pack") : checklist.firstName + " · " + checklist.rankName;
-  const browsing = screen.screen === "board" || screen.screen === "trail";
+  const browsing = screen.screen === "board" || onTrailScreen(screen.screen);
+  const trails = onTrailScreen(screen.screen) ? trailModel(data.progress, data.pins) : [];
+  const detailYouth = parseTrailKey(screen.selected)?.youthId ?? screen.youthId;
+  const detailTrail = trails.find((trail) => trail.youthId === detailYouth) ?? null;
+  const showPin = screen.screen === "board" || adventureSelected(screen.screen, screen.selected);
   return (
     <div
       id="scouts"
@@ -86,7 +107,7 @@ export const ScoutsView = ({
             <button
               type="button"
               class={styles.mode}
-              data-scouts-mode={screen.screen === "trail" ? "trail" : "cards"}
+              data-scouts-mode={onTrailScreen(screen.screen) ? "trail" : "cards"}
               data-focused={screen.selected === SCOUTS_MODE_KEY ? "true" : undefined}
               aria-label={translate("scouts.modeToggle")}
               onClick={() => controls.activate(SCOUTS_MODE_KEY)}
@@ -94,7 +115,7 @@ export const ScoutsView = ({
               <span class={styles.modeOption} data-active={screen.screen === "board" ? "true" : "false"}>
                 {translate("scouts.modeCards")}
               </span>
-              <span class={styles.modeOption} data-active={screen.screen === "trail" ? "true" : "false"}>
+              <span class={styles.modeOption} data-active={onTrailScreen(screen.screen) ? "true" : "false"}>
                 {translate("scouts.modeTrail")}
               </span>
             </button>
@@ -104,11 +125,23 @@ export const ScoutsView = ({
       </div>
       {screen.screen === "trail" && (
         <TrailBoard
-          focusedKey={screen.selected}
+          focusedKey={parseTrailKey(screen.selected) ? screen.selected : null}
+          focusedYouthId={parseTrailPaneKey(screen.selected)}
           onActivate={controls.activate}
           t={translate}
-          trails={trailModel(data.progress, data.pins)}
+          trails={trails}
         />
+      )}
+      {screen.screen === "trail-detail" && detailTrail && (
+        <div class={styles.detail}>
+          <TrailScene
+            focusedKey={screen.selected}
+            onActivate={controls.activate}
+            t={translate}
+            trail={detailTrail}
+            variant="panorama"
+          />
+        </div>
       )}
       {screen.screen === "board" && (
         <div class={styles.columns} ref={board}>
@@ -178,10 +211,14 @@ export const ScoutsView = ({
               <span>
                 <kbd>{translate("scouts.keyOk")}</kbd>
                 {translate("scouts.hintOpen")}
-                <kbd>{translate("scouts.keyHold")}</kbd>
-                {translate("scouts.hintPin")}
+                {showPin ? (
+                  <span>
+                    <kbd>{translate("scouts.keyHold")}</kbd>
+                    {translate("scouts.hintPin")}
+                  </span>
+                ) : null}
                 <kbd>{translate("scouts.keyBack")}</kbd>
-                {translate("scouts.hintExit")}
+                {translate(backHint(screen.screen, screen.selected))}
               </span>
             )}
           </div>

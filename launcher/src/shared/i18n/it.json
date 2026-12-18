@@ -386,6 +386,8 @@
   "scouts.hintOpen": "apri",
   "scouts.hintPin": "fissa / togli",
   "scouts.hintExit": "esci",
+  "scouts.hintBackPane": "al riquadro",
+  "scouts.hintBackTrails": "a entrambi gli scout",
   "scouts.hintBackTo": "a Scouts",
   "scouts.hintUnpin": "togli",
   "scouts.requirementsHeading": "Requisiti",
