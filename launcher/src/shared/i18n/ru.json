@@ -32,6 +32,7 @@
   "family.day4": "Чт",
   "family.day5": "Пт",
   "family.day6": "Сб",
+  "family.dayAndDate": "{{day}} {{date}}",
   "family.hour24": "{{hour}}:00",
   "family.hourAm": "{{hour}} AM",
   "family.hourPm": "{{hour}} PM",

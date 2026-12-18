@@ -25,8 +25,8 @@ test("maps NWS hourly into a forecast the launcher can show", () => {
   const reading = parseFamilyForecast(payload, Date.UTC(2026, 11, 7, 13, 16), "America/Chicago");
   expect(reading).toMatchObject({ code: 3, high: 58, low: 42, temperature: 42 });
   expect(reading?.days).toEqual([
-    { code: 3, high: 58, low: 42, precipitation: 20, weekday: 1 },
-    { code: 61, high: 48, low: 36, precipitation: 40, weekday: 2 },
+    { code: 3, dayOfMonth: 7, high: 58, low: 42, precipitation: 20, weekday: 1 },
+    { code: 61, dayOfMonth: 8, high: 48, low: 36, precipitation: 40, weekday: 2 },
   ]);
   expect(reading?.conditions).toMatchObject({ humidity: 80, windSpeed: 15 });
 });

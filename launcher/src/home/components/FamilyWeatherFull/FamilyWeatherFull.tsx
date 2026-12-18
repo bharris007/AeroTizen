@@ -1,7 +1,7 @@
 import { Droplets, Sunrise, Sunset, Thermometer, Umbrella, Wind } from "lucide-preact";
 
 import { weatherPhotoUrl } from "../../../backgrounds/createWeatherPhoto";
-import type { FamilyForecastSnapshot } from "../../../contracts/familyForecast";
+import type { FamilyDay, FamilyForecastSnapshot } from "../../../contracts/familyForecast";
 import type { TemperatureUnit, TimeFormat } from "../../../contracts/preferences";
 import type { Translate } from "../../../shared/i18n/createTranslations";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
@@ -18,6 +18,22 @@ import styles from "./FamilyWeatherFull.module.css";
 
 // Small chances are noise on the hourly and daily rows.
 const MIN_SHOWN_CHANCE = 10;
+// The card shows this many days. The first week uses Today and weekday names;
+// later rows add the date so a repeated weekday stays distinct at TV distance.
+const FULL_SCREEN_DAY_LIMIT = 10;
+const FIRST_WEEK_LENGTH = 7;
+
+const forecastDayLabel = (day: FamilyDay, index: number, t: Translate) => {
+  if (index === 0) {
+    return t("family.today");
+  }
+  const name = t(WEEKDAY_KEYS[day.weekday] ?? "family.day0");
+  if (index < FIRST_WEEK_LENGTH || day.dayOfMonth === undefined) {
+    return name;
+  }
+  return t("family.dayAndDate", { date: day.dayOfMonth, day: name });
+};
+
 const chanceText = (value: number | undefined, t: Translate) =>
   value !== undefined && value >= MIN_SHOWN_CHANCE ? t("family.percent", { value }) : "";
 
@@ -32,7 +48,7 @@ const minuteText = (minute: number, format: TimeFormat, t: Translate) => {
   return t(hour < 12 ? "family.timeAm" : "family.timePm", { hour: hour % 12 || 12, minute: value });
 };
 
-// Full-screen weather: current conditions, details, the hourly strip and the week ahead.
+// Full-screen weather: current conditions, details, the hourly strip and ten days ahead.
 export const FamilyWeatherFull = ({
   forecast,
   now,
@@ -93,12 +109,18 @@ export const FamilyWeatherFull = ({
       label: t("family.sunset", { time: minuteText(forecast.sunsetMinute, timeFormat, t) }),
     });
   }
-  const lows = forecast.days.map((day) => day.low);
-  const highs = forecast.days.map((day) => day.high);
+  const days = forecast.days.slice(0, FULL_SCREEN_DAY_LIMIT);
+  const lows = days.map((day) => day.low);
+  const highs = days.map((day) => day.high);
   const weekLow = Math.min(...lows);
   const weekSpan = Math.max(1, Math.max(...highs) - weekLow);
   return (
-    <section class={styles.screen} data-family-expanded="weather" aria-label={t("family.weather")}>
+    <section
+      class={styles.screen}
+      data-family-expanded="weather"
+      data-passive={passive ? "true" : undefined}
+      aria-label={t("family.weather")}
+    >
       <div
         class={styles.photo}
         data-family-photo={scene}
@@ -163,15 +185,13 @@ export const FamilyWeatherFull = ({
             </div>
           ) : null}
         </div>
-        {forecast.days.length ? (
+        {days.length ? (
           <div class={styles.panel + " " + styles.week}>
-            <div class={styles.panelTitle}>{t("family.dailyForecast", { count: forecast.days.length })}</div>
+            <div class={styles.panelTitle}>{t("family.dailyForecast", { count: days.length })}</div>
             <ul class={styles.days} data-family-days>
-              {forecast.days.map((day, index) => (
+              {days.map((day, index) => (
                 <li class={styles.day} key={index} data-family-day={day.weekday}>
-                  <span class={styles.dayName}>
-                    {index === 0 ? t("family.today") : t(WEEKDAY_KEYS[day.weekday] ?? "family.day0")}
-                  </span>
+                  <span class={styles.dayName + " " + text.truncate}>{forecastDayLabel(day, index, t)}</span>
                   <span class={styles.icon}>
                     <WeatherIcon code={day.code} />
                   </span>
