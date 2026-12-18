@@ -126,6 +126,19 @@ test("Settings > Screensaver is driven by the remote, saves, and the rotation fo
     await expect(huck).toBeVisible();
     await expect(huck).toContainText("Huck");
     await expect(huck).toContainText("Arrow of Light");
+    await expect(huck.locator("[data-hiker]")).toHaveAttribute("data-adventure", "151");
+    const stacking = await huck.locator("[data-scouts-trail]").evaluate((scene) => {
+      const z = (selector) => Number(getComputedStyle(scene.querySelector(selector)).zIndex);
+      return { hiker: z("[data-hiker]"), label: z("[data-trail-waypoint]"), marker: z("[data-trail-marker]") };
+    });
+    expect(stacking.hiker).toBeGreaterThan(stacking.marker);
+    expect(stacking.label).toBeGreaterThan(stacking.hiker);
+    if (process.env.SCOUTS_SHOTS) {
+      await huck.screenshot({
+        animations: "disabled",
+        path: process.env.SCOUTS_SHOTS + "/screensaver-huck.png",
+      });
+    }
     await page.clock.runFor(60 * 1000);
     const jonah = page.locator('[data-screensaver-panel="scouts-1"][data-visible="true"]');
     await expect(jonah).toBeVisible();

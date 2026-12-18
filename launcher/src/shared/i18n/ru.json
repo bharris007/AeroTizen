@@ -386,6 +386,8 @@
   "scouts.hintOpen": "открыть",
   "scouts.hintPin": "закрепить / снять",
   "scouts.hintExit": "выход",
+  "scouts.hintBackPane": "к панели",
+  "scouts.hintBackTrails": "к обоим скаутам",
   "scouts.hintBackTo": "к Scouts",
   "scouts.hintUnpin": "снять",
   "scouts.requirementsHeading": "Требования",

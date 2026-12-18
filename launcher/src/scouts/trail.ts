@@ -22,7 +22,7 @@ export interface YouthTrail {
   readonly rankName: string;
   readonly requiredDone: number;
   readonly requiredTotal: number;
-  /** Waypoint the hiker stands on when the remote is not browsing this trail. -1 when the trail is empty. */
+  /** Waypoint the hiker stands on: the first in-progress adventure, otherwise the highest completed one. -1 when nothing is started. */
   readonly restIndex: number;
   readonly waypoints: readonly TrailWaypoint[];
   readonly youthId: string;
@@ -68,11 +68,13 @@ const restIndexFor = (waypoints: readonly TrailWaypoint[]) => {
   if (progress >= 0) {
     return progress;
   }
-  const upcoming = waypoints.findIndex((waypoint) => waypoint.band === "upcoming");
-  if (upcoming >= 0) {
-    return upcoming;
+  let highestComplete = -1;
+  for (let index = 0; index < waypoints.length; index += 1) {
+    if (waypoints[index]?.band === "complete") {
+      highestComplete = index;
+    }
   }
-  return waypoints.length - 1;
+  return highestComplete;
 };
 
 // Required adventures, then pinned electives, for the rank the scout is working on.

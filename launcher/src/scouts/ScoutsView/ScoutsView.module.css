@@ -122,6 +122,37 @@
   background: #6fd39a;
 }
 
+.detail {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.screen[data-scouts-screen="trail-detail"] {
+  padding: 0;
+}
+
+.screen[data-scouts-screen="trail-detail"] .top {
+  position: absolute;
+  z-index: 2;
+  top: 48px;
+  right: 96px;
+  left: 96px;
+  margin-bottom: 0;
+}
+
+.screen[data-scouts-screen="trail-detail"] .foot {
+  position: absolute;
+  z-index: 2;
+  right: 96px;
+  bottom: 36px;
+  left: 96px;
+  margin-top: 0;
+}
+
 .keys {
   margin-left: auto;
 

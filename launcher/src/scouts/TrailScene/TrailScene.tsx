@@ -63,8 +63,7 @@ export const TrailScene = ({
     curve,
     trail.waypoints.map((waypoint) => waypoint.band),
   );
-  const focusedIndex = trail.waypoints.findIndex((waypoint) => waypoint.key === focusedKey);
-  const hikerIndex = focusedIndex >= 0 ? focusedIndex : trail.restIndex;
+  const hikerIndex = trail.restIndex;
   const hikerPoint = hikerIndex >= 0 && points[hikerIndex] ? points[hikerIndex] : curve[0];
   const hikerAdventure = hikerIndex >= 0 ? trail.waypoints[hikerIndex]?.adventureId : undefined;
   const restAdventure = trail.restIndex >= 0 ? trail.waypoints[trail.restIndex]?.adventureId : undefined;
@@ -141,6 +140,41 @@ export const TrailScene = ({
           return null;
         }
         const focused = waypoint.key === focusedKey;
+        return (
+          <span
+            key={waypoint.key}
+            class={styles.marker}
+            data-band={waypoint.band}
+            data-focused={focused ? "true" : undefined}
+            data-trail-marker={waypoint.adventureId}
+            style={{ left: point.x + "%", top: point.y + "%" }}
+            aria-hidden="true"
+          >
+            {waypoint.band === "complete" ? (
+              <svg viewBox="0 0 16 16" class={styles.check}>
+                <path
+                  d="M3.2 8.2 L6.6 11.5 L12.8 4.6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            ) : null}
+          </span>
+        );
+      })}
+      {trail.waypoints.map((waypoint, index) => {
+        const point = points[index];
+        if (!point) {
+          return null;
+        }
+        const focused = waypoint.key === focusedKey;
+        const name =
+          waypoint.band === "progress"
+            ? waypoint.name + " · " + trailPercent(waypoint.percentCompleted)
+            : waypoint.name;
         const common = {
           "data-adventure": waypoint.adventureId,
           "data-band": waypoint.band,
@@ -149,33 +183,10 @@ export const TrailScene = ({
           class: styles.waypoint,
           style: { left: point.x + "%", top: point.y + "%" },
         };
-        const body = (
-          <>
-            <span class={styles.marker} aria-hidden="true">
-              {waypoint.band === "complete" ? (
-                <svg viewBox="0 0 16 16" class={styles.check}>
-                  <path
-                    d="M3.2 8.2 L6.6 11.5 L12.8 4.6"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.4"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              ) : null}
-            </span>
-            <span class={styles.waypointName}>
-              {waypoint.band === "progress"
-                ? waypoint.name + " · " + trailPercent(waypoint.percentCompleted)
-                : waypoint.name}
-            </span>
-          </>
-        );
         if (!onActivate) {
           return (
             <div key={waypoint.key} {...common}>
-              {body}
+              <span class={styles.waypointName}>{name}</span>
             </div>
           );
         }
@@ -185,9 +196,12 @@ export const TrailScene = ({
             type="button"
             {...common}
             aria-label={accessibleName(waypoint, t)}
-            onClick={() => onActivate(waypoint.key)}
+            onClick={(event) => {
+              event.stopPropagation();
+              onActivate(waypoint.key);
+            }}
           >
-            {body}
+            <span class={styles.waypointName}>{name}</span>
           </button>
         );
       })}

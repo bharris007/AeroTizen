@@ -386,6 +386,8 @@
   "scouts.hintOpen": "فتح",
   "scouts.hintPin": "تثبيت / إلغاء",
   "scouts.hintExit": "خروج",
+  "scouts.hintBackPane": "إلى اللوحة",
+  "scouts.hintBackTrails": "إلى الكشافين",
   "scouts.hintBackTo": "إلى Scouts",
   "scouts.hintUnpin": "إلغاء التثبيت",
   "scouts.requirementsHeading": "المتطلبات",
