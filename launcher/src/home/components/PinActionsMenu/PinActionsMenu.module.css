@@ -1,0 +1,82 @@
+.backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1000;
+  background: var(--menu-backdrop);
+}
+
+.menu {
+  outline: none;
+  position: fixed;
+  z-index: 1001;
+  box-sizing: border-box;
+  width: 520px;
+  max-width: calc(100% - 48px);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  color: var(--menu-text);
+  font-family: inherit;
+  border: 1px solid var(--menu-border);
+  border-radius: 24px;
+  background: var(--menu-surface);
+  box-shadow: var(--menu-shadow);
+}
+
+.focus {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  height: 60px;
+  box-sizing: border-box;
+  border: 2px solid var(--focus);
+  border-radius: 17px;
+  background: var(--menu-focus-surface);
+  transition: transform var(--motion-duration-focus) ease-out;
+}
+
+.option {
+  display: flex;
+  position: relative;
+  z-index: 1;
+  align-items: center;
+  flex: 0 0 60px;
+  height: 60px;
+  min-height: 60px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 16px;
+  border-radius: 17px;
+  color: var(--menu-option-text);
+  cursor: pointer;
+  font-size: 22px;
+  font-weight: 600;
+
+  & + & {
+    margin-top: 4px;
+  }
+
+  > * + * {
+    -webkit-margin-start: 12px;
+  }
+}
+
+.icon {
+  display: flex;
+  flex: 0 0 auto;
+
+  > svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.label {
+  min-width: 0;
+}

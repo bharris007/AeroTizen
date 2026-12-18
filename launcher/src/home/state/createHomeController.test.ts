@@ -8,19 +8,23 @@ import { createHomeController } from "./createHomeController";
 
 const KEY = launcherConfig.KEY;
 
-const controller = () => {
+const controller = (pins: { header?: readonly string[]; home?: readonly string[] } = {}) => {
   const inventory = createStore<Inventory>({
     apps: [{ id: "demo", name: "Demo" }],
     inputs: [],
     items: [],
     ready: true,
   });
+  const toasts: string[] = [];
   let saved = {
     continueWatching: false,
     home: ["demo"],
     homeAppLayout: "grid" as const,
     homeCardColumns: 3,
     homeInitialized: true,
+    pinnedHeaderIds: [...(pins.header ?? [])],
+    pinnedHomeIds: [...(pins.home ?? ["calendar", "weather"])],
+    pinnedHomeInitialized: pins.home !== undefined,
     radarView: null as {
       latitude: number;
       longitude: number;
@@ -44,8 +48,12 @@ const controller = () => {
     hideToast: () => undefined,
     homewatch: { useSamsungHome: () => undefined },
     inputs: { show: () => undefined },
+    toast: (message: string) => {
+      toasts.push(message);
+    },
+    translate: (key: string) => key,
   };
-  return createHomeController(
+  const home = createHomeController(
     {
       appItems: { current: null },
       appViewport: { current: null },
@@ -63,6 +71,7 @@ const controller = () => {
       action();
     },
   );
+  return Object.assign(home, { readSettings: () => saved, toasts });
 };
 
 const press = (home: ReturnType<typeof controller>, code: number) => {
@@ -108,67 +117,47 @@ test("moves from the header to Family and between its columns", () => {
   expect(home.state.getSnapshot()).toMatchObject({ page: "family", selected: "family-tab" });
 });
 
-test("the Scouts shortcut sits beside Christmas and opens the Scouts screen", () => {
+test("Track opens Scouts and Christmas, and Watch opens the eagle cam", () => {
   const home = controller();
   const openChristmas = vi.fn();
   const openScouts = vi.fn();
+  const openEagle = vi.fn();
   window.Christmas = { close() {}, isOpen: () => false, open: openChristmas };
   window.Scouts = { close() {}, isOpen: () => false, open: openScouts };
-  try {
-    home.bridge.focus();
-    press(home, KEY.UP);
-    press(home, KEY.UP);
-    expect(home.state.getSnapshot().selected).toBe("family-tab");
-    press(home, KEY.LEFT);
-    expect(home.state.getSnapshot().selected).toBe("scouts-shortcut");
-    press(home, KEY.LEFT);
-    expect(home.state.getSnapshot().selected).toBe("christmas-shortcut");
-    press(home, KEY.LEFT);
-    expect(home.state.getSnapshot().selected).toBe("eagle-shortcut");
-    press(home, KEY.LEFT);
-    expect(home.state.getSnapshot().selected).toBe("gear");
-    press(home, KEY.RIGHT);
-    expect(home.state.getSnapshot().selected).toBe("eagle-shortcut");
-    press(home, KEY.RIGHT);
-    expect(home.state.getSnapshot().selected).toBe("christmas-shortcut");
-    ok(home);
-    expect(openChristmas).toHaveBeenCalledOnce();
-
-    press(home, KEY.RIGHT);
-    expect(home.state.getSnapshot().selected).toBe("scouts-shortcut");
-    ok(home);
-    expect(openScouts).toHaveBeenCalledOnce();
-    expect(home.state.getSnapshot()).toMatchObject({ page: "family", selected: "scouts-shortcut" });
-
-    press(home, KEY.RIGHT);
-    expect(home.state.getSnapshot().selected).toBe("family-tab");
-  } finally {
-    window.Christmas = undefined;
-    window.Scouts = undefined;
-  }
-});
-
-test("the Eagle shortcut sits left of Christmas and opens the eagle cam", () => {
-  const home = controller();
-  const openEagle = vi.fn();
   window.Eagle = { close() {}, isOpen: () => false, open: openEagle };
   try {
     home.bridge.focus();
     press(home, KEY.UP);
     press(home, KEY.UP);
-    press(home, KEY.LEFT);
-    press(home, KEY.LEFT);
-    press(home, KEY.LEFT);
-    expect(home.state.getSnapshot().selected).toBe("eagle-shortcut");
+    press(home, KEY.RIGHT);
+    press(home, KEY.RIGHT);
+    expect(home.state.getSnapshot().selected).toBe("track-tab");
+    ok(home);
+    expect(home.state.getSnapshot()).toMatchObject({ page: "track", selected: "track-tab" });
+    press(home, KEY.DOWN);
+    expect(home.state.getSnapshot().selected).toBe("channel:scouts");
+    ok(home);
+    expect(openScouts).toHaveBeenCalledOnce();
+    press(home, KEY.RIGHT);
+    expect(home.state.getSnapshot().selected).toBe("channel:christmas");
+    ok(home);
+    expect(openChristmas).toHaveBeenCalledWith("countdown");
+
+    home.showPage("home");
+    press(home, KEY.DOWN);
+    press(home, KEY.RIGHT);
+    press(home, KEY.RIGHT);
+    expect(home.state.getSnapshot().selected).toBe("channel:eagles");
     ok(home);
     expect(openEagle).toHaveBeenCalledOnce();
-    expect(home.state.getSnapshot().selected).toBe("eagle-shortcut");
   } finally {
+    window.Christmas = undefined;
+    window.Scouts = undefined;
     window.Eagle = undefined;
   }
 });
 
-test("the header remote walk has no Wi-Fi stop: gear to Watch and back with no gap", () => {
+test("the header remote walk has no Wi-Fi stop: gear to Track and back with no gap", () => {
   const home = controller();
   home.bridge.focus();
   press(home, KEY.UP);
@@ -179,18 +168,31 @@ test("the header remote walk has no Wi-Fi stop: gear to Watch and back with no g
       press(home, key);
       return home.state.getSnapshot().selected;
     });
-  // Left runs through every shortcut, then holds at the gear.
-  expect(walk(KEY.LEFT, 5)).toEqual(["scouts-shortcut", "christmas-shortcut", "eagle-shortcut", "gear", "gear"]);
-  // Right runs back across without skipping, then holds at the Watch tab; Wi-Fi is status only.
-  expect(walk(KEY.RIGHT, 6)).toEqual([
-    "eagle-shortcut",
-    "christmas-shortcut",
-    "scouts-shortcut",
-    "family-tab",
-    "home-tab",
-    "home-tab",
-  ]);
+  // No pins: Left holds at the gear. Right runs Home, Watch, Track, then holds.
+  expect(walk(KEY.LEFT, 3)).toEqual(["gear", "gear", "gear"]);
+  expect(walk(KEY.RIGHT, 5)).toEqual(["family-tab", "home-tab", "track-tab", "track-tab", "track-tab"]);
   expect(home.state.getSnapshot().selected).not.toBe("network");
+});
+
+test("a pinned header icon opens its channel and an empty pin list leaves only the gear", () => {
+  const home = controller({ header: ["scouts", "weather"] });
+  const openScouts = vi.fn();
+  window.Scouts = { close() {}, isOpen: () => false, open: openScouts };
+  try {
+    home.bridge.focus();
+    press(home, KEY.UP);
+    press(home, KEY.UP);
+    press(home, KEY.LEFT);
+    expect(home.state.getSnapshot().selected).toBe("pin:weather");
+    press(home, KEY.LEFT);
+    expect(home.state.getSnapshot().selected).toBe("pin:scouts");
+    ok(home);
+    expect(openScouts).toHaveBeenCalledOnce();
+    press(home, KEY.LEFT);
+    expect(home.state.getSnapshot().selected).toBe("gear");
+  } finally {
+    window.Scouts = undefined;
+  }
 });
 
 test("OK opens a Family pane full screen and Back closes it with focus kept on that pane", () => {
@@ -527,4 +529,82 @@ test("the full-screen calendar moves one day at a time and Up picks 1, 3 or 5 da
   // The span is remembered the next time the calendar opens.
   home.expandPane("calendar");
   expect(home.state.getSnapshot()).toMatchObject({ calendarFocus: "grid", calendarSpan: 1 });
+});
+
+const holdOk = (home: ReturnType<typeof controller>) => {
+  vi.useFakeTimers();
+  try {
+    press(home, KEY.ENTER);
+    vi.advanceTimersByTime(launcherConfig.LONG_PRESS_MS);
+    home.bridge.keyup(KEY.ENTER);
+  } finally {
+    vi.useRealTimers();
+  }
+};
+
+test("holding OK on Track pins a channel, refuses a sixth shortcut, and opens Home panes", () => {
+  const home = controller();
+  home.bridge.focus();
+  home.showPage("track");
+  press(home, KEY.DOWN);
+  expect(home.state.getSnapshot().selected).toBe("channel:scouts");
+  holdOk(home);
+  expect(home.readSettings().pinnedHeaderIds).toEqual(["scouts"]);
+  expect(home.toasts).toContain("channels.pinnedHeader");
+  holdOk(home);
+  expect(home.readSettings().pinnedHeaderIds).toEqual([]);
+
+  home.showPage("track");
+  press(home, KEY.DOWN);
+  press(home, KEY.RIGHT);
+  press(home, KEY.RIGHT);
+  expect(home.state.getSnapshot().selected).toBe("channel:weather");
+  ok(home);
+  expect(home.state.getSnapshot()).toMatchObject({ expanded: "weather", page: "track" });
+  press(home, KEY.BACK);
+  expect(home.state.getSnapshot()).toMatchObject({
+    expanded: null,
+    page: "track",
+    selected: "channel:weather",
+  });
+
+  holdOk(home);
+  expect(home.state.getSnapshot().pinMenu).toEqual({ id: "weather" });
+  home.choosePin("header");
+  expect(home.readSettings().pinnedHeaderIds).toEqual(["weather"]);
+  home.choosePin("home");
+  expect(home.readSettings().pinnedHomeIds).toEqual(["calendar"]);
+  home.dismissPin();
+  expect(home.state.getSnapshot().pinMenu).toBeNull();
+});
+
+test("a full header tells the viewer that five shortcuts is the maximum", () => {
+  const home = controller({ header: ["one", "two", "three", "four", "five"] });
+  home.bridge.focus();
+  home.showPage("home");
+  press(home, KEY.DOWN);
+  expect(home.state.getSnapshot().selected).toBe("app:demo");
+  holdOk(home);
+  expect(home.readSettings().pinnedHeaderIds).toEqual(["one", "two", "three", "four", "five"]);
+  expect(home.toasts).toContain("channels.headerLimit");
+});
+
+test("Home navigation follows zero, one, or two pinned panes", () => {
+  const none = controller({ home: [] });
+  none.bridge.focus();
+  expect(none.state.getSnapshot()).toMatchObject({ page: "family", selected: "family-tab" });
+  press(none, KEY.DOWN);
+  expect(none.state.getSnapshot().selected).toBe("family-tab");
+
+  const calendar = controller({ home: ["calendar"] });
+  calendar.bridge.focus();
+  expect(calendar.state.getSnapshot().selected).toBe("family-calendar");
+  press(calendar, KEY.RIGHT);
+  expect(calendar.state.getSnapshot().selected).toBe("family-calendar");
+
+  const both = controller();
+  both.bridge.focus();
+  expect(both.state.getSnapshot().selected).toBe("family-weather");
+  press(both, KEY.RIGHT);
+  expect(both.state.getSnapshot().selected).toBe("family-calendar");
 });

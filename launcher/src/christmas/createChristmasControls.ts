@@ -199,7 +199,7 @@ export const createChristmasControls = ({
     state,
     subscribe: state.subscribe,
     isOpen: () => state.getSnapshot().open,
-    open() {
+    open(screen) {
       if (disposed || state.getSnapshot().open) {
         return;
       }
@@ -207,8 +207,9 @@ export const createChristmasControls = ({
       state.set({
         ...CLOSED,
         bingo: { ...EMPTY_BINGO, checked: readChecks(storage, storageKey) },
-        open: true,
         now: now(),
+        open: true,
+        screen: screen === "countdown" ? "countdown" : "bingo",
       });
       scheduleTick();
     },

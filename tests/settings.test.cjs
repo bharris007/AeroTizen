@@ -283,3 +283,28 @@ test("screensaver settings default to 20 minutes with every panel, persist, and 
   assert.equal(junk.screensaverIdleMinutes, 20);
   assert.deepEqual(junk.screensaverPanels, ["weather", "calendar", "christmas", "scouts", "radar"]);
 });
+
+test("header pins start empty and Home pins start as calendar and weather until cleared", () => {
+  const key = "aerotizen.settings.v1";
+  const first = loadSettings({});
+  assert.deepEqual(first.settings.getSnapshot().pinnedHeaderIds, []);
+  assert.equal(first.settings.getSnapshot().pinnedHomeInitialized, false);
+  assert.deepEqual(first.settings.getSnapshot().pinnedHomeIds, ["calendar", "weather"]);
+  assert.equal(JSON.parse(first.store[key]).pinnedHomeIds, null);
+  assert.deepEqual(JSON.parse(first.store[key]).pinnedHeaderIds, []);
+
+  first.settings.update({
+    pinnedHeaderIds: ["scouts", "scouts", "nope id", "eagles", "a", "b", "c", "d"],
+    pinnedHomeIds: ["eagles", "weather", "calendar"],
+  });
+  const saved = loadSettings(first.store).settings.getSnapshot();
+  assert.deepEqual(saved.pinnedHeaderIds, ["scouts", "eagles", "a", "b", "c"]);
+  assert.equal(saved.pinnedHomeInitialized, true);
+  assert.deepEqual(saved.pinnedHomeIds, ["weather", "calendar"]);
+
+  const again = loadSettings(first.store);
+  again.settings.update({ pinnedHomeIds: [] });
+  const cleared = loadSettings(again.store).settings.getSnapshot();
+  assert.equal(cleared.pinnedHomeInitialized, true);
+  assert.deepEqual(cleared.pinnedHomeIds, []);
+});

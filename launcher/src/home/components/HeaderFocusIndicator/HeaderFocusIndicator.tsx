@@ -7,11 +7,6 @@ import type { HomeEnvironment } from "../../types";
 
 import styles from "./HeaderFocusIndicator.module.css";
 
-const GROUP_KEYS: Record<"tabs" | "shortcuts", readonly string[]> = {
-  tabs: ["family-tab", "home-tab"],
-  shortcuts: ["gear", "eagle-shortcut", "christmas-shortcut", "scouts-shortcut"],
-};
-
 interface PlateBox {
   height: string;
   transform: string;
@@ -24,15 +19,17 @@ const sameBox = (first: PlateBox, second: PlateBox) =>
 export const HeaderFocusIndicator = ({
   env,
   group = "shortcuts",
+  keys,
   theme,
 }: {
   env: HomeEnvironment;
   group?: "shortcuts" | "tabs";
+  keys: readonly string[];
   theme: Theme;
 }) => {
   const { language } = useTranslation();
   const tabs = group === "tabs";
-  const keys = GROUP_KEYS[group];
+  const keyList = keys.join("\n");
   const focused = useStoreSelector(env.state, (state) => state.active && keys.includes(state.selected));
   const key = useStoreSelector(env.state, (state) => {
     if (state.active && keys.includes(state.selected)) {
@@ -92,7 +89,7 @@ export const HeaderFocusIndicator = ({
       fonts?.removeEventListener("loadingdone", followLayout);
       view.removeEventListener("resize", followLayout);
     };
-  }, [env, key, language, theme]);
+  }, [env, key, keyList, language, theme]);
   return (
     <div
       aria-hidden="true"

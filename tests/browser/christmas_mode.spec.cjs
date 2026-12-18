@@ -68,35 +68,39 @@ test("Christmas Mode opens from the Settings badge and is driven entirely by the
   expect(await page.evaluate(() => window.Christmas.isOpen())).toBe(false);
 });
 
-test("the header Christmas icon sits between the gear and Scouts and opens Bingo", async ({ page }) => {
+test("the Track tab opens the Christmas countdown", async ({ page }) => {
   await page.goto("/");
   await page.waitForFunction(() => window.AeroTizen?.settingsUi && window.Christmas);
-  const icon = page.locator("#christmas-shortcut");
-  await expect(icon).toBeVisible();
-  await expect(icon).toHaveAttribute("aria-label", "Christmas Mode");
+  await expect(page.locator("#christmas-shortcut")).toHaveCount(0);
+  await expect(page.locator("[data-header-pin]")).toHaveCount(0);
   const order = await page.evaluate(() =>
     [...document.querySelector("[data-header-shortcuts]").children].map((node) => node.id).filter(Boolean),
   );
-  expect(order.slice(0, 4)).toEqual(["gear", "eagle-shortcut", "christmas-shortcut", "scouts-shortcut"]);
+  expect(order).toEqual(["gear"]);
   expect(order).not.toContain("network");
-  await expect(page.locator("[data-header-tabs] [role=button]")).toHaveText(["Home", "Watch"]);
+  await expect(page.locator("[data-header-tabs] [role=button]")).toHaveText(["Home", "Watch", "Track"]);
 
   await page.keyboard.press("ArrowUp");
   await expect(page.locator("[data-family-radar]")).toHaveAttribute("data-focused", "true");
   await page.keyboard.press("ArrowUp");
   await expect(page.locator("#family-tab")).toHaveAttribute("data-focused", "true");
-  await page.keyboard.press("ArrowLeft");
-  await expect(page.locator("#scouts-shortcut")).toHaveAttribute("data-focused", "true");
-  await page.keyboard.press("ArrowLeft");
-  await expect(icon).toHaveAttribute("data-focused", "true");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#track-tab")).toHaveAttribute("data-focused", "true");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowRight");
+  const tile = page.locator('[data-channel="christmas"]');
+  await expect(tile).toHaveAttribute("data-focused", "true");
   await page.keyboard.press("Enter");
 
   const mode = page.locator("#christmas-mode");
   await expect(mode).toBeVisible();
-  await expect(mode.locator("[data-christmas-bingo] h1")).toHaveText("Play Christmas Bingo");
-  await expect(mode.locator("[data-christmas-countdown]")).toHaveCount(0);
+  await expect(mode.locator('[data-christmas-countdown="countdown"]')).toBeVisible();
+  await expect(mode.locator("[data-christmas-bingo]")).toHaveCount(0);
 
   await page.keyboard.press("Escape");
   await expect(mode).toBeHidden();
+  await expect(tile).toHaveAttribute("data-focused", "true");
   expect(await page.evaluate(() => window.Christmas.isOpen())).toBe(false);
 });

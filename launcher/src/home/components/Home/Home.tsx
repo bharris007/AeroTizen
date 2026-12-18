@@ -1,6 +1,12 @@
 import { ArrowUp } from "lucide-preact";
 import { useLayoutEffect } from "preact/hooks";
 
+import {
+  orderedHomePanes,
+  resolvePinnedHomeIds,
+  trackChannelIds,
+  watchTileIds,
+} from "../../../services/channels/channelRegistry";
 import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
@@ -14,6 +20,7 @@ import { FamilyExpanded } from "../FamilyExpanded/FamilyExpanded";
 import { HomeControl } from "../HomeControl/HomeControl";
 import { HomeHeader } from "../HomeHeader/HomeHeader";
 import { InputDock } from "../InputDock/InputDock";
+import { PinActionsMenu } from "../PinActionsMenu/PinActionsMenu";
 
 import styles from "./Home.module.css";
 
@@ -31,9 +38,11 @@ export const Home = ({ env }: { env: HomeEnvironment }) => {
     apps,
     env.runtime.config,
   );
-  const visibleHome = home.filter(
-    (id) => isBuiltInTile(id, env.runtime.config) || !ready || apps.some((app) => app.id === id),
+  const visibleHome = watchTileIds(
+    home.filter((id) => isBuiltInTile(id, env.runtime.config) || !ready || apps.some((app) => app.id === id)),
   );
+  const pinnedHomeIds = orderedHomePanes(resolvePinnedHomeIds(settings.pinnedHomeIds, settings.pinnedHomeInitialized));
+  const trackIds = trackChannelIds();
   const showContinueWatching = page === "home" && settings.continueWatching && items.length > 0;
   const dockInputs =
     page === "home" &&
@@ -53,6 +62,8 @@ export const Home = ({ env }: { env: HomeEnvironment }) => {
     ready,
     settings.home,
     settings.homeInitialized,
+    settings.pinnedHeaderIds,
+    settings.pinnedHomeIds,
     draft,
     settings.homeCardColumns,
     settings.homeAppLayout,
@@ -108,7 +119,22 @@ export const Home = ({ env }: { env: HomeEnvironment }) => {
                 <p id="apps-empty" class={styles.empty} hidden={page !== "apps" || apps.length > 0}>
                   {t("home.emptyApps")}
                 </p>
-                <FamilyBoard env={env} shown={page === "family"} timeFormat={settings.timeFormat} />
+                <AppGrid
+                  env={env}
+                  ids={trackIds}
+                  apps={apps}
+                  settings={settings}
+                  page="track"
+                  shown={page === "track"}
+                  active={active}
+                  label={t("channels.track")}
+                />
+                <FamilyBoard
+                  env={env}
+                  pinnedHomeIds={pinnedHomeIds}
+                  shown={page === "family"}
+                  timeFormat={settings.timeFormat}
+                />
                 <ContinueWatchingRow
                   env={env}
                   items={items}
@@ -137,7 +163,14 @@ export const Home = ({ env }: { env: HomeEnvironment }) => {
           </div>
         </div>
       </div>
+      {(page === "home" || page === "track") && (
+        <p class={styles.keyHint} data-channel-key-hint>
+          <kbd>{t("channels.holdOk")}</kbd>
+          {t("channels.holdAction")}
+        </p>
+      )}
       <AppActionsMenu env={env} />
+      <PinActionsMenu env={env} />
       <FamilyExpanded env={env} timeFormat={settings.timeFormat} unit={settings.tempUnit === "F" ? "F" : "C"} />
     </div>
   );

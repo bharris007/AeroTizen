@@ -1,0 +1,79 @@
+.tile {
+  color: #fff;
+}
+
+.fill {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+
+  &[data-channel-fill="eagles"] {
+    background: #6e4a28;
+  }
+
+  &[data-channel-fill="scouts"] {
+    background: #2f6b45;
+  }
+
+  &[data-channel-fill="christmas"] {
+    background: #8d2d3a;
+  }
+
+  &[data-channel-fill="weather"] {
+    background: #2d628c;
+  }
+
+  &[data-channel-fill="calendar"] {
+    background: #4c4580;
+  }
+}
+
+.mark {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 112px;
+  height: 112px;
+
+  > svg {
+    width: 96px;
+    height: 96px;
+  }
+
+  &[data-channel-mark="eagles"] {
+    color: #f4d7a1;
+  }
+
+  &[data-channel-mark="scouts"] {
+    color: #d7f5c8;
+  }
+
+  &[data-channel-mark="christmas"] {
+    color: #fff;
+  }
+
+  &[data-channel-mark="weather"] {
+    color: #d7ecff;
+  }
+
+  &[data-channel-mark="calendar"] {
+    color: #efe7ff;
+  }
+}
+
+.name {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  left: 18px;
+  z-index: 1;
+  font-family: var(--font-ui, "SamsungOne", "Roboto", Arial, sans-serif);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}

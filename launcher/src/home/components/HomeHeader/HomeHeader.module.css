@@ -91,6 +91,19 @@
   transition: color var(--motion-duration-feedback) linear;
 }
 
+.pinArt {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.pinLetter {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .notice {
   position: absolute;
   top: 5px;

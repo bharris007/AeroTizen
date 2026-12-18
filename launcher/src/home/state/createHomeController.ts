@@ -1,7 +1,20 @@
 import { isTizenTv } from "../../platform/tizen/detectTizen";
+import {
+  channelById,
+  channelKey,
+  idFromKey,
+  orderedHomePanes,
+  pinKey,
+  resolvePinnedHomeIds,
+  toggleHeaderPin,
+  toggleHomePin,
+  trackChannelIds,
+  watchTileIds,
+} from "../../services/channels/channelRegistry";
 import { resolveFamilyLocation } from "../../services/family/familyLocation";
 import { clampRadarZoom, moveRadarCenter, radarViewport } from "../../services/radar/radarView";
 import { getAppGridColumns } from "../../shared/apps/appCardSizes";
+import type { MessageKey } from "../../shared/i18n/catalogues";
 import { createInputScope } from "../../shared/input/createInputScope";
 import { focusControl } from "../../shared/navigation/focusControl";
 import { createStore } from "../../shared/state/createStore";
@@ -19,15 +32,8 @@ import type {
 
 import { revealHorizontalItem } from "./horizontalScroll";
 
-const HEADER_KEYS = [
-  "gear",
-  "eagle-shortcut",
-  "christmas-shortcut",
-  "scouts-shortcut",
-  "family-tab",
-  "home-tab",
-] as const;
-const FAMILY_ROW_KEYS = ["family-weather", "family-calendar"] as const;
+const TAB_KEYS = ["family-tab", "home-tab", "track-tab"] as const;
+const FAMILY_CARD_KEYS = ["family-weather", "family-calendar"] as const;
 export const FAMILY_DAY_KEY = "family-day";
 export const FAMILY_RADAR_KEY = "family-radar";
 // The calendar keeps events from a week back to a month ahead.
@@ -44,6 +50,9 @@ const tabForPage = (page: Page) => {
   if (page === "family") {
     return "family-tab";
   }
+  if (page === "track") {
+    return "track-tab";
+  }
   return "home-tab";
 };
 
@@ -57,8 +66,13 @@ const pageForTab = (key: string): Page | null => {
   if (key === "family-tab") {
     return "family";
   }
+  if (key === "track-tab") {
+    return "track";
+  }
   return null;
 };
+
+const tileKey = (id: string) => (channelById(id) ? channelKey(id) : "app:" + id);
 // Reserve 16px for the focus outline beyond the 112px top and 80px bottom fades.
 const TOP_SCROLL_CLEARANCE = 128;
 const BOTTOM_SCROLL_CLEARANCE = 96;
@@ -74,7 +88,7 @@ const APP_MENU_CHOICES = {
 
 type Rows = readonly (readonly string[])[];
 
-const getSelectedKey = (rows: Rows, selected: string, started: boolean) => {
+const getSelectedKey = (rows: Rows, selected: string, started: boolean, fallback: string) => {
   const first = rows[1]?.[0];
   if (!started && first) {
     return first;
@@ -82,7 +96,7 @@ const getSelectedKey = (rows: Rows, selected: string, started: boolean) => {
   if (rows.some((row) => row.includes(selected))) {
     return selected;
   }
-  return first || "home-tab";
+  return first || fallback;
 };
 
 const getScrollOffset = ({
@@ -176,7 +190,9 @@ export const createHomeController = (
     | "activate"
     | "showPage"
     | "choose"
+    | "choosePin"
     | "dismiss"
+    | "dismissPin"
     | "menuChoices"
     | "calendarToday"
     | "collapsePane"
@@ -202,6 +218,7 @@ export const createHomeController = (
     calendarSpan: DEFAULT_CALENDAR_SPAN,
     calendarStart: 0,
     expanded: null,
+    expandedFrom: null,
     scroll: 0,
     continueOffset: 0,
     selected: "",
@@ -219,6 +236,7 @@ export const createHomeController = (
     moving: null,
     draft: null,
     menu: null,
+    pinMenu: null,
   });
   let timer: number | undefined;
   let enterDown = false;
@@ -249,9 +267,32 @@ export const createHomeController = (
       (id) => isBuiltInTile(id, runtime.config) || !inventory.getSnapshot().ready || runtime.apps.byId(id),
     );
   };
-  const ids = () =>
-    state.getSnapshot().page === "home" ? homeIds() : inventory.getSnapshot().apps.map((app) => app.id);
-  const scrollApps = () => state.getSnapshot().page === "home" && settings.getSnapshot().homeAppLayout === "scroll";
+  const headerPinIds = () => [...settings.getSnapshot().pinnedHeaderIds];
+  const homePanes = () =>
+    orderedHomePanes(
+      resolvePinnedHomeIds(settings.getSnapshot().pinnedHomeIds, settings.getSnapshot().pinnedHomeInitialized),
+    );
+  const headerKeys = () => ["gear", ...headerPinIds().map((id) => pinKey(id)), ...TAB_KEYS];
+  const notify = (key: MessageKey) => {
+    const message = runtime.translate?.(key);
+    if (message) {
+      runtime.toast(message);
+    }
+  };
+  const ids = () => {
+    const page = state.getSnapshot().page;
+    if (page === "track") {
+      return trackChannelIds();
+    }
+    if (page === "home") {
+      return watchTileIds(homeIds());
+    }
+    return inventory.getSnapshot().apps.map((app) => app.id);
+  };
+  const scrollGrid = () => {
+    const page = state.getSnapshot().page;
+    return (page === "home" || page === "track") && settings.getSnapshot().homeAppLayout === "scroll";
+  };
   const getScroller = (key: string) => {
     if (key.startsWith("continue:")) {
       return {
@@ -260,7 +301,7 @@ export const createHomeController = (
         offset: "continueOffset",
       } as const;
     }
-    if (key.startsWith("app:") && scrollApps()) {
+    if ((key.startsWith("app:") || key.startsWith("channel:")) && scrollGrid()) {
       return { track: env.appItems.current, viewport: env.appViewport.current, offset: "appOffset" } as const;
     }
     return null;
@@ -268,26 +309,33 @@ export const createHomeController = (
   const sourceKey = (source: { type: string; number?: number }) => "input:" + source.type + ":" + source.number;
   const rows = (): readonly (readonly string[])[] => {
     const page = state.getSnapshot().page;
+    const header = headerKeys();
     if (page === "family") {
       // The radar and day controls sit on the cards. Up from each card reaches its own control.
-      return [HEADER_KEYS, FAMILY_ROW_KEYS, [FAMILY_RADAR_KEY, FAMILY_DAY_KEY]];
+      const panes = homePanes();
+      const cards = panes.map((pane) => (pane === "weather" ? "family-weather" : "family-calendar"));
+      const controls = panes.map((pane) => (pane === "weather" ? FAMILY_RADAR_KEY : FAMILY_DAY_KEY));
+      return cards.length ? [header, cards, controls] : [header];
     }
-    const columns = getAppGridColumns(settings.getSnapshot().homeCardColumns, page);
-    const appKeys = ids().map((id) => "app:" + id);
-    const all = state.getSnapshot().page === "apps" ? [ADD_APPS_KEY, ...appKeys] : appKeys;
-    const rowLength = scrollApps() ? Math.max(1, all.length) : columns;
-    const appRows = Array.from({ length: Math.ceil(all.length / rowLength) }, (_, index) =>
+    const columns = getAppGridColumns(settings.getSnapshot().homeCardColumns, page === "apps" ? "apps" : "home");
+    const tileKeys = ids().map(tileKey);
+    const all = page === "apps" ? [ADD_APPS_KEY, ...tileKeys] : tileKeys;
+    const rowLength = scrollGrid() ? Math.max(1, all.length) : columns;
+    const tileRows = Array.from({ length: Math.ceil(all.length / rowLength) }, (_, index) =>
       all.slice(index * rowLength, (index + 1) * rowLength),
     );
-    const appLayout = [HEADER_KEYS, ...appRows];
-    if (state.getSnapshot().page !== "home") {
-      return appKeys.length ? [...appLayout, ["back-to-top"]] : appLayout;
+    const layout = [header, ...tileRows];
+    if (page === "apps") {
+      return tileKeys.length ? [...layout, ["back-to-top"]] : layout;
+    }
+    if (page !== "home") {
+      return layout;
     }
     const { items, inputs } = inventory.getSnapshot();
     const continueRows =
       settings.getSnapshot().continueWatching && items.length ? [items.map((item) => "continue:" + item.key)] : [];
     const inputRows = inputs.length ? [inputs.map(sourceKey)] : [];
-    return [...appLayout, ...continueRows, ...inputRows];
+    return [...layout, ...continueRows, ...inputRows];
   };
   const focus = () => {
     if (document.hidden || runtime.settingsUi?.isOpen()) {
@@ -304,9 +352,13 @@ export const createHomeController = (
       update({ menu: null });
       cancelPress();
     }
+    if (pending.pinMenu && !ids().includes(pending.pinMenu.id)) {
+      update({ pinMenu: null });
+      cancelPress();
+    }
     const list = rows();
     const old = state.getSnapshot().selected;
-    const selected = getSelectedKey(list, old, started);
+    const selected = getSelectedKey(list, old, started, tabForPage(pending.page));
     if (list[1]?.length) {
       started = true;
     }
@@ -335,7 +387,8 @@ export const createHomeController = (
     // Home's header and first row always use the top position. Avoid style/layout reads for each horizontal move.
     if (
       pending.page === "family" ||
-      (pending.page === "home" && (list[0].includes(selected) || list[1]?.includes(selected)))
+      ((pending.page === "home" || pending.page === "track") &&
+        (list[0].includes(selected) || list[1]?.includes(selected)))
     ) {
       update({ appsEndOffset: 0, scroll: 0 });
       return;
@@ -396,6 +449,7 @@ export const createHomeController = (
       appsEndOffset: 0,
       scroll: 0,
       menu: null,
+      pinMenu: null,
       selected: tabForPage(page),
       expanded: null,
       radarFrame: null,
@@ -405,28 +459,30 @@ export const createHomeController = (
     });
     focus();
   };
-  const expandPane = (pane: FamilyPane) => {
+  const expandPane = (pane: FamilyPane, origin?: string) => {
     const current = state.getSnapshot();
     update({
       calendarFocus: "grid",
       calendarStart: clampDay(current.calendarDay, current.calendarSpan),
       expanded: pane,
+      expandedFrom: origin || null,
       radarFrame: null,
       radarPanning: false,
       radarPlaying: false,
-      selected: pane === "weather" ? "family-weather" : "family-calendar",
+      selected: origin || (pane === "weather" ? "family-weather" : "family-calendar"),
       weatherFocus: pane === "weather" && current.weatherRadar ? "zoomIn" : "view",
     });
     focus();
   };
   const collapsePane = () => {
-    const pane = state.getSnapshot().expanded;
+    const current = state.getSnapshot();
     update({
       expanded: null,
+      expandedFrom: null,
       radarFrame: null,
       radarPanning: false,
       radarPlaying: false,
-      selected: pane === "weather" ? "family-weather" : "family-calendar",
+      selected: current.expandedFrom || (current.expanded === "weather" ? "family-weather" : "family-calendar"),
       weatherFocus: "view",
     });
     focus();
@@ -567,20 +623,65 @@ export const createHomeController = (
     update({ calendarStart: clampDay(calendarStart + direction, calendarSpan) });
   };
   const calendarToday = () => update({ calendarStart: 0 });
+  const openChannel = (id: string, origin: string) => {
+    endMove();
+    if (id === "eagles") {
+      window.Eagle?.open();
+      return;
+    }
+    if (id === "christmas") {
+      window.Christmas?.open("countdown");
+      return;
+    }
+    if (id === "scouts") {
+      window.Scouts?.open();
+      return;
+    }
+    if (id === "weather" || id === "calendar") {
+      expandPane(id, origin);
+      return;
+    }
+    if (id === runtime.config.FIREPLACE_ID) {
+      runtime.apps.playFireplace();
+      return;
+    }
+    if (id === runtime.config.DADTUBE_ID) {
+      runtime.apps.openDadTube();
+      return;
+    }
+    const app = runtime.apps.byId(id);
+    if (app) {
+      runtime.apps.launch(app);
+    }
+  };
+  const applyHeaderPin = (id: string) => {
+    const result = toggleHeaderPin(headerPinIds(), id);
+    if (result.status === "limit") {
+      notify("channels.headerLimit");
+      return;
+    }
+    settings.update({ pinnedHeaderIds: [...result.ids] });
+    notify(result.status === "pinned" ? "channels.pinnedHeader" : "channels.unpinnedHeader");
+  };
+  const applyHomePin = (id: string) => {
+    const result = toggleHomePin(
+      resolvePinnedHomeIds(settings.getSnapshot().pinnedHomeIds, settings.getSnapshot().pinnedHomeInitialized),
+      id,
+    );
+    if (result.status === "ignored") {
+      return;
+    }
+    settings.update({ pinnedHomeIds: [...result.ids] });
+    notify(result.status === "pinned" ? "channels.pinnedHome" : "channels.unpinnedHome");
+  };
   const activate = (key: string) => {
     const nextPage = pageForTab(key);
+    const listed = idFromKey(key, "channel:") || idFromKey(key, "pin:");
     if (key === "gear") {
       endMove();
       runtime.settingsUi?.open();
-    } else if (key === "eagle-shortcut") {
-      endMove();
-      window.Eagle?.open();
-    } else if (key === "christmas-shortcut") {
-      endMove();
-      window.Christmas?.open();
-    } else if (key === "scouts-shortcut") {
-      endMove();
-      window.Scouts?.open();
+    } else if (listed) {
+      openChannel(listed, key);
     } else if (key === "samsung-home-shortcut") {
       if (runtime.homewatch.openSamsungHome) {
         runtime.homewatch.openSamsungHome();
@@ -600,15 +701,7 @@ export const createHomeController = (
     } else if (key === ADD_APPS_KEY) {
       runtime.apps.openStore();
     } else if (key.startsWith("app:")) {
-      const id = key.slice(4);
-      const app = runtime.apps.byId(id);
-      if (id === runtime.config.FIREPLACE_ID) {
-        runtime.apps.playFireplace();
-      } else if (id === runtime.config.DADTUBE_ID) {
-        runtime.apps.openDadTube();
-      } else if (app) {
-        runtime.apps.launch(app);
-      }
+      openChannel(key.slice(4), key);
     } else if (key.startsWith("continue:")) {
       // Use the current service record; stale cards must not launch.
       const item = runtime.continueWatching.getSnapshot().items.find((item) => item.key === key.slice(9));
@@ -866,7 +959,7 @@ export const createHomeController = (
       select(FAMILY_DAY_KEY);
       return true;
     }
-    return code === K.DOWN && (FAMILY_ROW_KEYS as readonly string[]).includes(current.selected);
+    return code === K.DOWN && (FAMILY_CARD_KEYS as readonly string[]).includes(current.selected);
   };
   const keydown = (code: number, event: Pick<KeyboardEvent, "preventDefault">) =>
     transaction(() => {
@@ -878,13 +971,13 @@ export const createHomeController = (
         return;
       }
       if (MEDIA_KEY_CODES.includes(code)) {
-        if (current.page === "family" && familyKey(code, delta)) {
+        if ((current.expanded || current.page === "family") && familyKey(code, delta)) {
           event.preventDefault();
         }
         return;
       }
       event.preventDefault();
-      if (current.page === "family" && familyKey(code, delta)) {
+      if ((current.expanded || current.page === "family") && familyKey(code, delta)) {
         return;
       }
       if (current.moving) {
@@ -895,7 +988,7 @@ export const createHomeController = (
           }
           return;
         }
-        if (scrollApps() && (code === K.UP || code === K.DOWN)) {
+        if (scrollGrid() && (code === K.UP || code === K.DOWN)) {
           return;
         }
         const home = [...homeIds()];
@@ -912,10 +1005,25 @@ export const createHomeController = (
         }
         enterDown = true;
         const selected = current.selected;
+        const page = current.page;
         timer = window.setTimeout(() => {
           timer = undefined;
-          if (enterDown && selected.startsWith("app:")) {
-            update({ menu: { id: selected.slice(4) } });
+          if (!enterDown) {
+            return;
+          }
+          const channelId = idFromKey(selected, "channel:");
+          const appId = idFromKey(selected, "app:");
+          const id = channelId || appId;
+          if (id && (page === "home" || page === "track")) {
+            if (channelById(id)?.homeEligible) {
+              update({ pinMenu: { id } });
+            } else {
+              applyHeaderPin(id);
+            }
+            return;
+          }
+          if (appId) {
+            update({ menu: { id: appId } });
           }
         }, runtime.config.LONG_PRESS_MS);
         return;
@@ -984,7 +1092,7 @@ export const createHomeController = (
     focus,
     blur() {
       cancelPress();
-      update({ active: false, menu: null });
+      update({ active: false, menu: null, pinMenu: null });
     },
     keydown,
     keyup,
@@ -998,7 +1106,22 @@ export const createHomeController = (
     activate,
     showPage,
     choose,
+    choosePin(action: "header" | "home") {
+      const id = state.getSnapshot().pinMenu?.id;
+      if (!id) {
+        return;
+      }
+      if (action === "home") {
+        applyHomePin(id);
+      } else {
+        applyHeaderPin(id);
+      }
+    },
     dismiss,
+    dismissPin() {
+      update({ pinMenu: null });
+      focus();
+    },
     menuChoices,
     calendarToday,
     collapsePane,

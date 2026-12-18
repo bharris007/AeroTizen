@@ -13,7 +13,7 @@ export interface Inventory {
   readonly items: readonly ContinueItem[];
   readonly ready: boolean;
 }
-export type Page = "apps" | "family" | "home";
+export type Page = "apps" | "family" | "home" | "track";
 export type FamilyPane = "weather" | "calendar";
 export type CalendarSpan = 1 | 3 | 5;
 // Which part of the full-screen calendar the remote is on.
@@ -48,9 +48,13 @@ export interface HomeState {
   readonly draft: readonly string[] | null;
   // The Family pane shown full screen, if any.
   readonly expanded: FamilyPane | null;
+  // Key to restore when a full-screen pane was opened from Watch, Track, or a header pin.
+  readonly expandedFrom: string | null;
   readonly menu: Readonly<{ id: string }> | null;
   readonly moving: string | null;
   readonly page: Page;
+  // Hold OK on a Home-eligible tile. Up/Down + OK toggle; Back closes.
+  readonly pinMenu: Readonly<{ id: string }> | null;
   // Full-screen radar playback. A null frame follows the newest observation.
   readonly radarFrame: number | null;
   readonly radarFrameCount: number;
@@ -76,6 +80,7 @@ export interface HomeEnvironment {
   // Full-screen calendar: Back to today, change span, page by span (-1 or 1).
   calendarToday(): void;
   choose(index: number): void;
+  choosePin(action: "header" | "home"): void;
   collapsePane(): void;
   // Full-screen radar timeline: play, scrub, seek, and choose 1h or the full range.
   commandRadar(command: RadarCommand): void;
@@ -83,7 +88,8 @@ export interface HomeEnvironment {
   continueViewport: RefObject<HTMLDivElement>;
   describe(app: InstalledApp): AppPresentation;
   dismiss(): void;
-  expandPane(pane: FamilyPane): void;
+  dismissPin(): void;
+  expandPane(pane: FamilyPane, origin?: string): void;
   inventory: Store<Inventory>;
   menuChoices(): readonly HomeMenuChoice[];
   nodes: Map<string, HTMLElement>;

@@ -78,7 +78,8 @@
 }
 
 .page {
-  &[data-page="home"] {
+  &[data-page="home"],
+  &[data-page="track"] {
     animation: homeReveal var(--motion-duration-page) ease-out both;
 
     > :not([hidden]):not(:empty) ~ section:not([hidden]) {
@@ -111,6 +112,33 @@
   font-size: 34px;
   color: var(--muted);
   padding: 40px 0;
+}
+
+.keyHint {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  margin: 0 64px 18px;
+  color: var(--muted, rgba(255, 255, 255, 0.78));
+  font-family: var(--font-ui, "SamsungOne", "Roboto", Arial, sans-serif);
+  font-size: 22px;
+  font-weight: 600;
+
+  > kbd {
+    -webkit-margin-end: 12px;
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.35);
+    color: var(--fg, #fff);
+    font-family: inherit;
+    font-size: 20px;
+  }
 }
 
 .backToTop {

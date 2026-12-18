@@ -13,7 +13,8 @@
   /* Keep focused cards and reorder controls clear of the header and fade. */
   margin: 24px 0 40px;
 
-  &[data-page="home"] {
+  &[data-page="home"],
+  &[data-page="track"] {
     margin-bottom: 0;
   }
 

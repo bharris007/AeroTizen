@@ -47,6 +47,8 @@ const harness = () => {
     calendarStart: 0,
     continueOffset: 0,
     expanded: null,
+    expandedFrom: null,
+    pinMenu: null,
     weatherFocus: "view",
     weatherRadar: false,
     scroll: 0,

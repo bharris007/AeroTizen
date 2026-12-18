@@ -7,7 +7,19 @@ import type { HomeEnvironment } from "../types";
 import { HomeAppCard } from "./HomeAppCard/HomeAppCard";
 
 export const AppCard = memo(
-  ({ env, app, active, onHome }: { env: HomeEnvironment; app: InstalledApp; active: boolean; onHome?: boolean }) => {
+  ({
+    env,
+    app,
+    active,
+    headerPinned = false,
+    onHome,
+  }: {
+    env: HomeEnvironment;
+    app: InstalledApp;
+    active: boolean;
+    headerPinned?: boolean;
+    onHome?: boolean;
+  }) => {
     const presentation = useMemo(() => env.describe(app), [env, app]);
     return (
       <HomeAppCard
@@ -16,6 +28,7 @@ export const AppCard = memo(
         registered={active}
         title={presentation.title}
         presentation={presentation}
+        headerPinned={headerPinned}
         selected={onHome}
       />
     );

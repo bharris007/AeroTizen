@@ -22,6 +22,8 @@ export const createCardEnvironment = (selected = "", presentation: Partial<AppPr
     calendarStart: 0,
     continueOffset: 0,
     expanded: null,
+    expandedFrom: null,
+    pinMenu: null,
     weatherFocus: "view",
     weatherRadar: false,
     draft: null,

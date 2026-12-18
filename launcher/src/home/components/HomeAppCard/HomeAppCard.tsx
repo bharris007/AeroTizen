@@ -5,6 +5,7 @@ import { AppCard } from "../../../shared/components/AppCard/AppCard";
 import { useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import type { HomeEnvironment } from "../../types";
+import { ChannelBadges } from "../ChannelBadges/ChannelBadges";
 import { HomeControl } from "../HomeControl/HomeControl";
 import { ReorderControls } from "../ReorderControls/ReorderControls";
 
@@ -17,6 +18,7 @@ export const HomeAppCard = ({
   registered,
   children,
   className = "",
+  headerPinned = false,
   presentation,
   selected,
 }: {
@@ -26,6 +28,7 @@ export const HomeAppCard = ({
   registered: boolean;
   children?: ComponentChildren;
   className?: string;
+  headerPinned?: boolean;
   presentation?: AppPresentation;
   selected?: boolean;
 }) => {
@@ -59,6 +62,7 @@ export const HomeAppCard = ({
         </span>
       ) : null}
       {children}
+      <ChannelBadges headerPinned={headerPinned} homePinned={false} />
       {isMoving ? <ReorderControls env={env} id={id} /> : null}
     </AppCard>
   );

@@ -7,6 +7,9 @@ export const DEFAULT_SETTINGS: SettingsDefaults = {
   home: null, // null selects first-launch defaults; [] retains an empty Home.
   theme: "classic",
   performanceMode: false,
+  pinnedHeaderIds: [],
+  // null selects the first-launch Home panes; [] keeps Home empty.
+  pinnedHomeIds: null,
   radarView: null,
   screensaverIdleMinutes: DEFAULT_SCREENSAVER_IDLE_MINUTES,
   screensaverPanels: [...SCREENSAVER_PANELS],

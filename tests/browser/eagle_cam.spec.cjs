@@ -16,13 +16,12 @@ test("the eagle player is warmed in the background, the icon reveals it, and Bac
   );
   await page.goto("/");
   await page.waitForFunction(() => window.AeroTizen?.settingsUi && window.Eagle);
-  const icon = page.locator("#eagle-shortcut");
-  await expect(icon).toBeVisible();
-  await expect(icon).toHaveAttribute("aria-label", "Eagle Cam");
+  await page.evaluate(() => AeroTizen.settings.update({ home: [] }));
+  const tile = page.locator('[data-channel="eagles"]');
   const order = await page.evaluate(() =>
     [...document.querySelector("[data-header-shortcuts]").children].map((node) => node.id).filter(Boolean),
   );
-  expect(order.slice(0, 4)).toEqual(["gear", "eagle-shortcut", "christmas-shortcut", "scouts-shortcut"]);
+  expect(order).toEqual(["gear"]);
 
   // The hidden player appears on its own shortly after launch, out of sight.
   const mode = page.locator("#eagle-mode");
@@ -37,10 +36,12 @@ test("the eagle player is warmed in the background, the icon reveals it, and Bac
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("ArrowUp");
   await expect(page.locator("#family-tab")).toHaveAttribute("data-focused", "true");
-  for (let step = 0; step < 3; step += 1) {
-    await page.keyboard.press("ArrowLeft");
-  }
-  await expect(icon).toHaveAttribute("data-focused", "true");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowRight");
+  await expect(tile).toHaveAttribute("data-focused", "true");
+  await expect(tile).toHaveAttribute("aria-label", "Eagle Cam");
   // Focus on the icon starts the stream muted.
   await expect.poll(commands).toContain("prime");
   await page.keyboard.press("Enter");
@@ -56,9 +57,9 @@ test("the eagle player is warmed in the background, the icon reveals it, and Bac
   await page.keyboard.press("Escape");
   await expect(mode).toHaveAttribute("data-open", "false");
   await expect.poll(commands).toContain("sleep");
-  await expect(icon).toHaveAttribute("data-focused", "true");
+  await expect(tile).toHaveAttribute("data-focused", "true");
 
-  await icon.click();
+  await tile.click();
   await expect(mode).toHaveAttribute("data-open", "true");
   await mode.locator("[data-eagle-close]").click();
   await expect(mode).toHaveAttribute("data-open", "false");
