@@ -1,31 +1,41 @@
-const RAY_OFFSETS = [-72, -48, -24, 0, 24, 48, 72];
+const RAY_ANGLES = [-72, -48, -24, 0, 24, 48, 72];
+
+const SUMMIT_FILL: Readonly<Record<string, string>> = {
+  "arrow-of-light": "#123e7c",
+  bear: "#3a2210",
+};
 
 export const SummitEmblem = ({ rankId }: { rankId: string }) => {
-  if (rankId === "arrow-of-light") {
-    return (
-      <svg viewBox="0 0 200 120" aria-hidden="true" focusable="false" data-summit="arrow-of-light">
-        <g stroke="#ffe7a3" stroke-width="6" stroke-linecap="round">
-          {RAY_OFFSETS.map((offset) => {
-            const angle = ((offset - 90) * Math.PI) / 180;
-            const x1 = 108 + Math.cos(angle) * 28;
-            const y1 = 68 + Math.sin(angle) * 28;
-            const x2 = 108 + Math.cos(angle) * 52;
-            const y2 = 68 + Math.sin(angle) * 52;
-            return <line key={offset} x1={x1} y1={y1} x2={x2} y2={y2} />;
-          })}
-        </g>
-        <circle cx="108" cy="68" r="24" fill="#ffbf3a" />
-        <circle cx="108" cy="68" r="12" fill="#fff6c8" />
-        <path d="M16 62 H132 V54 L184 68 L132 82 V74 H16 Z" fill="#ffd56a" />
-        <path d="M16 62 L2 50 L10 62 Z M16 74 L2 86 L10 74 Z" fill="#ffd56a" />
-      </svg>
-    );
-  }
-  if (rankId === "bear") {
-    return (
-      <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false" data-summit="bear">
-        <circle cx="60" cy="60" r="56" fill="#3a2210" />
-        <circle cx="60" cy="60" r="50" fill="none" stroke="#ffd56a" stroke-width="4" />
+  const summitId = rankId === "arrow-of-light" || rankId === "bear" ? rankId : "crest";
+  return (
+    <svg
+      viewBox="0 0 120 120"
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true"
+      focusable="false"
+      data-summit={summitId}
+    >
+      <circle cx="60" cy="60" r="56" fill={SUMMIT_FILL[summitId] ?? "#10243f"} />
+      <circle cx="60" cy="60" r="50" fill="none" stroke="#ffd56a" stroke-width="4" />
+      {summitId === "arrow-of-light" ? (
+        <>
+          <g stroke="#ffe7a3" stroke-width="3.2" stroke-linecap="round">
+            {RAY_ANGLES.map((offset) => {
+              const angle = ((offset - 90) * Math.PI) / 180;
+              const x1 = 60 + Math.cos(angle) * 16;
+              const y1 = 50 + Math.sin(angle) * 16;
+              const x2 = 60 + Math.cos(angle) * 28;
+              const y2 = 50 + Math.sin(angle) * 28;
+              return <line key={offset} x1={x1} y1={y1} x2={x2} y2={y2} />;
+            })}
+          </g>
+          <circle cx="60" cy="50" r="12" fill="#ffbf3a" />
+          <circle cx="60" cy="50" r="6" fill="#fff6c8" />
+          <path d="M28 78 H72 V73 L96 82 L72 91 V86 H28 Z" fill="#ffd56a" />
+          <path d="M28 78 L20 72 L24 78 Z M28 86 L20 92 L24 86 Z" fill="#ffd56a" />
+        </>
+      ) : null}
+      {summitId === "bear" ? (
         <g fill="#ffe6b0" transform="translate(60 68)">
           <ellipse cx="0" cy="8" rx="18" ry="14" />
           <ellipse cx="-20" cy="-14" rx="7.5" ry="9" />
@@ -33,15 +43,13 @@ export const SummitEmblem = ({ rankId }: { rankId: string }) => {
           <ellipse cx="7" cy="-26" rx="7.5" ry="9.5" />
           <ellipse cx="20" cy="-14" rx="7.5" ry="9" />
         </g>
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false" data-summit="crest">
-      <circle cx="60" cy="60" r="56" fill="#10243f" />
-      <circle cx="60" cy="60" r="50" fill="none" stroke="#ffd56a" stroke-width="4" />
-      <path d="M60 24 L86 60 L60 96 L34 60 Z" fill="none" stroke="#ffd56a" stroke-width="4" />
-      <circle cx="60" cy="60" r="7" fill="#ffd56a" />
+      ) : null}
+      {summitId === "crest" ? (
+        <>
+          <path d="M60 24 L86 60 L60 96 L34 60 Z" fill="none" stroke="#ffd56a" stroke-width="4" />
+          <circle cx="60" cy="60" r="7" fill="#ffd56a" />
+        </>
+      ) : null}
     </svg>
   );
 };
