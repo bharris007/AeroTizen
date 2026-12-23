@@ -174,7 +174,7 @@ test("the header remote walk has no Wi-Fi stop: gear to Track and back with no g
   expect(home.state.getSnapshot().selected).not.toBe("network");
 });
 
-test("Games is a vertical poster stack, and OK without a trailer id stays on the card", () => {
+test("Games is a vertical poster stack, and OK opens each game trailer", () => {
   const home = controller();
   const openTrailer = vi.fn();
   window.Trailer = { close() {}, isOpen: () => false, open: openTrailer };
@@ -209,8 +209,9 @@ test("Games is a vertical poster stack, and OK without a trailer id stays on the
     press(home, KEY.RIGHT);
     expect(home.state.getSnapshot().selected).toBe("game:rebound-king");
     ok(home);
-    expect(home.toasts).toEqual(["games.trailerComingSoon"]);
-    expect(openTrailer).toHaveBeenCalledTimes(4);
+    expect(openTrailer).toHaveBeenCalledWith("e7ImlG-Fo_Q");
+    expect(openTrailer).toHaveBeenCalledTimes(5);
+    expect(home.toasts).toEqual([]);
     expect(home.state.getSnapshot()).toMatchObject({ page: "games", selected: "game:rebound-king" });
     press(home, KEY.UP);
     press(home, KEY.UP);
