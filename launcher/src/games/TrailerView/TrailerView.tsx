@@ -9,10 +9,12 @@ import styles from "./TrailerView.module.css";
 // and Back always closes the view.
 export const TrailerView = ({
   close,
+  setFrame,
   state,
   translate,
 }: {
   close(): void;
+  setFrame(frame: HTMLIFrameElement | null): void;
   state: Store<TrailerState>;
   translate: Translate;
 }) => {
@@ -29,6 +31,7 @@ export const TrailerView = ({
       aria-label={translate("games.trailer")}
     >
       <iframe
+        ref={setFrame}
         class={styles.frame}
         data-trailer-frame
         src={url}
