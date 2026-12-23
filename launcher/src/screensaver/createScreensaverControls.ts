@@ -39,12 +39,14 @@ const expandBaseSlides = (panels: readonly ScreensaverPanelId[], scoutsCount: nu
   return slides;
 };
 
-// Place one game poster after each existing slide so the posters are not shown back-to-back.
+// Alternate one non-game slide and one game poster, cycling each list until both have appeared.
+// Leftover posters never pile up at the end, so two game slides are never back-to-back unless
+// the screensaver is showing games only.
 export const interleaveGameSlides = (
   slides: readonly ScreensaverPanel[],
   gameIds: readonly string[] = GAME_IDS,
 ): readonly ScreensaverPanel[] => {
-  const games = gameIds.map((id) => gameSlideId(id) as ScreensaverPanel);
+  const games = GAME_IDS.filter((id) => gameIds.includes(id)).map((id) => gameSlideId(id) as ScreensaverPanel);
   if (games.length === 0) {
     return slides;
   }
@@ -52,17 +54,10 @@ export const interleaveGameSlides = (
     return games;
   }
   const mixed: ScreensaverPanel[] = [];
-  let gameIndex = 0;
-  for (const slide of slides) {
-    mixed.push(slide);
-    if (gameIndex < games.length) {
-      mixed.push(games[gameIndex]);
-      gameIndex += 1;
-    }
-  }
-  while (gameIndex < games.length) {
-    mixed.push(games[gameIndex]);
-    gameIndex += 1;
+  const pairs = Math.max(slides.length, games.length);
+  for (let index = 0; index < pairs; index += 1) {
+    mixed.push(slides[index % slides.length]);
+    mixed.push(games[index % games.length]);
   }
   return mixed;
 };
@@ -72,9 +67,10 @@ export const interleaveGameSlides = (
 export const expandScreensaverSlides = (
   panels: readonly ScreensaverPanelId[],
   scoutsCount: number,
+  gameIds: readonly string[] = GAME_IDS,
 ): readonly ScreensaverPanel[] => {
   const slides = expandBaseSlides(panels, scoutsCount);
-  return panels.includes("games") ? interleaveGameSlides(slides) : slides;
+  return panels.includes("games") ? interleaveGameSlides(slides, gameIds) : slides;
 };
 
 export const nextExpandedSlide = (current: ScreensaverPanel, slides: readonly ScreensaverPanel[]): ScreensaverPanel => {
@@ -279,7 +275,7 @@ export const createScreensaverControls = ({
         return;
       }
       const shown = state.getSnapshot().current;
-      const next = nextExpandedSlide(shown, expandScreensaverSlides(current.panels, scoutsSlideCount()));
+      const next = nextExpandedSlide(shown, expandScreensaverSlides(current.panels, scoutsSlideCount(), current.games));
       if (next === shown) {
         // Only one panel is chosen: it simply stays.
         planNextPanel();
@@ -297,7 +293,8 @@ export const createScreensaverControls = ({
   };
   const start = (current: ScreensaverOptions) => {
     // The first panel is the first chosen one, in rotation order.
-    const first = expandScreensaverSlides(current.panels, scoutsSlideCount())[0] ?? SCREENSAVER_PANELS[0];
+    const first =
+      expandScreensaverSlides(current.panels, scoutsSlideCount(), current.games)[0] ?? SCREENSAVER_PANELS[0];
     state.set({ ...OFF, current: first, phase: "on" });
     planNextPanel();
   };

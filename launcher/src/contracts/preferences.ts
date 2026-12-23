@@ -61,6 +61,7 @@ export interface SettingsValues {
   pinnedHomeIds: string[];
   quietTimes: QuietTime[];
   radarView: RadarView | null;
+  screensaverGames: string[];
   screensaverIdleMinutes: number;
   screensaverPanels: ScreensaverPanelId[];
   showContinueWatchingHeading: boolean;
@@ -91,6 +92,7 @@ export type SettingsSnapshot = Readonly<
     | "pinnedHeaderIds"
     | "pinnedHomeIds"
     | "quietTimes"
+    | "screensaverGames"
     | "screensaverPanels"
   >
 > & {
@@ -104,6 +106,7 @@ export type SettingsSnapshot = Readonly<
   readonly hdmiKeepVisible: Readonly<Record<string, boolean>>;
   readonly inputNames: Readonly<Record<string, string>>;
   readonly quietTimes: readonly Readonly<QuietTime>[];
+  readonly screensaverGames: readonly string[];
   readonly screensaverPanels: readonly ScreensaverPanelId[];
   readonly weatherLocation: Readonly<WeatherLocation> | null;
 };
