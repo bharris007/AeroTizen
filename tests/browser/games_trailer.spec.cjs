@@ -94,10 +94,20 @@ test("Games trailers open the DadTube helper, and Escape returns to the poster",
   await expect(moonAliens).toHaveAttribute("data-focused", "true");
 
   await page.keyboard.press("ArrowDown");
-  await expect(page.locator('[data-game="island-run"]')).toHaveAttribute("data-focused", "true");
-  await page.keyboard.press("Enter");
+  const islandRun = page.locator('[data-game="island-run"]');
+  await expect(islandRun).toHaveAttribute("data-focused", "true");
+  await islandRun.click();
+  await expect(page.locator("#trailer-mode")).toHaveAttribute("data-open", "true");
+  await expect(page.locator("[data-player-splash]")).toHaveAttribute("data-player-splash", "loading");
+  await expect(page.locator("[data-player-poster]")).toHaveAttribute("src", "assets/games/island-run.png");
+  await expect(page.locator("[data-player-spinner]")).toBeVisible();
+  await expect(page.locator("[data-player-splash]")).toHaveCSS("width", "1920px");
+  await expect(page.locator("[data-player-splash]")).toHaveCSS("height", "1080px");
+  await expect(trailerFrame(page)).toHaveAttribute("src", "https://dadtube.vercel.app/trailer?v=1&id=MS88q4mgrj8");
+  await expect.poll(commands).toContain("show");
+  await page.keyboard.press("Escape");
   await expect(page.locator("#trailer-mode")).toHaveCount(0);
-  await expect(page.getByText("Trailer coming soon")).toBeVisible();
+  await expect(islandRun).toHaveAttribute("data-focused", "true");
 
   await page.keyboard.press("ArrowDown");
   const reboundKing = page.locator('[data-game="rebound-king"]');

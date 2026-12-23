@@ -203,14 +203,14 @@ test("Games is a vertical poster stack, and OK without a trailer id stays on the
     press(home, KEY.DOWN);
     expect(home.state.getSnapshot().selected).toBe("game:island-run");
     ok(home);
-    expect(home.toasts).toEqual(["games.trailerComingSoon"]);
+    expect(openTrailer).toHaveBeenCalledWith("MS88q4mgrj8");
     press(home, KEY.DOWN);
     expect(home.state.getSnapshot().selected).toBe("game:rebound-king");
     press(home, KEY.RIGHT);
     expect(home.state.getSnapshot().selected).toBe("game:rebound-king");
     ok(home);
-    expect(home.toasts).toEqual(["games.trailerComingSoon", "games.trailerComingSoon"]);
-    expect(openTrailer).toHaveBeenCalledTimes(3);
+    expect(home.toasts).toEqual(["games.trailerComingSoon"]);
+    expect(openTrailer).toHaveBeenCalledTimes(4);
     expect(home.state.getSnapshot()).toMatchObject({ page: "games", selected: "game:rebound-king" });
     press(home, KEY.UP);
     press(home, KEY.UP);

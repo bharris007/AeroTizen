@@ -12,7 +12,13 @@ test("the games library keeps Bryan's posters in console order", () => {
     "games.reboundKing",
   ]);
   expect(GAME_IDS).toEqual(["wakebreak", "moonshot", "moon-aliens", "island-run", "rebound-king"]);
-  expect(GAMES.map((game) => game.youtubeVideoId)).toEqual(["tzX2x-EAsEE", "PdT2prbcgBg", "j4geFHVPiNY", null, null]);
+  expect(GAMES.map((game) => game.youtubeVideoId)).toEqual([
+    "tzX2x-EAsEE",
+    "PdT2prbcgBg",
+    "j4geFHVPiNY",
+    "MS88q4mgrj8",
+    null,
+  ]);
   for (const game of GAMES) {
     expect(game.poster).toBe("assets/games/" + game.id + ".png");
     expect(gameById(game.id)).toBe(game);
