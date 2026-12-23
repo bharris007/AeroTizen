@@ -39,7 +39,7 @@ const expandBaseSlides = (panels: readonly ScreensaverPanelId[], scoutsCount: nu
   return slides;
 };
 
-// Place one game poster after each existing slide so the four posters are not shown back-to-back.
+// Place one game poster after each existing slide so the posters are not shown back-to-back.
 export const interleaveGameSlides = (
   slides: readonly ScreensaverPanel[],
   gameIds: readonly string[] = GAME_IDS,

@@ -98,4 +98,15 @@ test("Games trailers open the DadTube helper, and Escape returns to the poster",
   await page.keyboard.press("Enter");
   await expect(page.locator("#trailer-mode")).toHaveCount(0);
   await expect(page.getByText("Trailer coming soon")).toBeVisible();
+
+  await page.keyboard.press("ArrowDown");
+  const reboundKing = page.locator('[data-game="rebound-king"]');
+  await expect(reboundKing).toHaveAttribute("data-focused", "true");
+  await expect(reboundKing).toBeVisible();
+  await expect(reboundKing.locator("img")).toHaveAttribute("src", "assets/games/rebound-king.png");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#trailer-mode")).toHaveCount(0);
+  await expect(page.getByText("Trailer coming soon")).toBeVisible();
+  await page.keyboard.press("ArrowUp");
+  await expect(page.locator('[data-game="island-run"]')).toHaveAttribute("data-focused", "true");
 });
