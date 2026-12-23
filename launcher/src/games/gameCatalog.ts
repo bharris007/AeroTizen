@@ -21,7 +21,7 @@ export const GAMES: readonly GameEntry[] = [
     id: "island-run",
     poster: "assets/games/island-run.png",
     titleKey: "games.islandRun",
-    youtubeVideoId: "MS88q4mgrj8",
+    youtubeVideoId: "V4taCBHL7aE",
   },
   { id: "rebound-king", poster: "assets/games/rebound-king.png", titleKey: "games.reboundKing", youtubeVideoId: null },
 ];
