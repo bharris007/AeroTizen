@@ -7,10 +7,10 @@ export interface GameEntry {
   readonly youtubeVideoId: string | null;
 }
 
-// Console library order. youtubeVideoId stays null until an unlisted trailer link is added.
+// Console library order. A null youtubeVideoId keeps the Trailer coming soon toast.
 export const GAMES: readonly GameEntry[] = [
-  { id: "wakebreak", poster: "assets/games/wakebreak.png", titleKey: "games.wakebreak", youtubeVideoId: null },
-  { id: "moonshot", poster: "assets/games/moonshot.png", titleKey: "games.moonshot", youtubeVideoId: null },
+  { id: "wakebreak", poster: "assets/games/wakebreak.png", titleKey: "games.wakebreak", youtubeVideoId: "tzX2x-EAsEE" },
+  { id: "moonshot", poster: "assets/games/moonshot.png", titleKey: "games.moonshot", youtubeVideoId: "PdT2prbcgBg" },
   { id: "moon-aliens", poster: "assets/games/moon-aliens.png", titleKey: "games.moonAliens", youtubeVideoId: null },
   { id: "island-run", poster: "assets/games/island-run.png", titleKey: "games.islandRun", youtubeVideoId: null },
 ];

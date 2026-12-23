@@ -1,15 +1,9 @@
-import { launcherConfig } from "../launcherConfig";
-
-// DadTube is the https helper that can host a YouTube player for the file:// launcher.
-export const TRAILER_PAGE_ORIGIN = "https://dadtube.vercel.app";
+// Full-screen trailer player URL. The video id is the only variable part.
+export const TRAILER_PAGE_ORIGIN = "https://www.youtube.com";
 const YOUTUBE_VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 
 export const isYoutubeVideoId = (value: string | null | undefined): value is string =>
   typeof value === "string" && YOUTUBE_VIDEO_ID.test(value);
 
-// Ready for an unlisted trailer: DadTube receives the YouTube video id as `v`.
-export const trailerPageUrl = (youtubeVideoId: string) => {
-  const base = launcherConfig.DADTUBE_URL;
-  const join = base.includes("?") ? "&" : "?";
-  return base + join + "tv=1&v=" + encodeURIComponent(youtubeVideoId);
-};
+export const trailerPageUrl = (youtubeVideoId: string) =>
+  TRAILER_PAGE_ORIGIN + "/embed/" + encodeURIComponent(youtubeVideoId) + "?autoplay=1&rel=0&playsinline=1";

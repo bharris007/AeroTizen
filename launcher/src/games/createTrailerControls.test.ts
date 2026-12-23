@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 
 import { createTrailerControls } from "./createTrailerControls";
 
-test("opening a trailer keeps the helper URL, and a missing id never opens a frame", () => {
+test("opening a trailer keeps the YouTube embed URL, and a missing id never opens a frame", () => {
   const trailer = createTrailerControls();
   trailer.open("nope");
   expect(trailer.isOpen()).toBe(false);
@@ -12,7 +12,7 @@ test("opening a trailer keeps the helper URL, and a missing id never opens a fra
   expect(trailer.state.getSnapshot()).toMatchObject({
     open: true,
     videoId: "dQw4w9WgXcQ",
-    url: "https://dadtube.vercel.app/?tv=1&v=dQw4w9WgXcQ",
+    url: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0&playsinline=1",
   });
   trailer.close();
   expect(trailer.isOpen()).toBe(false);
