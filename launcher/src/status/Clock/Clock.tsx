@@ -4,7 +4,6 @@ import { useRef } from "preact/hooks";
 import type { ClockService } from "../../contracts/launcher";
 import type { SettingsSnapshot } from "../../contracts/preferences";
 import type { ClockLayout } from "../../contracts/status";
-import text from "../../shared/styles/text.module.css";
 import { isDateVisible } from "../../shared/time/clockVisibility";
 import type { useClock } from "../hooks/useClock";
 import { useClockWidth } from "../hooks/useClockWidth";
@@ -40,9 +39,6 @@ export const Clock = ({
   return layout === "compact" ? (
     <>
       {children}
-      <span id="date" class={styles.compactDate} hidden={!isDateVisible(settings)}>
-        <span class={text.truncate}>{value.date}</span>
-      </span>
       <span
         id="time"
         class={styles.compactTime}

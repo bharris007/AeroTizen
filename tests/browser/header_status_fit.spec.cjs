@@ -2,7 +2,7 @@ const { test, expect } = require("./launcher_fixture.cjs");
 
 const LONG_CITY = "A very long fixture city name";
 const LONGEST_DATE_DAY = "2026-09-30T10:20:00Z";
-const STATUS_PARTS = ["#weather", "#date", "#time"];
+const STATUS_PARTS = ["#weather", "#time"];
 const CITY = "#weather > span";
 const TEMPERATURE = "#weather > b";
 
@@ -43,11 +43,11 @@ const headerFit = (page) =>
     ([parts, temperature]) => {
       const box = (selector) => document.querySelector(selector).getBoundingClientRect();
       const tabs = box("[data-header-tabs]");
-      const [reading, date] = [box(temperature), box("#date")];
+      const [reading, time] = [box(temperature), box("#time")];
       const gaps = parts.map((part) => Math.round(Math.max(tabs.left - box(part).right, box(part).left - tabs.right)));
       return {
         nearestPart: Math.min(...gaps),
-        readingToDate: Math.round(Math.max(date.left - reading.right, reading.left - date.right)),
+        readingToTime: Math.round(Math.max(time.left - reading.right, reading.left - time.right)),
       };
     },
     [STATUS_PARTS, TEMPERATURE],
@@ -57,15 +57,15 @@ for (const [theme, language] of [
   ["classic", "en"],
   ["glass", "ar"],
 ]) {
-  test(`${theme} ${language} header keeps long weather and date text clear of navigation`, async ({ page }) => {
+  test(`${theme} ${language} header keeps weather and time clear of navigation`, async ({ page }) => {
     await openHome(page, { theme, language, dateFormat: "long" }, LONG_CITY, LONGEST_DATE_DAY);
     await expect(page.locator("html")).toHaveAttribute("lang", language);
     await expect(page.locator("#weather")).toBeVisible();
-    await expect(page.locator("#date")).toBeVisible();
+    await expect(page.locator("#date")).toHaveCount(0);
     await expect(page.locator("#time")).toBeVisible();
     const fit = await headerFit(page);
     expect(fit.nearestPart).toBeGreaterThan(0);
-    expect(fit.readingToDate).toBeGreaterThan(0);
+    expect(fit.readingToTime).toBeGreaterThan(0);
     await expect(page.locator("[data-header-tabs]")).toBeInViewport();
   });
 }

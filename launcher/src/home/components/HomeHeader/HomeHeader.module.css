@@ -5,7 +5,7 @@
   --header-padding-bottom: 0px;
   --header-align: center;
   --header-shortcuts-offset: 0px;
-  --header-tabs-clearance: 10px;
+  --header-tabs-clearance: 24px;
   display: flex;
   align-items: var(--header-align);
   height: var(--header-height);
@@ -175,9 +175,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 108px;
+  min-width: 140px;
   height: 60px;
-  padding: 0 14px;
+  padding: 0 22px;
   font-family: var(--font-ui, "SamsungOne", "Roboto", Arial, sans-serif);
   font-size: 25px;
   font-weight: var(--header-tab-weight, 500);

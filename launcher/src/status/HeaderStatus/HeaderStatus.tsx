@@ -24,12 +24,13 @@ export const HeaderStatus = ({
   const weather = useWeather(status.weather);
   const value = useClock(status.time, clock, settings, settings.timeZone === "weather" ? weather.timeZone : "");
   const layout = settings.clockLayout === "custom" ? settings.aeroClockStyle : "compact";
+  const dateShown = layout !== "compact" && isDateVisible(settings);
   return (
     <div class={styles.status} data-header-status data-expanded={layout !== "compact" ? "true" : "false"}>
       <Clock layout={layout} settings={settings} clock={clock} value={value}>
         <WeatherStatus
           layout={layout}
-          only={!settings.showTime && !isDateVisible(settings)}
+          only={!settings.showTime && !dateShown}
           weather={weather}
           showWeather={settings.showWeather}
         />
