@@ -11,7 +11,12 @@ export interface GameEntry {
 export const GAMES: readonly GameEntry[] = [
   { id: "wakebreak", poster: "assets/games/wakebreak.png", titleKey: "games.wakebreak", youtubeVideoId: "tzX2x-EAsEE" },
   { id: "moonshot", poster: "assets/games/moonshot.png", titleKey: "games.moonshot", youtubeVideoId: "PdT2prbcgBg" },
-  { id: "moon-aliens", poster: "assets/games/moon-aliens.png", titleKey: "games.moonAliens", youtubeVideoId: null },
+  {
+    id: "moon-aliens",
+    poster: "assets/games/moon-aliens.png",
+    titleKey: "games.moonAliens",
+    youtubeVideoId: "j4geFHVPiNY",
+  },
   { id: "island-run", poster: "assets/games/island-run.png", titleKey: "games.islandRun", youtubeVideoId: null },
 ];
 

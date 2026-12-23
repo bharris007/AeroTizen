@@ -2,7 +2,7 @@ const { expect, test } = require("@playwright/test");
 
 const trailerFrame = (page) => page.locator("[data-trailer-frame]");
 
-test("Wakebreak and Moonshot open the DadTube trailer helper, and Escape returns to the poster", async ({ page }) => {
+test("Games trailers open the DadTube helper, and Escape returns to the poster", async ({ page }) => {
   // The helper page is not fetched in tests; a stub stands in and records the launcher's commands.
   await page.route("https://dadtube.vercel.app/**", (route) =>
     route.fulfill({
@@ -78,6 +78,21 @@ test("Wakebreak and Moonshot open the DadTube trailer helper, and Escape returns
   await expect(moonshot).toHaveAttribute("data-focused", "true");
 
   await page.keyboard.press("ArrowDown");
+  const moonAliens = page.locator('[data-game="moon-aliens"]');
+  await expect(moonAliens).toHaveAttribute("data-focused", "true");
+  await moonAliens.click();
+  await expect(page.locator("#trailer-mode")).toHaveAttribute("data-open", "true");
+  await expect(page.locator("[data-player-splash]")).toHaveAttribute("data-player-splash", "loading");
+  await expect(page.locator("[data-player-poster]")).toHaveAttribute("src", "assets/games/moon-aliens.png");
+  await expect(page.locator("[data-player-spinner]")).toBeVisible();
+  await expect(page.locator("[data-player-splash]")).toHaveCSS("width", "1920px");
+  await expect(page.locator("[data-player-splash]")).toHaveCSS("height", "1080px");
+  await expect(trailerFrame(page)).toHaveAttribute("src", "https://dadtube.vercel.app/trailer?v=1&id=j4geFHVPiNY");
+  await expect.poll(commands).toContain("show");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#trailer-mode")).toHaveCount(0);
+  await expect(moonAliens).toHaveAttribute("data-focused", "true");
+
   await page.keyboard.press("ArrowDown");
   await expect(page.locator('[data-game="island-run"]')).toHaveAttribute("data-focused", "true");
   await page.keyboard.press("Enter");
