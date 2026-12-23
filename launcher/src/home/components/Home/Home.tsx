@@ -17,6 +17,7 @@ import { AppGrid } from "../AppGrid/AppGrid";
 import { ContinueWatchingRow } from "../ContinueWatchingRow/ContinueWatchingRow";
 import { FamilyBoard } from "../FamilyBoard/FamilyBoard";
 import { FamilyExpanded } from "../FamilyExpanded/FamilyExpanded";
+import { GamesLibrary } from "../GamesLibrary/GamesLibrary";
 import { HomeControl } from "../HomeControl/HomeControl";
 import { HomeHeader } from "../HomeHeader/HomeHeader";
 import { InputDock } from "../InputDock/InputDock";
@@ -135,6 +136,7 @@ export const Home = ({ env }: { env: HomeEnvironment }) => {
                   shown={page === "family"}
                   timeFormat={settings.timeFormat}
                 />
+                <GamesLibrary env={env} shown={page === "games"} />
                 <ContinueWatchingRow
                   env={env}
                   items={items}

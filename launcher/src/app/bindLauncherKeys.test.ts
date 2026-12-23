@@ -28,6 +28,7 @@ const createHarness = (onTestFinished: TestContext["onTestFinished"]) => {
   const christmas = { isActive: vi.fn(() => false), keydown: vi.fn() };
   const eagle = { isActive: vi.fn(() => false), keydown: vi.fn() };
   const scouts = { isActive: vi.fn(() => false), keydown: vi.fn() };
+  const trailer = { isActive: vi.fn(() => false), keydown: vi.fn() };
   const settings = { isOpen: vi.fn(() => false), keydown: vi.fn() };
   const inputs = { isActive: vi.fn(() => false), keydown: vi.fn() };
   const inputScope = createInputScope({
@@ -39,7 +40,7 @@ const createHarness = (onTestFinished: TestContext["onTestFinished"]) => {
       return "native";
     },
   });
-  const targets = { home, christmas, eagle, fireplace, scouts, settings: { ...settings, inputScope }, inputs };
+  const targets = { home, christmas, eagle, fireplace, scouts, trailer, settings: { ...settings, inputScope }, inputs };
   const dispose = bindLauncherKeys(document, KEY, createLauncherInputScopes(targets));
   onTestFinished(dispose);
   const dispatch = (type: "keydown" | "keyup", code: number) => {

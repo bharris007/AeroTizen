@@ -25,6 +25,8 @@ import { createEagleKeyHandler } from "./eagle/createEagleKeyHandler";
 import { mountEagle } from "./eagle/mountEagle";
 import { createFireplaceKeyHandler } from "./fireplace/createFireplaceKeyHandler";
 import { mountFireplace } from "./fireplace/mountFireplace";
+import { createTrailerKeyHandler } from "./games/createTrailerKeyHandler";
+import { mountTrailer } from "./games/mountTrailer";
 import { mountHome } from "./home/index";
 import { createInputPlaybackKeyHandler } from "./inputs/createInputPlaybackKeyHandler";
 import { mountInputPlayback } from "./inputs/mountInputPlayback";
@@ -78,6 +80,7 @@ const weatherPhotoHost = document.getElementById("weather-photo-root");
 const fireplaceHost = document.getElementById("fireplace-root");
 const christmasHost = document.getElementById("christmas-root");
 const eagleHost = document.getElementById("eagle-root");
+const trailerHost = document.getElementById("trailer-root");
 const scoutsHost = document.getElementById("scouts-root");
 const inputPlaybackHost = document.getElementById("input-playback-root");
 const screensaverHost = document.getElementById("screensaver-root");
@@ -90,6 +93,7 @@ if (
   !fireplaceHost ||
   !christmasHost ||
   !eagleHost ||
+  !trailerHost ||
   !scoutsHost ||
   !inputPlaybackHost ||
   !screensaverHost
@@ -284,6 +288,9 @@ window.Christmas = christmas.bridge;
 const eagle = mountEagle(eagleHost, (key, values) => runtime.translate(key, values));
 const previousEagle = window.Eagle;
 window.Eagle = eagle.bridge;
+const trailer = mountTrailer(trailerHost, (key, values) => runtime.translate(key, values));
+const previousTrailer = window.Trailer;
+window.Trailer = trailer.bridge;
 const scouts = mountScouts(scoutsHost, (key, values) => runtime.translate(key, values), runtime.config.KEY);
 const previousScouts = window.Scouts;
 window.Scouts = scouts.bridge;
@@ -307,6 +314,8 @@ const dispose = () => {
   christmas.dispose();
   window.Eagle = previousEagle;
   eagle.dispose();
+  window.Trailer = previousTrailer;
+  trailer.dispose();
   window.Scouts = previousScouts;
   scouts.dispose();
   toast.dispose();
@@ -329,6 +338,7 @@ try {
   const inputScopes = createLauncherInputScopes({
     christmas: createChristmasKeyHandler(runtime.config.KEY, christmas.bridge),
     eagle: createEagleKeyHandler(runtime.config.KEY, eagle.bridge),
+    trailer: createTrailerKeyHandler(runtime.config.KEY, trailer.bridge),
     scouts: createScoutsKeyHandler(scouts.bridge),
     fireplace: createFireplaceKeyHandler(runtime.config.KEY, fireplace.bridge),
     home: app.home,
@@ -337,8 +347,8 @@ try {
   });
   unbindKeys = bindLauncherKeys(document, runtime.config.KEY, inputScopes);
   // After a long quiet spell the launcher rotates through weather, calendar, countdown, one trail
-  // slide per scout, and radar. Quiet Time hours leave Home on screen. It never starts over a video,
-  // the eagle cam, the fireplace or another app.
+  // slide per scout, radar, and game posters between those screens. Quiet Time hours leave Home on
+  // screen. It never starts over a video, the eagle cam, a trailer, the fireplace or another app.
   const screensaverTest = parseScreensaverTestMode(window.location.search);
   disposeScreensaver = startScreensaver({
     environment: {
@@ -352,6 +362,7 @@ try {
       document.hidden ||
       dadTubeOverlay.isOpen() ||
       eagle.bridge.isOpen() ||
+      trailer.bridge.isOpen() ||
       fireplace.bridge.isOpen() ||
       inputs.getSnapshot().playback !== "idle",
     onOptionsChange: settings.subscribe,

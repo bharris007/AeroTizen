@@ -7,6 +7,7 @@ export const SCREENSAVER_PANELS: readonly ScreensaverPanelId[] = [
   "christmas",
   "scouts",
   "radar",
+  "games",
 ];
 
 // Minutes with no remote input before it starts; 0 turns the screensaver off.

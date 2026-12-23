@@ -9,6 +9,7 @@ interface KeyTargets {
   inputs: RemoteKeyHandler;
   scouts: RemoteKeyHandler;
   settings: Pick<SettingsBridge, "inputScope">;
+  trailer: RemoteKeyHandler;
 }
 
 // Existing screen controllers remain adapters while their controls adopt scoped actions.
@@ -20,6 +21,7 @@ export const createLauncherInputScopes = ({
   inputs,
   scouts,
   settings,
+  trailer,
 }: KeyTargets) => {
   const overlay = (handler: RemoteKeyHandler) =>
     createInputScope({
@@ -36,6 +38,7 @@ export const createLauncherInputScopes = ({
     });
   return [
     overlay(eagle),
+    overlay(trailer),
     overlay(scouts),
     overlay(christmas),
     overlay(fireplace),

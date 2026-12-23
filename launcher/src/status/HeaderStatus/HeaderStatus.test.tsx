@@ -67,33 +67,38 @@ test("hidden time and date do no formatting, and re-enabling them uses the curre
   expect(clock.formatDate).toHaveBeenLastCalledWith(new Date(timestamp + 60_000), "iso");
 });
 
-test.each(["classic", "custom"] as const)(
-  "keeps time and date visibility independent in the %s layout",
-  async (clockLayout) => {
-    const { container, settings, status } = renderHeader({ clockLayout, dateFormat: "iso", showTime: true });
-    const timeNode = container.querySelector(clockLayout === "classic" ? "#time" : '[data-clock-part="time"]');
-    const dateNode = container.querySelector(clockLayout === "classic" ? "#date" : '[data-clock-part="date"]');
-    const expanded = container.querySelector('[data-clock="expanded"]');
-    expect(timeNode?.hasAttribute("hidden")).toBe(false);
-    expect(dateNode?.hasAttribute("hidden")).toBe(false);
+test("the compact header keeps weather and time, and never shows the date", async () => {
+  const { container, settings } = renderHeader({ clockLayout: "classic", dateFormat: "iso", showTime: true });
+  expect(container.querySelector("#date")).toBeNull();
+  expect(container.querySelector("#time")?.hasAttribute("hidden")).toBe(false);
+  await act(() => settings.update({ showTime: false }));
+  expect(container.querySelector("#time")?.hasAttribute("hidden")).toBe(true);
+});
 
-    await act(() => settings.update({ showTime: false }));
-    expect(timeNode?.hasAttribute("hidden")).toBe(true);
-    expect(dateNode?.hasAttribute("hidden")).toBe(false);
-    await act(() => status.time.set(timestamp + 60_000));
-    expect(timeNode?.hasAttribute("hidden")).toBe(true);
+test("the expanded header keeps time and date visibility independent", async () => {
+  const { container, settings, status } = renderHeader({ clockLayout: "custom", dateFormat: "iso", showTime: true });
+  const timeNode = container.querySelector('[data-clock-part="time"]');
+  const dateNode = container.querySelector('[data-clock-part="date"]');
+  const expanded = container.querySelector('[data-clock="expanded"]');
+  expect(timeNode?.hasAttribute("hidden")).toBe(false);
+  expect(dateNode?.hasAttribute("hidden")).toBe(false);
 
-    await act(() => settings.update({ dateFormat: "none" }));
-    expect(timeNode?.hasAttribute("hidden")).toBe(true);
-    expect(dateNode?.hasAttribute("hidden")).toBe(true);
-    expect(expanded?.hasAttribute("hidden") ?? true).toBe(true);
+  await act(() => settings.update({ showTime: false }));
+  expect(timeNode?.hasAttribute("hidden")).toBe(true);
+  expect(dateNode?.hasAttribute("hidden")).toBe(false);
+  await act(() => status.time.set(timestamp + 60_000));
+  expect(timeNode?.hasAttribute("hidden")).toBe(true);
 
-    await act(() => settings.update({ showTime: true }));
-    expect(timeNode?.hasAttribute("hidden")).toBe(false);
-    expect(dateNode?.hasAttribute("hidden")).toBe(true);
-    expect(expanded?.hasAttribute("hidden") ?? false).toBe(false);
-  },
-);
+  await act(() => settings.update({ dateFormat: "none" }));
+  expect(timeNode?.hasAttribute("hidden")).toBe(true);
+  expect(dateNode?.hasAttribute("hidden")).toBe(true);
+  expect(expanded?.hasAttribute("hidden") ?? true).toBe(true);
+
+  await act(() => settings.update({ showTime: true }));
+  expect(timeNode?.hasAttribute("hidden")).toBe(false);
+  expect(dateNode?.hasAttribute("hidden")).toBe(true);
+  expect(expanded?.hasAttribute("hidden") ?? false).toBe(false);
+});
 
 test("the Wi-Fi status sits last, to the right of the clock, and is never a focus stop", async () => {
   const { container, status } = renderHeader({ clockLayout: "classic", showTime: true });

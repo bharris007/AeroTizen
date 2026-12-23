@@ -39,7 +39,7 @@ test("Watch and Track pin to the header and Home, and five shortcuts is the maxi
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/");
   await page.waitForFunction(() => AeroTizen.apps.getSnapshot().ready && window.Eagle && window.Scouts);
-  await expect(page.locator("[data-header-tabs] [role=button]")).toHaveText(["Home", "Watch", "Track"]);
+  await expect(page.locator("[data-header-tabs] [role=button]")).toHaveText(["Home", "Watch", "Track", "Games"]);
   await expect(page.locator("[data-header-pin]")).toHaveCount(0);
 
   await test.step("holding OK on Watch pins Eagles in the header", async () => {

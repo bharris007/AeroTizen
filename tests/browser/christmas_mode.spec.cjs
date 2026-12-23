@@ -78,7 +78,7 @@ test("the Track tab opens the Christmas countdown", async ({ page }) => {
   );
   expect(order).toEqual(["gear"]);
   expect(order).not.toContain("network");
-  await expect(page.locator("[data-header-tabs] [role=button]")).toHaveText(["Home", "Watch", "Track"]);
+  await expect(page.locator("[data-header-tabs] [role=button]")).toHaveText(["Home", "Watch", "Track", "Games"]);
 
   await page.keyboard.press("ArrowUp");
   await expect(page.locator("[data-family-radar]")).toHaveAttribute("data-focused", "true");

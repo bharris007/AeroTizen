@@ -1,3 +1,5 @@
+import { GAME_IDS, gameById, gameIdFromKey, gameKey } from "../../games/gameCatalog";
+import { isYoutubeVideoId } from "../../games/trailerUrl";
 import { isTizenTv } from "../../platform/tizen/detectTizen";
 import {
   channelById,
@@ -32,7 +34,7 @@ import type {
 
 import { revealHorizontalItem } from "./horizontalScroll";
 
-const TAB_KEYS = ["family-tab", "home-tab", "track-tab"] as const;
+const TAB_KEYS = ["family-tab", "home-tab", "track-tab", "games-tab"] as const;
 const FAMILY_CARD_KEYS = ["family-weather", "family-calendar"] as const;
 export const FAMILY_DAY_KEY = "family-day";
 export const FAMILY_RADAR_KEY = "family-radar";
@@ -53,6 +55,9 @@ const tabForPage = (page: Page) => {
   if (page === "track") {
     return "track-tab";
   }
+  if (page === "games") {
+    return "games-tab";
+  }
   return "home-tab";
 };
 
@@ -68,6 +73,9 @@ const pageForTab = (key: string): Page | null => {
   }
   if (key === "track-tab") {
     return "track";
+  }
+  if (key === "games-tab") {
+    return "games";
   }
   return null;
 };
@@ -284,6 +292,9 @@ export const createHomeController = (
     if (page === "track") {
       return trackChannelIds();
     }
+    if (page === "games") {
+      return GAME_IDS;
+    }
     if (page === "home") {
       return watchTileIds(homeIds());
     }
@@ -316,6 +327,9 @@ export const createHomeController = (
       const cards = panes.map((pane) => (pane === "weather" ? "family-weather" : "family-calendar"));
       const controls = panes.map((pane) => (pane === "weather" ? FAMILY_RADAR_KEY : FAMILY_DAY_KEY));
       return cards.length ? [header, cards, controls] : [header];
+    }
+    if (page === "games") {
+      return [header, ...GAME_IDS.map((id) => [gameKey(id)])];
     }
     const columns = getAppGridColumns(settings.getSnapshot().homeCardColumns, page === "apps" ? "apps" : "home");
     const tileKeys = ids().map(tileKey);
@@ -387,7 +401,7 @@ export const createHomeController = (
     // Home's header and first row always use the top position. Avoid style/layout reads for each horizontal move.
     if (
       pending.page === "family" ||
-      ((pending.page === "home" || pending.page === "track") &&
+      ((pending.page === "home" || pending.page === "track" || pending.page === "games") &&
         (list[0].includes(selected) || list[1]?.includes(selected)))
     ) {
       update({ appsEndOffset: 0, scroll: 0 });
@@ -700,6 +714,13 @@ export const createHomeController = (
       select(ADD_APPS_KEY);
     } else if (key === ADD_APPS_KEY) {
       runtime.apps.openStore();
+    } else if (key.startsWith("game:")) {
+      const game = gameById(gameIdFromKey(key) || "");
+      if (!game || !isYoutubeVideoId(game.youtubeVideoId)) {
+        notify("games.trailerComingSoon");
+        return;
+      }
+      window.Trailer?.open(game.youtubeVideoId);
     } else if (key.startsWith("app:")) {
       openChannel(key.slice(4), key);
     } else if (key.startsWith("continue:")) {

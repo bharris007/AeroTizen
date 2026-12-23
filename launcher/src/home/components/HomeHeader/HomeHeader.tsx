@@ -17,7 +17,7 @@ import { HeaderPinMark } from "./HeaderPinMark";
 import { headerPinSources } from "./headerPinSources";
 import styles from "./HomeHeader.module.css";
 
-const TAB_KEYS = ["family-tab", "home-tab", "track-tab"] as const;
+const TAB_KEYS = ["family-tab", "home-tab", "track-tab", "games-tab"] as const;
 
 export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
   const { t } = useTranslation();
@@ -127,6 +127,16 @@ export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
           pressed={page === "track"}
         >
           {t("channels.track")}
+        </HomeControl>
+        <HomeControl
+          env={env}
+          id="games-tab"
+          controlKey="games-tab"
+          className={styles.tab}
+          title={t("home.games")}
+          pressed={page === "games"}
+        >
+          {t("home.games")}
         </HomeControl>
       </nav>
       <HeaderStatus settings={env.settings} status={env.status} clock={env.runtime.clock} />

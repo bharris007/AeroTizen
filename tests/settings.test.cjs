@@ -263,7 +263,14 @@ test("screensaver settings default to 20 minutes with every panel, persist, and 
   const key = "aerotizen.settings.v1";
   const { settings, store } = loadSettings({});
   assert.equal(settings.getSnapshot().screensaverIdleMinutes, 20);
-  assert.deepEqual(settings.getSnapshot().screensaverPanels, ["weather", "calendar", "christmas", "scouts", "radar"]);
+  assert.deepEqual(settings.getSnapshot().screensaverPanels, [
+    "weather",
+    "calendar",
+    "christmas",
+    "scouts",
+    "radar",
+    "games",
+  ]);
   settings.update({ screensaverIdleMinutes: 5, screensaverPanels: ["radar", "weather"] });
   const reloaded = loadSettings(store).settings.getSnapshot();
   assert.equal(reloaded.screensaverIdleMinutes, 5);
@@ -281,7 +288,7 @@ test("screensaver settings default to 20 minutes with every panel, persist, and 
     [key]: JSON.stringify({ screensaverIdleMinutes: "5", screensaverPanels: "weather" }),
   }).settings.getSnapshot();
   assert.equal(junk.screensaverIdleMinutes, 20);
-  assert.deepEqual(junk.screensaverPanels, ["weather", "calendar", "christmas", "scouts", "radar"]);
+  assert.deepEqual(junk.screensaverPanels, ["weather", "calendar", "christmas", "scouts", "radar", "games"]);
 });
 
 test("quiet times default to weekday mornings, persist, and drop invalid rules", () => {
