@@ -1,4 +1,5 @@
 import type { QuietTime, ScreensaverPanelId } from "../contracts/preferences";
+import { GAME_IDS } from "../games/gameCatalog";
 
 // Rotation order. Settings keep the enabled ones in this order.
 export const SCREENSAVER_PANELS: readonly ScreensaverPanelId[] = [
@@ -20,6 +21,7 @@ const MINUTE_MS = 60 * 1000;
 // What the screensaver needs from the saved settings: how long to wait (0 = never) and which
 // screens to rotate through. With no screen chosen there is nothing to show, so it stays off.
 export interface ScreensaverOptions {
+  readonly games: readonly string[];
   readonly idleMs: number;
   readonly panels: readonly ScreensaverPanelId[];
   readonly quietTimes?: readonly QuietTime[];
@@ -28,17 +30,25 @@ export interface ScreensaverOptions {
 export const screensaverOptions = (
   settings: {
     readonly quietTimes?: readonly QuietTime[];
+    readonly screensaverGames?: readonly string[];
     readonly screensaverIdleMinutes: number;
     readonly screensaverPanels: readonly ScreensaverPanelId[];
   },
   testIdleMs?: number,
 ): ScreensaverOptions => {
   const panels = SCREENSAVER_PANELS.filter((panel) => settings.screensaverPanels.includes(panel));
+  const savedGames = settings.screensaverGames;
   return {
+    games: GAME_IDS.filter((id) => (savedGames ?? GAME_IDS).includes(id)),
     idleMs: testIdleMs ?? settings.screensaverIdleMinutes * MINUTE_MS,
     panels,
     quietTimes: settings.quietTimes ?? [],
   };
 };
 
-export const isScreensaverEnabled = ({ idleMs, panels }: ScreensaverOptions) => idleMs > 0 && panels.length > 0;
+// Games only count when at least one poster is still selected. Other panels always have a slide.
+export const screensaverHasSlides = ({ games, panels }: Pick<ScreensaverOptions, "games" | "panels">) =>
+  panels.some((panel) => panel !== "games") || (panels.includes("games") && games.length > 0);
+
+export const isScreensaverEnabled = (options: ScreensaverOptions) =>
+  options.idleMs > 0 && screensaverHasSlides(options);

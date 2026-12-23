@@ -87,7 +87,19 @@ test("Settings > Screensaver is driven by the remote, saves, and the rotation fo
 
   await test.step("everything starts on, with twenty minutes selected", async () => {
     await expect(idle("20 min")).toHaveAttribute("aria-pressed", "true");
-    for (const name of ["Weather", "Calendar", "Christmas countdown", "Scouts", "Radar", "Games"]) {
+    for (const name of [
+      "Weather",
+      "Calendar",
+      "Christmas countdown",
+      "Scouts",
+      "Radar",
+      "Games",
+      "Wakebreak",
+      "Moonshot",
+      "Moon Aliens",
+      "Island Run",
+      "Rebound King",
+    ]) {
       await expect(panelSwitch(name)).toHaveAttribute("aria-checked", "true");
     }
   });
@@ -210,7 +222,7 @@ test("Settings > Screensaver quiet time is edited from the remote and survives a
 
   await test.step("OK cycles the days and the arrows step the hours", async () => {
     await expect(page.getByRole("button", { name: "Off", exact: true })).toBeFocused();
-    await press(page, "ArrowDown", 9);
+    await press(page, "ArrowDown", 14);
     await expect(page.getByRole("button", { name: "Remove " + weekdayMorning })).toBeFocused();
     await page.keyboard.press("ArrowLeft");
     await expect(page.getByRole("button", { name: "Days, Weekdays" })).toBeFocused();
@@ -263,7 +275,7 @@ test("Settings > Screensaver quiet time is edited from the remote and survives a
 
   await test.step("removing the last window stays empty across a reload", async () => {
     await expect(page.getByRole("button", { name: "Off", exact: true })).toBeFocused();
-    await press(page, "ArrowDown", 9);
+    await press(page, "ArrowDown", 14);
     await expect(page.getByRole("button", { name: "Remove Weekdays · 6:00 AM – 9:00 AM" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(heading("Weekdays · 6:00 AM – 9:00 AM")).toHaveCount(0);
@@ -274,6 +286,89 @@ test("Settings > Screensaver quiet time is edited from the remote and survives a
     await page.locator('[data-key="section:screensaver"]').click();
     await expect(heading(weekdayMorning)).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Add quiet time" })).toBeVisible();
+  });
+  expect(errors).toEqual([]);
+});
+
+const visiblePanel = (page) =>
+  page.locator('[data-screensaver-panel][data-visible="true"]').getAttribute("data-screensaver-panel");
+
+const isGamePanel = (name) => typeof name === "string" && name.startsWith("game-");
+
+test("game posters stay interleaved, and Screensaver settings can drop or restore one game", async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.clock.install({ time: outsideQuietHours() });
+  await page.goto("/");
+  await page.waitForFunction(() => AeroTizen.apps.getSnapshot().ready);
+  const saver = page.locator("[data-screensaver]");
+  const panelSwitch = (name) => page.getByRole("switch", { name, exact: true });
+  const seen = [];
+
+  await test.step("two other screens and five games never show two posters in a row", async () => {
+    await page.evaluate(() =>
+      AeroTizen.settings.update({
+        screensaverIdleMinutes: 5,
+        screensaverPanels: ["calendar", "radar", "games"],
+        screensaverGames: ["wakebreak", "moonshot", "moon-aliens", "island-run", "rebound-king"],
+      }),
+    );
+    await page.clock.runFor(5 * 60 * 1000);
+    await expect(saver).toBeVisible();
+    for (let step = 0; step < 8; step += 1) {
+      seen.push(await visiblePanel(page));
+      await page.clock.runFor(60 * 1000);
+    }
+    expect(seen.filter(isGamePanel).length).toBeGreaterThan(1);
+    for (let index = 1; index < seen.length; index += 1) {
+      expect(isGamePanel(seen[index - 1]) && isGamePanel(seen[index])).toBe(false);
+    }
+    await page.keyboard.press("Escape");
+    await page.clock.runFor(500);
+    await expect(saver).toHaveCount(0);
+  });
+
+  await test.step("unselecting Moonshot on the Screensaver page removes only that poster", async () => {
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.locator('[data-key="section:screensaver"]').click();
+    await expect(page.locator('[data-section-pane="screensaver"]')).toBeVisible();
+    await panelSwitch("Moonshot").click();
+    await expect(panelSwitch("Moonshot")).toHaveAttribute("aria-checked", "false");
+    expect(
+      (await page.evaluate(() => JSON.parse(localStorage.getItem("aerotizen.settings.v1")))).screensaverGames,
+    ).toEqual(["wakebreak", "moon-aliens", "island-run", "rebound-king"]);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await page.clock.runFor(5 * 60 * 1000);
+    await expect(saver).toBeVisible();
+    const withoutMoonshot = [];
+    for (let step = 0; step < 8; step += 1) {
+      withoutMoonshot.push(await visiblePanel(page));
+      await page.clock.runFor(60 * 1000);
+    }
+    expect(withoutMoonshot).not.toContain("game-moonshot");
+    expect(withoutMoonshot.some(isGamePanel)).toBe(true);
+    await page.keyboard.press("Escape");
+    await page.clock.runFor(500);
+    await expect(saver).toHaveCount(0);
+  });
+
+  await test.step("selecting Moonshot again puts that poster back in the rotation", async () => {
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.locator('[data-key="section:screensaver"]').click();
+    await panelSwitch("Moonshot").click();
+    await expect(panelSwitch("Moonshot")).toHaveAttribute("aria-checked", "true");
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await page.clock.runFor(5 * 60 * 1000);
+    await expect(saver).toBeVisible();
+    const withMoonshot = [];
+    for (let step = 0; step < 10; step += 1) {
+      withMoonshot.push(await visiblePanel(page));
+      await page.clock.runFor(60 * 1000);
+    }
+    expect(withMoonshot).toContain("game-moonshot");
   });
   expect(errors).toEqual([]);
 });
