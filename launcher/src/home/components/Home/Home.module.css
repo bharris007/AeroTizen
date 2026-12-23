@@ -72,7 +72,6 @@
 
   &[data-page="apps"],
   &[data-page="family"],
-  &[data-page="games"],
   &[data-docked="true"] {
     height: 100%;
   }

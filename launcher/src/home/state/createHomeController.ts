@@ -1,4 +1,4 @@
-import { GAME_IDS, gameById, gameIdFromKey, gameKey, GAMES_GRID_COLUMNS } from "../../games/gameCatalog";
+import { GAME_IDS, gameById, gameIdFromKey, gameKey } from "../../games/gameCatalog";
 import { isYoutubeVideoId } from "../../games/trailerUrl";
 import { isTizenTv } from "../../platform/tizen/detectTizen";
 import {
@@ -329,11 +329,7 @@ export const createHomeController = (
       return cards.length ? [header, cards, controls] : [header];
     }
     if (page === "games") {
-      const keys = GAME_IDS.map(gameKey);
-      const gameRows = Array.from({ length: Math.ceil(keys.length / GAMES_GRID_COLUMNS) }, (_, index) =>
-        keys.slice(index * GAMES_GRID_COLUMNS, (index + 1) * GAMES_GRID_COLUMNS),
-      );
-      return [header, ...gameRows];
+      return [header, ...GAME_IDS.map((id) => [gameKey(id)])];
     }
     const columns = getAppGridColumns(settings.getSnapshot().homeCardColumns, page === "apps" ? "apps" : "home");
     const tileKeys = ids().map(tileKey);
@@ -405,8 +401,7 @@ export const createHomeController = (
     // Home's header and first row always use the top position. Avoid style/layout reads for each horizontal move.
     if (
       pending.page === "family" ||
-      pending.page === "games" ||
-      ((pending.page === "home" || pending.page === "track") &&
+      ((pending.page === "home" || pending.page === "track" || pending.page === "games") &&
         (list[0].includes(selected) || list[1]?.includes(selected)))
     ) {
       update({ appsEndOffset: 0, scroll: 0 });

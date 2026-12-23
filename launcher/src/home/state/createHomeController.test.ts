@@ -174,7 +174,7 @@ test("the header remote walk has no Wi-Fi stop: gear to Track and back with no g
   expect(home.state.getSnapshot().selected).not.toBe("network");
 });
 
-test("Games is a 2x2 poster grid, and OK without a trailer id stays on the card", () => {
+test("Games is a vertical poster stack, and OK without a trailer id stays on the card", () => {
   const home = controller();
   home.bridge.focus();
   press(home, KEY.UP);
@@ -187,15 +187,23 @@ test("Games is a 2x2 poster grid, and OK without a trailer id stays on the card"
   expect(home.state.getSnapshot()).toMatchObject({ page: "games", selected: "games-tab" });
   press(home, KEY.DOWN);
   expect(home.state.getSnapshot().selected).toBe("game:wakebreak");
-  press(home, KEY.RIGHT);
+  press(home, KEY.DOWN);
   expect(home.state.getSnapshot().selected).toBe("game:moonshot");
   press(home, KEY.DOWN);
-  expect(home.state.getSnapshot().selected).toBe("game:island-run");
-  press(home, KEY.LEFT);
   expect(home.state.getSnapshot().selected).toBe("game:moon-aliens");
+  press(home, KEY.DOWN);
+  expect(home.state.getSnapshot().selected).toBe("game:island-run");
+  press(home, KEY.RIGHT);
+  expect(home.state.getSnapshot().selected).toBe("game:island-run");
   ok(home);
   expect(home.toasts).toEqual(["games.trailerComingSoon"]);
-  expect(home.state.getSnapshot()).toMatchObject({ page: "games", selected: "game:moon-aliens" });
+  expect(home.state.getSnapshot()).toMatchObject({ page: "games", selected: "game:island-run" });
+  press(home, KEY.UP);
+  press(home, KEY.UP);
+  press(home, KEY.UP);
+  expect(home.state.getSnapshot().selected).toBe("game:wakebreak");
+  press(home, KEY.UP);
+  expect(home.state.getSnapshot().selected).toBe("games-tab");
   press(home, KEY.BACK);
   expect(home.state.getSnapshot()).toMatchObject({ page: "family", selected: "family-tab" });
 });

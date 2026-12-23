@@ -6,7 +6,7 @@ import { createCardEnvironment } from "../../test/createCardEnvironment";
 
 import { GamesLibrary } from "./GamesLibrary";
 
-test("the Games library shows four 16:9 posters and focuses the selected card", () => {
+test("the Games library stacks four 16:9 posters and focuses the selected card", () => {
   const env = createCardEnvironment("game:moonshot");
   renderWithEnglish(<GamesLibrary env={env} shown />);
   const posters = screen.getAllByRole("button");

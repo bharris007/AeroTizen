@@ -16,7 +16,6 @@ export const GAMES: readonly GameEntry[] = [
 ];
 
 export const GAME_IDS: readonly string[] = GAMES.map((game) => game.id);
-export const GAMES_GRID_COLUMNS = 2;
 export const GAME_KEY_PREFIX = "game:";
 export const GAME_SLIDE_PREFIX = "game-";
 
