@@ -2,16 +2,17 @@ import { expect, test } from "vitest";
 
 import { GAME_IDS, gameById, gameByYoutubeVideoId, gameIdFromSlide, gameKey, GAMES, gameSlideId } from "./gameCatalog";
 
-test("the games library keeps Bryan's four posters in console order", () => {
-  expect(GAMES.map((game) => game.id)).toEqual(["wakebreak", "moonshot", "moon-aliens", "island-run"]);
+test("the games library keeps Bryan's posters in console order", () => {
+  expect(GAMES.map((game) => game.id)).toEqual(["wakebreak", "moonshot", "moon-aliens", "island-run", "rebound-king"]);
   expect(GAMES.map((game) => game.titleKey)).toEqual([
     "games.wakebreak",
     "games.moonshot",
     "games.moonAliens",
     "games.islandRun",
+    "games.reboundKing",
   ]);
-  expect(GAME_IDS).toEqual(["wakebreak", "moonshot", "moon-aliens", "island-run"]);
-  expect(GAMES.map((game) => game.youtubeVideoId)).toEqual(["tzX2x-EAsEE", "PdT2prbcgBg", null, null]);
+  expect(GAME_IDS).toEqual(["wakebreak", "moonshot", "moon-aliens", "island-run", "rebound-king"]);
+  expect(GAMES.map((game) => game.youtubeVideoId)).toEqual(["tzX2x-EAsEE", "PdT2prbcgBg", "j4geFHVPiNY", null, null]);
   for (const game of GAMES) {
     expect(game.poster).toBe("assets/games/" + game.id + ".png");
     expect(gameById(game.id)).toBe(game);
