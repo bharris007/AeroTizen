@@ -1,4 +1,5 @@
 import type { EagleControls } from "../contracts/eagle";
+import { createPlayerSplash, type PlayerSplashPhase } from "../shared/player/createPlayerSplash";
 import { createStore, type Store } from "../shared/state/createStore";
 
 // The launcher page is file://, which sends no referrer, and YouTube then refuses the embed (error 153).
@@ -16,12 +17,15 @@ export type EagleCommand = "prime" | "show" | "sleep" | "unprime";
 
 export interface EagleState {
   readonly open: boolean;
+  readonly splash: PlayerSplashPhase;
   /** The hidden player frame exists, so a click only has to reveal it. */
   readonly warm: boolean;
 }
 
 export interface EagleModeControls extends Required<EagleControls> {
   dispose(): void;
+  /** The helper reported whether the live stream is playing. */
+  pagePlayback(playing: boolean): void;
   /** The page says it is ready for commands. */
   pageReady(): void;
   /** The eagle icon has focus: have the live stream already running, muted. */
@@ -35,12 +39,21 @@ export interface EagleModeControls extends Required<EagleControls> {
   warmUp(): void;
 }
 
+const CLOSED: EagleState = { open: false, splash: "hidden", warm: false };
+
 export const createEagleControls = (): EagleModeControls => {
-  const state = createStore<EagleState>({ open: false, warm: false });
+  const state = createStore<EagleState>(CLOSED);
   let frame: Pick<HTMLIFrameElement, "contentWindow"> | null = null;
   let loaded = false;
   let desired: EagleCommand = "sleep";
   let disposed = false;
+  let playing = false;
+  const splash = createPlayerSplash((phase) => {
+    if (!state.getSnapshot().open && phase !== "hidden") {
+      return;
+    }
+    state.set({ ...state.getSnapshot(), splash: phase });
+  });
   const post = () => {
     if (!loaded) {
       return;
@@ -65,7 +78,9 @@ export const createEagleControls = (): EagleModeControls => {
       return;
     }
     // Hide first, then stop the sound: Back is instant and silent.
-    state.set({ ...state.getSnapshot(), open: false });
+    playing = false;
+    splash.hide();
+    state.set({ ...state.getSnapshot(), open: false, splash: "hidden" });
     command("sleep");
   };
   return {
@@ -76,10 +91,19 @@ export const createEagleControls = (): EagleModeControls => {
       if (disposed || state.getSnapshot().open) {
         return;
       }
-      state.set({ open: true, warm: true });
+      state.set({ open: true, splash: playing ? "hidden" : "loading", warm: true });
+      if (!playing) {
+        splash.show();
+      }
       command("show");
     },
     close,
+    pagePlayback(nextPlaying) {
+      playing = nextPlaying;
+      if (nextPlaying && state.getSnapshot().open) {
+        splash.reveal();
+      }
+    },
     warmUp,
     prime() {
       if (!state.getSnapshot().open) {
@@ -105,7 +129,9 @@ export const createEagleControls = (): EagleModeControls => {
     dispose() {
       disposed = true;
       close();
-      state.set({ open: false, warm: false });
+      splash.hide();
+      playing = false;
+      state.set(CLOSED);
     },
   };
 };

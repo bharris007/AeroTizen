@@ -24,6 +24,9 @@ export const gameSlideId = (id: string) => GAME_SLIDE_PREFIX + id;
 
 export const gameById = (id: string) => GAMES.find((game) => game.id === id);
 
+export const gameByYoutubeVideoId = (youtubeVideoId: string) =>
+  GAMES.find((game) => game.youtubeVideoId === youtubeVideoId);
+
 export const gameIdFromKey = (key: string) =>
   key.startsWith(GAME_KEY_PREFIX) ? key.slice(GAME_KEY_PREFIX.length) : null;
 

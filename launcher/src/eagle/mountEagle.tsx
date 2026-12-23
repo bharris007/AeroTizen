@@ -1,6 +1,7 @@
 import { render } from "preact";
 
 import type { Translate } from "../shared/i18n/createTranslations";
+import { helperPlaybackFromMessage, isHelperReadyMessage } from "../shared/player/helperPlayback";
 
 import { createEagleControls, EAGLE_PAGE_ORIGIN } from "./createEagleControls";
 import { EagleView } from "./EagleView/EagleView";
@@ -16,17 +17,18 @@ export interface EagleHost {
 }
 
 export const mountEagle = (host: HTMLElement, translate: Translate, win: EagleHost = window) => {
-  const { dispose, state, setFrame, pageReady, ...bridge } = createEagleControls();
+  const { dispose, state, setFrame, pageReady, pagePlayback, ...bridge } = createEagleControls();
   const onMessage = (event: MessageEvent) => {
+    if (event.origin !== EAGLE_PAGE_ORIGIN) {
+      return;
+    }
     const data: unknown = event.data;
-    if (
-      event.origin === EAGLE_PAGE_ORIGIN &&
-      data &&
-      typeof data === "object" &&
-      "type" in data &&
-      data.type === "ready"
-    ) {
+    if (isHelperReadyMessage(data)) {
       pageReady();
+    }
+    const playback = helperPlaybackFromMessage(data);
+    if (playback) {
+      pagePlayback(playback === "playing");
     }
   };
   win.addEventListener("message", onMessage);

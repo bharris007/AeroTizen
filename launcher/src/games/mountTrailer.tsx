@@ -1,6 +1,7 @@
 import { render } from "preact";
 
 import type { Translate } from "../shared/i18n/createTranslations";
+import { helperPlaybackFromMessage, isHelperReadyMessage } from "../shared/player/helperPlayback";
 
 import { createTrailerControls } from "./createTrailerControls";
 import { TRAILER_PAGE_ORIGIN } from "./trailerUrl";
@@ -12,17 +13,17 @@ export interface TrailerHost {
 }
 
 export const mountTrailer = (host: HTMLElement, translate: Translate, win: TrailerHost = window) => {
-  const { dispose, state, setFrame, pageReady, ...bridge } = createTrailerControls();
+  const { dispose, state, setFrame, pageReady, pagePlaying, ...bridge } = createTrailerControls();
   const onMessage = (event: MessageEvent) => {
+    if (event.origin !== TRAILER_PAGE_ORIGIN) {
+      return;
+    }
     const data: unknown = event.data;
-    if (
-      event.origin === TRAILER_PAGE_ORIGIN &&
-      data &&
-      typeof data === "object" &&
-      "type" in data &&
-      data.type === "ready"
-    ) {
+    if (isHelperReadyMessage(data)) {
       pageReady();
+    }
+    if (helperPlaybackFromMessage(data) === "playing") {
+      pagePlaying();
     }
   };
   win.addEventListener("message", onMessage);

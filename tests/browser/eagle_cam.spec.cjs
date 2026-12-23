@@ -9,7 +9,12 @@ test("the eagle player is warmed in the background, the icon reveals it, and Bac
       contentType: "text/html",
       body: `<!doctype html><title>stub</title><script>
         window.commands = [];
-        addEventListener("message", (event) => commands.push(event.data.type));
+        addEventListener("message", (event) => {
+          commands.push(event.data.type);
+          if (event.data.type === "show" || event.data.type === "prime") {
+            parent.postMessage({ type: "state", state: 1 }, "*");
+          }
+        });
         parent.postMessage({ type: "ready" }, "*");
       </script>`,
     }),
@@ -50,6 +55,7 @@ test("the eagle player is warmed in the background, the icon reveals it, and Bac
   await expect(mode).toHaveCSS("opacity", "1");
   await expect.poll(commands).toContain("show");
   expect(await mode.boundingBox()).toMatchObject({ x: 0, y: 0 });
+  await expect(page.locator("[data-player-splash]")).toHaveCount(0, { timeout: 5000 });
 
   // Remote keys stay with the launcher while the stream is open.
   await page.keyboard.press("ArrowRight");

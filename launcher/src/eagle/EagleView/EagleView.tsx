@@ -1,3 +1,4 @@
+import { PlayerLoadingOverlay } from "../../shared/components/PlayerLoadingOverlay/PlayerLoadingOverlay";
 import { useStore } from "../../shared/hooks/useStore";
 import type { Translate } from "../../shared/i18n/createTranslations";
 import type { Store } from "../../shared/state/createStore";
@@ -18,7 +19,7 @@ export const EagleView = ({
   state: Store<EagleState>;
   translate: Translate;
 }) => {
-  const { open, warm } = useStore(state);
+  const { open, splash, warm } = useStore(state);
   if (!warm && !open) {
     return null;
   }
@@ -42,6 +43,7 @@ export const EagleView = ({
         referrerPolicy="strict-origin-when-cross-origin"
         allowFullScreen
       />
+      {open ? <PlayerLoadingOverlay label={translate("eagle.loading")} splash={splash} /> : null}
       <div class={styles.close} role="button" aria-label={translate("eagle.close")} data-eagle-close onClick={close}>
         {translate("eagle.close")}
       </div>

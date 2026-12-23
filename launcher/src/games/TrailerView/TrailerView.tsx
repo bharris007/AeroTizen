@@ -1,3 +1,4 @@
+import { PlayerLoadingOverlay } from "../../shared/components/PlayerLoadingOverlay/PlayerLoadingOverlay";
 import { useStore } from "../../shared/hooks/useStore";
 import type { Translate } from "../../shared/i18n/createTranslations";
 import type { Store } from "../../shared/state/createStore";
@@ -18,7 +19,7 @@ export const TrailerView = ({
   state: Store<TrailerState>;
   translate: Translate;
 }) => {
-  const { open, url } = useStore(state);
+  const { open, poster, splash, url } = useStore(state);
   if (!open || !url) {
     return null;
   }
@@ -41,6 +42,7 @@ export const TrailerView = ({
         referrerPolicy="strict-origin-when-cross-origin"
         allowFullScreen
       />
+      <PlayerLoadingOverlay label={translate("games.trailerLoading")} poster={poster} splash={splash} />
       <div
         class={styles.close}
         role="button"
