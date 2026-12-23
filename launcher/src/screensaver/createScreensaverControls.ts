@@ -73,13 +73,23 @@ export const expandScreensaverSlides = (
   return panels.includes("games") ? interleaveGameSlides(slides, gameIds) : slides;
 };
 
-export const nextExpandedSlide = (current: ScreensaverPanel, slides: readonly ScreensaverPanel[]): ScreensaverPanel => {
+export const nextExpandedSlideIndex = (index: number, slides: readonly ScreensaverPanel[]): number =>
+  slides.length === 0 ? 0 : (index + 1) % slides.length;
+
+export const nextExpandedSlide = (
+  current: ScreensaverPanel,
+  slides: readonly ScreensaverPanel[],
+  currentIndex?: number,
+): ScreensaverPanel => {
   if (slides.length === 0) {
     return current;
   }
+  if (currentIndex !== undefined && slides[currentIndex] === current) {
+    return slides[nextExpandedSlideIndex(currentIndex, slides)];
+  }
   const index = slides.indexOf(current);
   if (index >= 0) {
-    return slides[(index + 1) % slides.length];
+    return slides[nextExpandedSlideIndex(index, slides)];
   }
   let family: ScreensaverPanelId = current as ScreensaverPanelId;
   if (scoutsSlideIndex(current) !== null) {
@@ -212,6 +222,9 @@ export const createScreensaverControls = ({
   let quietTimer: number | undefined;
   let lastActivity = now();
   let disposed = false;
+  let slideIndex = 0;
+  const slidesFor = (current: ScreensaverOptions) =>
+    expandScreensaverSlides(current.panels, scoutsSlideCount(), current.games);
   const quietNow = () => isInQuietTime(options().quietTimes ?? [], new Date(now()));
 
   const clearTimer = (id: number | undefined) => {
@@ -275,7 +288,19 @@ export const createScreensaverControls = ({
         return;
       }
       const shown = state.getSnapshot().current;
-      const next = nextExpandedSlide(shown, expandScreensaverSlides(current.panels, scoutsSlideCount(), current.games));
+      const slides = slidesFor(current);
+      if (slides.length === 0) {
+        wake();
+        return;
+      }
+      if (slides[slideIndex] !== shown) {
+        slideIndex = slides.indexOf(shown);
+      }
+      const recovered =
+        slideIndex < 0 ? nextExpandedSlide(shown, slides) : slides[nextExpandedSlideIndex(slideIndex, slides)];
+      const nextIndex =
+        slideIndex < 0 ? Math.max(0, slides.indexOf(recovered)) : nextExpandedSlideIndex(slideIndex, slides);
+      const next = slides[nextIndex] ?? recovered;
       if (next === shown) {
         // Only one panel is chosen: it simply stays.
         planNextPanel();
@@ -285,6 +310,7 @@ export const createScreensaverControls = ({
       step(timings.preloadMs, () => {
         update({ blending: true });
         step(timings.fadeMs, () => {
+          slideIndex = nextIndex;
           update({ blending: false, current: next, incoming: null });
           planNextPanel();
         });
@@ -293,8 +319,9 @@ export const createScreensaverControls = ({
   };
   const start = (current: ScreensaverOptions) => {
     // The first panel is the first chosen one, in rotation order.
-    const first =
-      expandScreensaverSlides(current.panels, scoutsSlideCount(), current.games)[0] ?? SCREENSAVER_PANELS[0];
+    const slides = slidesFor(current);
+    slideIndex = 0;
+    const first = slides[0] ?? SCREENSAVER_PANELS[0];
     state.set({ ...OFF, current: first, phase: "on" });
     planNextPanel();
   };

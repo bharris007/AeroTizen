@@ -316,11 +316,15 @@ test("game posters stay interleaved, and Screensaver settings can drop or restor
     );
     await page.clock.runFor(5 * 60 * 1000);
     await expect(saver).toBeVisible();
-    for (let step = 0; step < 8; step += 1) {
+    for (let step = 0; step < 12; step += 1) {
       seen.push(await visiblePanel(page));
       await page.clock.runFor(60 * 1000);
     }
-    expect(seen.filter(isGamePanel).length).toBeGreaterThan(1);
+    expect(seen).toContain("game-wakebreak");
+    expect(seen).toContain("game-moonshot");
+    expect(seen).toContain("game-moon-aliens");
+    expect(seen).toContain("game-island-run");
+    expect(seen).toContain("game-rebound-king");
     for (let index = 1; index < seen.length; index += 1) {
       expect(isGamePanel(seen[index - 1]) && isGamePanel(seen[index])).toBe(false);
     }

@@ -167,6 +167,25 @@ test("game posters sit between the other screensaver slides instead of in one bl
   ]);
 });
 
+test("two non-game panels and five games keep rotating through every poster", () => {
+  const { controls } = setup({
+    initial: {
+      games: GAME_IDS,
+      idleMs: IDLE_MS,
+      panels: ["calendar", "radar", "games"],
+    },
+  });
+  const seen = panelsSeen(controls);
+  const cycle = expandScreensaverSlides(["calendar", "radar", "games"], 1);
+  vi.advanceTimersByTime(IDLE_MS + SCREENSAVER_PANEL_MS * cycle.length + 1);
+  expect(seen).toEqual([...cycle, "calendar"]);
+  expect(seen).toContain("game-moon-aliens");
+  expect(seen).toContain("game-island-run");
+  expect(seen).toContain("game-rebound-king");
+  expect(adjacentGameSlides(seen)).toBe(false);
+  controls.dispose();
+});
+
 test("the next panel is built hidden first, then fades in over the one on screen", () => {
   const { controls } = setup();
   vi.advanceTimersByTime(IDLE_MS);
