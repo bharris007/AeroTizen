@@ -16,7 +16,7 @@ test("the games library keeps Bryan's posters in console order", () => {
     "tzX2x-EAsEE",
     "PdT2prbcgBg",
     "j4geFHVPiNY",
-    "MS88q4mgrj8",
+    "V4taCBHL7aE",
     null,
   ]);
   for (const game of GAMES) {
