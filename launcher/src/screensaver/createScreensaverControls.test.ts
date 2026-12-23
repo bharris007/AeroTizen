@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import type { QuietTime, ScreensaverPanelId } from "../contracts/preferences";
+import { GAME_IDS, gameIdFromSlide } from "../games/gameCatalog";
 
 import {
   createScreensaverControls,
@@ -34,7 +35,7 @@ afterEach(() => {
 
 const setup = ({
   blocked = () => false,
-  initial = { idleMs: IDLE_MS, panels: SCREENSAVER_PANELS },
+  initial = { games: GAME_IDS, idleMs: IDLE_MS, panels: SCREENSAVER_PANELS },
 }: { blocked?: () => boolean; initial?: ScreensaverOptions } = {}) => {
   let options = initial;
   const controls = createScreensaverControls({
@@ -108,6 +109,12 @@ test("each panel stays about a minute and the enabled screens loop in order", ()
   controls.dispose();
 });
 
+const adjacentGameSlides = (slides: readonly string[]) =>
+  slides.some((slide, index) => {
+    const next = slides[(index + 1) % slides.length];
+    return gameIdFromSlide(slide) !== null && gameIdFromSlide(next) !== null;
+  });
+
 test("game posters sit between the other screensaver slides instead of in one block", () => {
   expect(expandScreensaverSlides(["weather", "calendar", "christmas", "scouts", "radar"], 1)).toEqual([
     "weather",
@@ -135,8 +142,7 @@ test("game posters sit between the other screensaver slides instead of in one bl
     "game-island-run",
     "game-rebound-king",
   ]);
-  const twoPanelsFiveGames = interleaveGameSlides(["calendar", "radar"]);
-  expect(twoPanelsFiveGames).toEqual([
+  expect(interleaveGameSlides(["calendar", "radar"])).toEqual([
     "calendar",
     "game-wakebreak",
     "radar",
@@ -146,35 +152,25 @@ test("game posters sit between the other screensaver slides instead of in one bl
     "radar",
     "game-island-run",
     "calendar",
-    "game-rebound-king",
-    "radar",
-    "game-wakebreak",
-    "calendar",
-    "game-moonshot",
-    "radar",
-    "game-moon-aliens",
-    "calendar",
-    "game-island-run",
-    "radar",
     "game-rebound-king",
   ]);
-  for (let index = 0; index < twoPanelsFiveGames.length; index += 1) {
-    const current = twoPanelsFiveGames[index];
-    const next = twoPanelsFiveGames[(index + 1) % twoPanelsFiveGames.length];
-    expect(current.startsWith("game-") && next.startsWith("game-")).toBe(false);
-  }
-  expect(interleaveGameSlides(["calendar", "radar"], ["moonshot", "island-run"])).toEqual([
+  expect(adjacentGameSlides(interleaveGameSlides(["calendar", "radar"]))).toBe(false);
+  expect(expandScreensaverSlides(["calendar", "radar", "games"], 1, ["moonshot", "island-run"])).toEqual([
     "calendar",
     "game-moonshot",
     "radar",
     "game-island-run",
+  ]);
+  expect(expandScreensaverSlides(["games"], 1, ["wakebreak", "rebound-king"])).toEqual([
+    "game-wakebreak",
+    "game-rebound-king",
   ]);
 });
 
-test("two non-game panels and five games never show two posters in a row", () => {
+test("two non-game panels and five games keep rotating through every poster", () => {
   const { controls } = setup({
     initial: {
-      games: ["wakebreak", "moonshot", "moon-aliens", "island-run", "rebound-king"],
+      games: GAME_IDS,
       idleMs: IDLE_MS,
       panels: ["calendar", "radar", "games"],
     },
@@ -183,9 +179,10 @@ test("two non-game panels and five games never show two posters in a row", () =>
   const cycle = expandScreensaverSlides(["calendar", "radar", "games"], 1);
   vi.advanceTimersByTime(IDLE_MS + SCREENSAVER_PANEL_MS * cycle.length + 1);
   expect(seen).toEqual([...cycle, "calendar"]);
-  for (let index = 1; index < seen.length; index += 1) {
-    expect(seen[index - 1].startsWith("game-") && seen[index].startsWith("game-")).toBe(false);
-  }
+  expect(seen).toContain("game-moon-aliens");
+  expect(seen).toContain("game-island-run");
+  expect(seen).toContain("game-rebound-king");
+  expect(adjacentGameSlides(seen)).toBe(false);
   controls.dispose();
 });
 
@@ -242,7 +239,7 @@ test("two scouts become two trail slides inside the same rotation", () => {
   const controls = createScreensaverControls({
     isBlocked: () => false,
     now: () => Date.now(),
-    options: () => ({ idleMs: IDLE_MS, panels: ["calendar", "scouts", "radar"] }),
+    options: () => ({ games: GAME_IDS, idleMs: IDLE_MS, panels: ["calendar", "scouts", "radar"] }),
     scoutsSlideCount: () => 2,
     timers: window,
     timings: createScreensaverTimings(),
@@ -256,7 +253,7 @@ test("two scouts become two trail slides inside the same rotation", () => {
 
 test("only the chosen panels are shown, in rotation order", () => {
   const panels: ScreensaverPanelId[] = ["calendar", "scouts", "radar"];
-  const { controls } = setup({ initial: { idleMs: IDLE_MS, panels } });
+  const { controls } = setup({ initial: { games: GAME_IDS, idleMs: IDLE_MS, panels } });
   const seen = panelsSeen(controls);
   vi.advanceTimersByTime(IDLE_MS + SCREENSAVER_PANEL_MS * 3 + 1);
   expect(seen).toEqual(["calendar", "scouts", "radar", "calendar"]);
@@ -264,34 +261,37 @@ test("only the chosen panels are shown, in rotation order", () => {
 });
 
 test("a single chosen panel just stays up", () => {
-  const { controls } = setup({ initial: { idleMs: IDLE_MS, panels: ["radar"] } });
+  const { controls } = setup({ initial: { games: GAME_IDS, idleMs: IDLE_MS, panels: ["radar"] } });
   vi.advanceTimersByTime(IDLE_MS + SCREENSAVER_PANEL_MS * 3);
   expect(controls.state.getSnapshot()).toMatchObject({ current: "radar", incoming: null, phase: "on" });
   controls.dispose();
 });
 
 test("with no panel chosen, or the idle time off, it never starts", () => {
-  const none = setup({ initial: { idleMs: IDLE_MS, panels: [] } });
-  const off = setup({ initial: { idleMs: 0, panels: SCREENSAVER_PANELS } });
+  const none = setup({ initial: { games: GAME_IDS, idleMs: IDLE_MS, panels: [] } });
+  const off = setup({ initial: { games: GAME_IDS, idleMs: 0, panels: SCREENSAVER_PANELS } });
+  const noGames = setup({ initial: { games: [], idleMs: IDLE_MS, panels: ["games"] } });
   vi.advanceTimersByTime(IDLE_MS * 3);
   expect(none.controls.isActive()).toBe(false);
   expect(off.controls.isActive()).toBe(false);
+  expect(noGames.controls.isActive()).toBe(false);
   expect(vi.getTimerCount()).toBe(0);
   none.controls.dispose();
   off.controls.dispose();
+  noGames.controls.dispose();
 });
 
 test("changing the settings re-aims the wait: a shorter time, then turning it off", () => {
   const { change, controls } = setup();
   vi.advanceTimersByTime(MINUTE_MS * 4);
-  change({ idleMs: 5 * MINUTE_MS, panels: SCREENSAVER_PANELS });
+  change({ games: GAME_IDS, idleMs: 5 * MINUTE_MS, panels: SCREENSAVER_PANELS });
   vi.advanceTimersByTime(MINUTE_MS - 1);
   expect(controls.isActive()).toBe(false);
   vi.advanceTimersByTime(1);
   expect(controls.isActive()).toBe(true);
   controls.wake();
   vi.advanceTimersByTime(SCREENSAVER_EXIT_FADE_MS);
-  change({ idleMs: 0, panels: SCREENSAVER_PANELS });
+  change({ games: GAME_IDS, idleMs: 0, panels: SCREENSAVER_PANELS });
   vi.advanceTimersByTime(IDLE_MS * 2);
   expect(controls.isActive()).toBe(false);
   controls.dispose();
@@ -300,7 +300,7 @@ test("changing the settings re-aims the wait: a shorter time, then turning it of
 test("unchecking the panel on screen moves on to a chosen one at the next change", () => {
   const { change, controls } = setup();
   vi.advanceTimersByTime(IDLE_MS);
-  change({ idleMs: IDLE_MS, panels: ["scouts", "radar"] });
+  change({ games: GAME_IDS, idleMs: IDLE_MS, panels: ["scouts", "radar"] });
   vi.advanceTimersByTime(SCREENSAVER_PANEL_MS);
   expect(controls.state.getSnapshot()).toMatchObject({ current: "scouts", phase: "on" });
   controls.dispose();
@@ -317,7 +317,7 @@ test("panel order wraps, skipping any that are not chosen", () => {
 test("the saved settings become the options; test mode overrides the idle time", () => {
   const saved = { screensaverIdleMinutes: 10, screensaverPanels: ["radar", "weather"] satisfies ScreensaverPanelId[] };
   expect(screensaverOptions(saved)).toEqual({
-    games: ["wakebreak", "moonshot", "moon-aliens", "island-run", "rebound-king"],
+    games: [...GAME_IDS],
     idleMs: 10 * MINUTE_MS,
     panels: ["weather", "radar"],
     quietTimes: [],
@@ -328,11 +328,11 @@ test("the saved settings become the options; test mode overrides the idle time",
   ]);
   expect(
     screensaverOptions({
-      screensaverGames: ["island-run", "bogus", "wakebreak"],
+      screensaverGames: ["rebound-king", "bogus", "wakebreak"],
       screensaverIdleMinutes: 10,
       screensaverPanels: ["games"],
     }).games,
-  ).toEqual(["wakebreak", "island-run"]);
+  ).toEqual(["wakebreak", "rebound-king"]);
   expect(screensaverOptions(saved, 3000).idleMs).toBe(3000);
   const quietTimes = [{ id: "night", enabled: true, days: "everyday" as const, startHour: 22, endHour: 6 }];
   expect(screensaverOptions({ ...saved, quietTimes }).quietTimes).toEqual(quietTimes);
@@ -340,6 +340,7 @@ test("the saved settings become the options; test mode overrides the idle time",
 
 const at = (day: number, hour: number, minute = 0) => new Date(2026, 11, day, hour, minute, 0, 0);
 const withQuiet = (quietTimes: readonly QuietTime[], idleMs = 5 * MINUTE_MS): ScreensaverOptions => ({
+  games: GAME_IDS,
   idleMs,
   panels: ["weather"],
   quietTimes,

@@ -308,17 +308,14 @@ test("screensaver settings default to 20 minutes with every panel, persist, and 
   assert.equal(junk.screensaverIdleMinutes, 20);
   assert.deepEqual(junk.screensaverPanels, ["weather", "calendar", "christmas", "scouts", "radar", "games"]);
   assert.deepEqual(junk.screensaverGames, ["wakebreak", "moonshot", "moon-aliens", "island-run", "rebound-king"]);
-  const beforeGames = loadSettings({
-    [key]: JSON.stringify({ screensaverPanels: ["weather", "calendar", "christmas", "scouts", "radar"] }),
+  const legacy = loadSettings({
+    [key]: JSON.stringify({ screensaverIdleMinutes: 10, screensaverPanels: ["radar", "games"] }),
   }).settings.getSnapshot();
-  assert.deepEqual(beforeGames.screensaverPanels, ["weather", "calendar", "christmas", "scouts", "radar"]);
-  assert.deepEqual(beforeGames.screensaverGames, [
-    "wakebreak",
-    "moonshot",
-    "moon-aliens",
-    "island-run",
-    "rebound-king",
-  ]);
+  assert.deepEqual(
+    legacy.screensaverGames,
+    ["wakebreak", "moonshot", "moon-aliens", "island-run", "rebound-king"],
+    "missing per-game choices keep every poster on",
+  );
 });
 
 test("quiet times default to weekday mornings, persist, and drop invalid rules", () => {

@@ -88,6 +88,15 @@ test("a TV that saved screens before Games existed still shows Games off and eas
   expect(screen.getByRole("switch", { name: "Wakebreak" }).getAttribute("aria-checked")).toBe("true");
 });
 
+test("each game thumbnail can be turned off or back on from the Screensaver page", () => {
+  const actions = render({ screensaverGames: ["wakebreak", "moonshot", "island-run"] });
+  expect(screen.getByRole("switch", { name: "Moon Aliens" }).getAttribute("aria-checked")).toBe("false");
+  fireEvent.click(screen.getByRole("switch", { name: "Moonshot" }));
+  expect(actions.setScreensaverGame).toHaveBeenCalledWith("moonshot", false);
+  fireEvent.click(screen.getByRole("switch", { name: "Moon Aliens" }));
+  expect(actions.setScreensaverGame).toHaveBeenCalledWith("moon-aliens", true);
+});
+
 test("it says so when nothing will run: no screens chosen, or the time is Off", () => {
   render({ screensaverPanels: [] });
   expect(screen.getByRole("status").textContent).toContain("The screensaver is off");

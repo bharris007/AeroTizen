@@ -97,7 +97,7 @@ export interface SettingsActions {
   setNumerals(numerals: "latn" | "arab"): void;
   setPerformanceMode(enabled: boolean): void;
   setQuietTimeEnabled(id: string, enabled: boolean): void;
-  setScreensaverGame(id: string, enabled: boolean): void;
+  setScreensaverGame(gameId: string, enabled: boolean): void;
   setScreensaverIdleMinutes(minutes: number): void;
   setScreensaverPanel(panel: ScreensaverPanelId, enabled: boolean): void;
   setSpeed(direction: number): void;

@@ -105,12 +105,12 @@ export const normalizeSettings = (
       ? data.screensaverIdleMinutes
       : defaults.screensaverIdleMinutes,
     // A saved empty list is a choice (everything off); anything that is not a list falls back to all on.
-    screensaverPanels: Array.isArray(data.screensaverPanels)
-      ? SCREENSAVER_PANELS.filter((panel) => (data.screensaverPanels as unknown[]).includes(panel))
-      : [...defaults.screensaverPanels],
     screensaverGames: Array.isArray(data.screensaverGames)
       ? GAME_IDS.filter((id) => (data.screensaverGames as unknown[]).includes(id))
       : [...defaults.screensaverGames],
+    screensaverPanels: Array.isArray(data.screensaverPanels)
+      ? SCREENSAVER_PANELS.filter((panel) => (data.screensaverPanels as unknown[]).includes(panel))
+      : [...defaults.screensaverPanels],
     homeCardColumns: typeof columns === "number" && [3, 4, 5].includes(columns) ? columns : defaults.homeCardColumns,
     homeAppLayout: choice(data.homeAppLayout, ["grid", "scroll"], defaults.homeAppLayout),
     background: text(data.background, defaults.background),

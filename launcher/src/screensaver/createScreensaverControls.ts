@@ -39,35 +39,22 @@ const expandBaseSlides = (panels: readonly ScreensaverPanelId[], scoutsCount: nu
   return slides;
 };
 
-const greatestCommonDivisor = (left: number, right: number): number => {
-  let a = Math.abs(left);
-  let b = Math.abs(right);
-  while (b !== 0) {
-    const remainder = a % b;
-    a = b;
-    b = remainder;
-  }
-  return a;
-};
-
-const leastCommonMultiple = (left: number, right: number): number =>
-  left === 0 || right === 0 ? 0 : (left / greatestCommonDivisor(left, right)) * right;
-
-// Alternate one non-game slide with one game poster, cycling each list on its own.
-// The cycle length is the LCM of the two lists, so leftover posters never pile up at the end.
+// Alternate one non-game slide and one game poster, cycling each list until both have appeared.
+// Leftover posters never pile up at the end, so two game slides are never back-to-back unless
+// the screensaver is showing games only.
 export const interleaveGameSlides = (
   slides: readonly ScreensaverPanel[],
   gameIds: readonly string[] = GAME_IDS,
 ): readonly ScreensaverPanel[] => {
-  const games = gameIds.map((id) => gameSlideId(id) as ScreensaverPanel);
+  const games = GAME_IDS.filter((id) => gameIds.includes(id)).map((id) => gameSlideId(id) as ScreensaverPanel);
   if (games.length === 0) {
     return slides;
   }
   if (slides.length === 0) {
     return games;
   }
-  const pairs = leastCommonMultiple(slides.length, games.length);
   const mixed: ScreensaverPanel[] = [];
+  const pairs = Math.max(slides.length, games.length);
   for (let index = 0; index < pairs; index += 1) {
     mixed.push(slides[index % slides.length]);
     mixed.push(games[index % games.length]);
@@ -237,7 +224,7 @@ export const createScreensaverControls = ({
   let disposed = false;
   let slideIndex = 0;
   const slidesFor = (current: ScreensaverOptions) =>
-    expandScreensaverSlides(current.panels, scoutsSlideCount(), current.games ?? GAME_IDS);
+    expandScreensaverSlides(current.panels, scoutsSlideCount(), current.games);
   const quietNow = () => isInQuietTime(options().quietTimes ?? [], new Date(now()));
 
   const clearTimer = (id: number | undefined) => {
