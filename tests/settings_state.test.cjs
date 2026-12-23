@@ -328,14 +328,14 @@ test("screensaver choices persist, keep rotation order, and can all be turned of
   const before = h.settings.getSnapshot();
   h.actions.setScreensaverPanel("calendar", false);
   h.actions.setScreensaverPanel("scouts", false);
-  assert.deepEqual(h.settings.getSnapshot().screensaverPanels, ["weather", "christmas", "radar"]);
+  assert.deepEqual(h.settings.getSnapshot().screensaverPanels, ["weather", "christmas", "radar", "games"]);
   assert.equal(Object.isFrozen(h.settings.getSnapshot().screensaverPanels), true);
   h.actions.setScreensaverPanel("calendar", true);
-  assert.deepEqual(h.settings.getSnapshot().screensaverPanels, ["weather", "calendar", "christmas", "radar"]);
-  assert.equal(before.screensaverPanels.length, 5, "earlier snapshots are not changed");
+  assert.deepEqual(h.settings.getSnapshot().screensaverPanels, ["weather", "calendar", "christmas", "radar", "games"]);
+  assert.equal(before.screensaverPanels.length, 6, "earlier snapshots are not changed");
   h.actions.setScreensaverIdleMinutes(30);
   assert.equal(h.settings.getSnapshot().screensaverIdleMinutes, 30);
-  for (const panel of ["weather", "calendar", "christmas", "radar"]) {
+  for (const panel of ["weather", "calendar", "christmas", "radar", "games"]) {
     h.actions.setScreensaverPanel(panel, false);
   }
   assert.deepEqual(h.settings.getSnapshot().screensaverPanels, []);

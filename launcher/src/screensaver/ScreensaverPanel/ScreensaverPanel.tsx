@@ -1,11 +1,12 @@
+import { gameIdFromSlide } from "../../games/gameCatalog";
 import type { LauncherRuntime } from "../../platform/tizen/launcherRuntime";
 import type { ScoutsClient } from "../../scouts/createScoutsClient";
-import type { Translations } from "../../shared/i18n/createTranslations";
-import type { Translate } from "../../shared/i18n/createTranslations";
+import type { Translate, Translations } from "../../shared/i18n/createTranslations";
 import { scoutsSlideIndex, type ScreensaverPanel as PanelName } from "../createScreensaverControls";
 
 import { CalendarPanel } from "./CalendarPanel";
 import { ChristmasPanel } from "./ChristmasPanel";
+import { GamePosterPanel } from "./GamePosterPanel";
 import { RadarPanel } from "./RadarPanel/RadarPanel";
 import { ScoutsPanel } from "./ScoutsPanel";
 import { WeatherPanel } from "./WeatherPanel";
@@ -27,6 +28,10 @@ export const ScreensaverPanel = ({ environment, panel }: { environment: Screensa
   const scoutsIndex = scoutsSlideIndex(panel);
   if (scoutsIndex !== null) {
     return <ScoutsPanel client={environment.scouts} translate={environment.translate} youthIndex={scoutsIndex} />;
+  }
+  const gameId = gameIdFromSlide(panel);
+  if (gameId !== null) {
+    return <GamePosterPanel gameId={gameId} />;
   }
   switch (panel) {
     case "weather":

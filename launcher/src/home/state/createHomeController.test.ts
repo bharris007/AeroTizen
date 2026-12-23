@@ -168,10 +168,36 @@ test("the header remote walk has no Wi-Fi stop: gear to Track and back with no g
       press(home, key);
       return home.state.getSnapshot().selected;
     });
-  // No pins: Left holds at the gear. Right runs Home, Watch, Track, then holds.
+  // No pins: Left holds at the gear. Right runs Home, Watch, Track, Games, then holds.
   expect(walk(KEY.LEFT, 3)).toEqual(["gear", "gear", "gear"]);
-  expect(walk(KEY.RIGHT, 5)).toEqual(["family-tab", "home-tab", "track-tab", "track-tab", "track-tab"]);
+  expect(walk(KEY.RIGHT, 5)).toEqual(["family-tab", "home-tab", "track-tab", "games-tab", "games-tab"]);
   expect(home.state.getSnapshot().selected).not.toBe("network");
+});
+
+test("Games is a 2x2 poster grid, and OK without a trailer id stays on the card", () => {
+  const home = controller();
+  home.bridge.focus();
+  press(home, KEY.UP);
+  press(home, KEY.UP);
+  press(home, KEY.RIGHT);
+  press(home, KEY.RIGHT);
+  press(home, KEY.RIGHT);
+  expect(home.state.getSnapshot().selected).toBe("games-tab");
+  ok(home);
+  expect(home.state.getSnapshot()).toMatchObject({ page: "games", selected: "games-tab" });
+  press(home, KEY.DOWN);
+  expect(home.state.getSnapshot().selected).toBe("game:wakebreak");
+  press(home, KEY.RIGHT);
+  expect(home.state.getSnapshot().selected).toBe("game:moonshot");
+  press(home, KEY.DOWN);
+  expect(home.state.getSnapshot().selected).toBe("game:island-run");
+  press(home, KEY.LEFT);
+  expect(home.state.getSnapshot().selected).toBe("game:moon-aliens");
+  ok(home);
+  expect(home.toasts).toEqual(["games.trailerComingSoon"]);
+  expect(home.state.getSnapshot()).toMatchObject({ page: "games", selected: "game:moon-aliens" });
+  press(home, KEY.BACK);
+  expect(home.state.getSnapshot()).toMatchObject({ page: "family", selected: "family-tab" });
 });
 
 test("a pinned header icon opens its channel and an empty pin list leaves only the gear", () => {

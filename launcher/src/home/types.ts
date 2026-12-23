@@ -13,7 +13,7 @@ export interface Inventory {
   readonly items: readonly ContinueItem[];
   readonly ready: boolean;
 }
-export type Page = "apps" | "family" | "home" | "track";
+export type Page = "apps" | "family" | "games" | "home" | "track";
 export type FamilyPane = "weather" | "calendar";
 export type CalendarSpan = 1 | 3 | 5;
 // Which part of the full-screen calendar the remote is on.

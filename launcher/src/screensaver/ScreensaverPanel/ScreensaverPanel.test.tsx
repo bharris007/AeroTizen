@@ -29,6 +29,13 @@ test("the calendar panel shows three days of events and none of the paging contr
   expect(container.querySelector("[data-calendar-spans]")).toBeNull();
 });
 
+test("a game poster slide is the full-bleed 16:9 artwork", () => {
+  const { container } = show("game-island-run");
+  expect(container.querySelector("[data-game-screensaver='island-run'] img")?.getAttribute("src")).toBe(
+    "assets/games/island-run.png",
+  );
+});
+
 test("the Christmas panel is the countdown scene", () => {
   const { container } = show("christmas");
   expect(container.querySelector("[data-christmas-countdown]")).not.toBeNull();

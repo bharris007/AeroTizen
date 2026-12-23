@@ -45,9 +45,9 @@ test("after twenty quiet minutes the screensaver rotates, and the key that wakes
     await expect(panel("weather")).toBeVisible();
   });
 
-  await test.step("a minute later the calendar has replaced the weather", async () => {
+  await test.step("a minute later a game poster has replaced the weather", async () => {
     await page.clock.runFor(PANEL_MS);
-    await expect(panel("calendar")).toBeVisible();
+    await expect(panel("game-wakebreak")).toBeVisible();
     await expect(page.locator('[data-screensaver-panel="weather"]')).toHaveCount(0);
   });
 
@@ -87,7 +87,7 @@ test("Settings > Screensaver is driven by the remote, saves, and the rotation fo
 
   await test.step("everything starts on, with twenty minutes selected", async () => {
     await expect(idle("20 min")).toHaveAttribute("aria-pressed", "true");
-    for (const name of ["Weather", "Calendar", "Christmas countdown", "Scouts", "Radar"]) {
+    for (const name of ["Weather", "Calendar", "Christmas countdown", "Scouts", "Radar", "Games"]) {
       await expect(panelSwitch(name)).toHaveAttribute("aria-checked", "true");
     }
   });
@@ -112,6 +112,13 @@ test("Settings > Screensaver is driven by the remote, saves, and the rotation fo
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await expect(panelSwitch("Calendar")).toHaveAttribute("aria-checked", "false");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect(panelSwitch("Games")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(panelSwitch("Games")).toHaveAttribute("aria-checked", "false");
     expect((await saved()).screensaverPanels).toEqual(["christmas", "scouts", "radar"]);
   });
 
@@ -203,7 +210,7 @@ test("Settings > Screensaver quiet time is edited from the remote and survives a
 
   await test.step("OK cycles the days and the arrows step the hours", async () => {
     await expect(page.getByRole("button", { name: "Off", exact: true })).toBeFocused();
-    await press(page, "ArrowDown", 8);
+    await press(page, "ArrowDown", 9);
     await expect(page.getByRole("button", { name: "Remove " + weekdayMorning })).toBeFocused();
     await page.keyboard.press("ArrowLeft");
     await expect(page.getByRole("button", { name: "Days, Weekdays" })).toBeFocused();
@@ -256,7 +263,7 @@ test("Settings > Screensaver quiet time is edited from the remote and survives a
 
   await test.step("removing the last window stays empty across a reload", async () => {
     await expect(page.getByRole("button", { name: "Off", exact: true })).toBeFocused();
-    await press(page, "ArrowDown", 8);
+    await press(page, "ArrowDown", 9);
     await expect(page.getByRole("button", { name: "Remove Weekdays · 6:00 AM – 9:00 AM" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(heading("Weekdays · 6:00 AM – 9:00 AM")).toHaveCount(0);

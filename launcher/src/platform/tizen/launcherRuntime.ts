@@ -16,6 +16,7 @@ import type { SettingsService } from "../../contracts/preferences";
 import type { RadarMapService } from "../../contracts/radarMap";
 import type { ScoutsBridge } from "../../contracts/scouts";
 import type { NetworkService, WeatherService } from "../../contracts/status";
+import type { TrailerControls } from "../../contracts/trailer";
 import type { Translate } from "../../shared/i18n/createTranslations";
 
 import type { AppsTizen } from "./createAppsPlatform";
@@ -65,5 +66,6 @@ declare global {
     Eagle?: EagleControls;
     Fireplace?: FireplaceControls;
     Scouts?: ScoutsBridge;
+    Trailer?: TrailerControls;
   }
 }

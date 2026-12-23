@@ -1,10 +1,11 @@
 import type { ScreensaverPanelId } from "../contracts/preferences";
+import { GAME_IDS, gameIdFromSlide, gameSlideId } from "../games/gameCatalog";
 import { createStore, type Store } from "../shared/state/createStore";
 
 import { isInQuietTime, msUntilNextHour } from "./quietTime";
 import { isScreensaverEnabled, SCREENSAVER_PANELS, type ScreensaverOptions } from "./screensaverSettings";
 
-export type ScreensaverPanel = ScreensaverPanelId | `scouts-${number}`;
+export type ScreensaverPanel = ScreensaverPanelId | `scouts-${number}` | `game-${string}`;
 
 const SCOUTS_SLIDE = /^scouts-(\d+)$/;
 
@@ -16,14 +17,13 @@ export const scoutsSlideIndex = (slide: string): number | null => {
   return match ? Number(match[1]) : null;
 };
 
-// One full-screen trail slide per scout. A single scout keeps the plain "scouts" id.
-export const expandScreensaverSlides = (
-  panels: readonly ScreensaverPanelId[],
-  scoutsCount: number,
-): readonly ScreensaverPanel[] => {
+const expandBaseSlides = (panels: readonly ScreensaverPanelId[], scoutsCount: number): ScreensaverPanel[] => {
   const count = Math.max(1, Math.floor(scoutsCount));
   const slides: ScreensaverPanel[] = [];
   for (const panel of panels) {
+    if (panel === "games") {
+      continue;
+    }
     if (panel !== "scouts") {
       slides.push(panel);
       continue;
@@ -39,6 +39,44 @@ export const expandScreensaverSlides = (
   return slides;
 };
 
+// Place one game poster after each existing slide so the four posters are not shown back-to-back.
+export const interleaveGameSlides = (
+  slides: readonly ScreensaverPanel[],
+  gameIds: readonly string[] = GAME_IDS,
+): readonly ScreensaverPanel[] => {
+  const games = gameIds.map((id) => gameSlideId(id) as ScreensaverPanel);
+  if (games.length === 0) {
+    return slides;
+  }
+  if (slides.length === 0) {
+    return games;
+  }
+  const mixed: ScreensaverPanel[] = [];
+  let gameIndex = 0;
+  for (const slide of slides) {
+    mixed.push(slide);
+    if (gameIndex < games.length) {
+      mixed.push(games[gameIndex]);
+      gameIndex += 1;
+    }
+  }
+  while (gameIndex < games.length) {
+    mixed.push(games[gameIndex]);
+    gameIndex += 1;
+  }
+  return mixed;
+};
+
+// One full-screen trail slide per scout. A single scout keeps the plain "scouts" id.
+// Game posters, when enabled, sit between those slides rather than in one block.
+export const expandScreensaverSlides = (
+  panels: readonly ScreensaverPanelId[],
+  scoutsCount: number,
+): readonly ScreensaverPanel[] => {
+  const slides = expandBaseSlides(panels, scoutsCount);
+  return panels.includes("games") ? interleaveGameSlides(slides) : slides;
+};
+
 export const nextExpandedSlide = (current: ScreensaverPanel, slides: readonly ScreensaverPanel[]): ScreensaverPanel => {
   if (slides.length === 0) {
     return current;
@@ -47,12 +85,20 @@ export const nextExpandedSlide = (current: ScreensaverPanel, slides: readonly Sc
   if (index >= 0) {
     return slides[(index + 1) % slides.length];
   }
-  const family: ScreensaverPanelId = scoutsSlideIndex(current) !== null ? "scouts" : (current as ScreensaverPanelId);
+  let family: ScreensaverPanelId = current as ScreensaverPanelId;
+  if (scoutsSlideIndex(current) !== null) {
+    family = "scouts";
+  } else if (gameIdFromSlide(current) !== null) {
+    family = "games";
+  }
   const start = SCREENSAVER_PANELS.indexOf(family);
   for (let offset = 1; offset <= SCREENSAVER_PANELS.length; offset += 1) {
     const candidate = SCREENSAVER_PANELS[(Math.max(start, 0) + offset) % SCREENSAVER_PANELS.length];
     const match = slides.find(
-      (slide) => slide === candidate || (candidate === "scouts" && scoutsSlideIndex(slide) !== null),
+      (slide) =>
+        slide === candidate ||
+        (candidate === "scouts" && scoutsSlideIndex(slide) !== null) ||
+        (candidate === "games" && gameIdFromSlide(slide) !== null),
     );
     if (match) {
       return match;

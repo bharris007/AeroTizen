@@ -72,6 +72,7 @@
 
   &[data-page="apps"],
   &[data-page="family"],
+  &[data-page="games"],
   &[data-docked="true"] {
     height: 100%;
   }
@@ -94,6 +95,11 @@
   &[data-page="family"] {
     height: 100%;
     animation: familyReveal var(--motion-duration-page) ease-out both;
+  }
+
+  &[data-page="games"] {
+    height: 100%;
+    animation: homeReveal var(--motion-duration-page) ease-out both;
   }
 
   &[data-docked="true"] {

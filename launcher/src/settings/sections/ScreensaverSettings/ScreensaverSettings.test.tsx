@@ -46,12 +46,12 @@ const render = (overrides: Partial<typeof DEFAULT_SETTINGS> = {}) => {
   return actions;
 };
 
-test("it offers every idle time, Off and each of the five screens, all on by default", () => {
+test("it offers every idle time, Off and each of the screens, all on by default", () => {
   render();
   for (const label of ["Off", "5 min", "10 min", "15 min", "20 min", "30 min", "1 hour"]) {
     expect(screen.getByRole("button", { name: label })).toBeTruthy();
   }
-  for (const label of ["Weather", "Calendar", "Christmas countdown", "Scouts", "Radar"]) {
+  for (const label of ["Weather", "Calendar", "Christmas countdown", "Scouts", "Radar", "Games"]) {
     expect(screen.getByRole("switch", { name: label }).getAttribute("aria-checked")).toBe("true");
   }
   expect(screen.getByRole("button", { name: "20 min" }).getAttribute("aria-pressed")).toBe("true");

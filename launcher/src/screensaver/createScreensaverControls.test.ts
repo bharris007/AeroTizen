@@ -6,6 +6,7 @@ import {
   createScreensaverControls,
   createScreensaverTimings,
   expandScreensaverSlides,
+  interleaveGameSlides,
   nextScreensaverPanel,
   parseScreensaverTestMode,
   SCREENSAVER_EXIT_FADE_MS,
@@ -96,14 +97,50 @@ test("a video, stream or other app on screen starts the quiet wait over instead 
   controls.dispose();
 });
 
-test("each panel stays about a minute and the five loop in order", () => {
+test("each panel stays about a minute and the enabled screens loop in order", () => {
   const { controls } = setup();
   const seen = panelsSeen(controls);
   vi.advanceTimersByTime(IDLE_MS);
   expect(seen).toEqual(["weather"]);
-  vi.advanceTimersByTime(SCREENSAVER_PANEL_MS * 5 + 1);
-  expect(seen).toEqual([...SCREENSAVER_PANELS, "weather"]);
+  const cycle = expandScreensaverSlides(SCREENSAVER_PANELS, 1);
+  vi.advanceTimersByTime(SCREENSAVER_PANEL_MS * cycle.length + 1);
+  expect(seen).toEqual([...cycle, "weather"]);
   controls.dispose();
+});
+
+test("game posters sit between the other screensaver slides instead of in one block", () => {
+  expect(expandScreensaverSlides(["weather", "calendar", "christmas", "scouts", "radar"], 1)).toEqual([
+    "weather",
+    "calendar",
+    "christmas",
+    "scouts",
+    "radar",
+  ]);
+  expect(expandScreensaverSlides(["weather", "calendar", "christmas", "scouts", "radar", "games"], 1)).toEqual([
+    "weather",
+    "game-wakebreak",
+    "calendar",
+    "game-moonshot",
+    "christmas",
+    "game-moon-aliens",
+    "scouts",
+    "game-island-run",
+    "radar",
+  ]);
+  expect(expandScreensaverSlides(["games"], 1)).toEqual([
+    "game-wakebreak",
+    "game-moonshot",
+    "game-moon-aliens",
+    "game-island-run",
+  ]);
+  expect(interleaveGameSlides(["calendar", "radar"])).toEqual([
+    "calendar",
+    "game-wakebreak",
+    "radar",
+    "game-moonshot",
+    "game-moon-aliens",
+    "game-island-run",
+  ]);
 });
 
 test("the next panel is built hidden first, then fades in over the one on screen", () => {
@@ -113,11 +150,19 @@ test("the next panel is built hidden first, then fades in over the one on screen
   vi.advanceTimersByTime(preloadAt - 1);
   expect(controls.state.getSnapshot().incoming).toBeNull();
   vi.advanceTimersByTime(1);
-  expect(controls.state.getSnapshot()).toMatchObject({ blending: false, current: "weather", incoming: "calendar" });
+  expect(controls.state.getSnapshot()).toMatchObject({
+    blending: false,
+    current: "weather",
+    incoming: "game-wakebreak",
+  });
   vi.advanceTimersByTime(SCREENSAVER_PRELOAD_MS);
-  expect(controls.state.getSnapshot()).toMatchObject({ blending: true, current: "weather", incoming: "calendar" });
+  expect(controls.state.getSnapshot()).toMatchObject({
+    blending: true,
+    current: "weather",
+    incoming: "game-wakebreak",
+  });
   vi.advanceTimersByTime(SCREENSAVER_FADE_MS);
-  expect(controls.state.getSnapshot()).toMatchObject({ blending: false, current: "calendar", incoming: null });
+  expect(controls.state.getSnapshot()).toMatchObject({ blending: false, current: "game-wakebreak", incoming: null });
   controls.dispose();
 });
 
@@ -216,7 +261,8 @@ test("unchecking the panel on screen moves on to a chosen one at the next change
 });
 
 test("panel order wraps, skipping any that are not chosen", () => {
-  expect(nextScreensaverPanel("radar")).toBe("weather");
+  expect(nextScreensaverPanel("radar")).toBe("games");
+  expect(nextScreensaverPanel("games")).toBe("weather");
   expect(nextScreensaverPanel("weather")).toBe("calendar");
   expect(nextScreensaverPanel("scouts", ["weather", "calendar"])).toBe("weather");
   expect(nextScreensaverPanel("calendar", ["calendar"])).toBe("calendar");
@@ -225,6 +271,10 @@ test("panel order wraps, skipping any that are not chosen", () => {
 test("the saved settings become the options; test mode overrides the idle time", () => {
   const saved = { screensaverIdleMinutes: 10, screensaverPanels: ["radar", "weather"] satisfies ScreensaverPanelId[] };
   expect(screensaverOptions(saved)).toEqual({ idleMs: 10 * MINUTE_MS, panels: ["weather", "radar"], quietTimes: [] });
+  expect(screensaverOptions({ screensaverIdleMinutes: 10, screensaverPanels: ["games", "weather"] }).panels).toEqual([
+    "weather",
+    "games",
+  ]);
   expect(screensaverOptions(saved, 3000).idleMs).toBe(3000);
   const quietTimes = [{ id: "night", enabled: true, days: "everyday" as const, startHour: 22, endHour: 6 }];
   expect(screensaverOptions({ ...saved, quietTimes }).quietTimes).toEqual(quietTimes);

@@ -1,0 +1,21 @@
+import { expect, test } from "vitest";
+
+import { GAME_IDS, gameById, gameIdFromSlide, gameKey, GAMES, gameSlideId } from "./gameCatalog";
+
+test("the games library keeps Bryan's four posters in console order", () => {
+  expect(GAMES.map((game) => game.id)).toEqual(["wakebreak", "moonshot", "moon-aliens", "island-run"]);
+  expect(GAMES.map((game) => game.titleKey)).toEqual([
+    "games.wakebreak",
+    "games.moonshot",
+    "games.moonAliens",
+    "games.islandRun",
+  ]);
+  expect(GAME_IDS).toEqual(["wakebreak", "moonshot", "moon-aliens", "island-run"]);
+  for (const game of GAMES) {
+    expect(game.poster).toBe("assets/games/" + game.id + ".png");
+    expect(game.youtubeVideoId).toBeNull();
+    expect(gameById(game.id)).toBe(game);
+    expect(gameIdFromSlide(gameSlideId(game.id))).toBe(game.id);
+    expect(gameKey(game.id)).toBe("game:" + game.id);
+  }
+});

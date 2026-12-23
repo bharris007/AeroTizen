@@ -8,7 +8,7 @@ export type DateFormat = "compact" | "short" | "long" | "numeric-short" | "numer
 export type Theme = "classic" | "glass" | "pop" | "frost" | "gloss" | "amethyst" | "mint" | "halo";
 // "tv" follows the TV clock. "weather" follows the weather location's time zone.
 export type TimeZoneSource = "tv" | "weather";
-export type ScreensaverPanelId = "weather" | "calendar" | "christmas" | "scouts" | "radar";
+export type ScreensaverPanelId = "weather" | "calendar" | "christmas" | "scouts" | "radar" | "games";
 export type QuietTimeDays = "everyday" | "weekdays" | "weekends";
 export interface QuietTime {
   readonly days: QuietTimeDays;

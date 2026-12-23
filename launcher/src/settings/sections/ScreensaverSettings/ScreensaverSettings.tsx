@@ -21,6 +21,7 @@ const PANEL_LABELS: Readonly<Record<ScreensaverPanelId, MessageKey>> = {
   calendar: "screensaver.panel.calendar",
   christmas: "screensaver.panel.christmas",
   radar: "screensaver.panel.radar",
+  games: "screensaver.panel.games",
   scouts: "screensaver.panel.scouts",
   weather: "screensaver.panel.weather",
 };
