@@ -1,12 +1,17 @@
 import { act, fireEvent } from "@testing-library/preact";
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 
 import type { MessageKey } from "../shared/i18n/catalogues";
+import { PLAYER_SPLASH_FADE_MS } from "../shared/player/createPlayerSplash";
 
 import { EAGLE_PAGE_ORIGIN, EAGLE_PAGE_URL } from "./createEagleControls";
 import { EAGLE_WARM_DELAY_MS, mountEagle } from "./mountEagle";
 
 const translate = (key: MessageKey) => key;
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 const setup = async (onTestFinished: (fn: () => void) => void) => {
   const host = document.createElement("div");
@@ -38,6 +43,13 @@ const setup = async (onTestFinished: (fn: () => void) => void) => {
       window.dispatchEvent(new MessageEvent("message", { data: { type: "ready" }, origin: EAGLE_PAGE_ORIGIN }));
     });
   };
+  const playing = async () => {
+    await act(() => {
+      window.dispatchEvent(
+        new MessageEvent("message", { data: { type: "state", state: 1 }, origin: EAGLE_PAGE_ORIGIN }),
+      );
+    });
+  };
   const posted = () => {
     const spy = vi.fn();
     const target = frame()?.contentWindow;
@@ -46,7 +58,7 @@ const setup = async (onTestFinished: (fn: () => void) => void) => {
     }
     return spy;
   };
-  return { eagle, frame, host, posted, ready, warm: async () => await act(() => warm?.()) };
+  return { eagle, frame, host, playing, posted, ready, warm: async () => await act(() => warm?.()) };
 };
 
 test("the player is built shortly after launch, hidden, and opening only reveals it", async ({ onTestFinished }) => {
@@ -62,6 +74,8 @@ test("the player is built shortly after launch, hidden, and opening only reveals
   await act(() => eagle.bridge.open());
   expect(eagle.bridge.isOpen()).toBe(true);
   expect(host.querySelector("#eagle-mode")?.getAttribute("data-open")).toBe("true");
+  expect(host.querySelector("[data-player-splash]")?.getAttribute("data-player-splash")).toBe("loading");
+  expect(host.querySelector("[data-player-spinner]")).not.toBeNull();
   expect(spy).toHaveBeenLastCalledWith({ type: "show" }, EAGLE_PAGE_ORIGIN);
 
   const frameBefore = frame();
@@ -106,4 +120,28 @@ test("messages from other origins are ignored and the close button closes", asyn
     fireEvent.click(host.querySelector("[data-eagle-close]") as Element);
   });
   expect(eagle.bridge.isOpen()).toBe(false);
+});
+
+test("the eagle loading wheel stays until the helper reports playing, including after a muted prime", async ({
+  onTestFinished,
+}) => {
+  vi.useFakeTimers();
+  const { eagle, host, playing, ready, warm } = await setup(onTestFinished);
+  await warm();
+  await ready();
+  await act(() => eagle.bridge.prime());
+  await playing();
+  await act(() => eagle.bridge.open());
+  expect(host.querySelector("[data-player-splash]")).toBeNull();
+
+  await act(() => eagle.bridge.close());
+  await act(() => eagle.bridge.open());
+  expect(host.querySelector("[data-player-splash]")?.getAttribute("data-player-splash")).toBe("loading");
+  await playing();
+  expect(host.querySelector("[data-player-splash]")?.getAttribute("data-player-splash")).toBe("fading");
+  await act(() => {
+    vi.advanceTimersByTime(PLAYER_SPLASH_FADE_MS);
+  });
+  expect(host.querySelector("[data-player-splash]")).toBeNull();
+  vi.useRealTimers();
 });

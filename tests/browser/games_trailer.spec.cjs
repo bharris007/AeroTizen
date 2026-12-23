@@ -9,7 +9,12 @@ test("Wakebreak and Moonshot open the DadTube trailer helper, and Escape returns
       contentType: "text/html",
       body: `<!doctype html><title>stub</title><script>
         window.commands = [];
-        addEventListener("message", (event) => commands.push(event.data.type));
+        addEventListener("message", (event) => {
+          commands.push(event.data.type);
+          if (event.data.type === "show") {
+            setTimeout(() => parent.postMessage({ type: "state", state: 1 }, "*"), 2000);
+          }
+        });
         parent.postMessage({ type: "ready" }, "*");
       </script>`,
     }),
@@ -32,6 +37,12 @@ test("Wakebreak and Moonshot open the DadTube trailer helper, and Escape returns
 
   const mode = page.locator("#trailer-mode");
   await expect(mode).toHaveAttribute("data-open", "true");
+  const splash = page.locator("[data-player-splash]");
+  await expect(splash).toHaveAttribute("data-player-splash", "loading");
+  await expect(page.locator("[data-player-poster]")).toHaveAttribute("src", "assets/games/wakebreak.png");
+  await expect(page.locator("[data-player-spinner]")).toBeVisible();
+  await expect(splash).toHaveCSS("width", "1920px");
+  await expect(splash).toHaveCSS("height", "1080px");
   await expect(trailerFrame(page)).toHaveAttribute("src", "https://dadtube.vercel.app/trailer?v=1&id=tzX2x-EAsEE");
   await expect(trailerFrame(page)).toHaveAttribute("tabindex", "-1");
   const commands = () =>
@@ -40,6 +51,15 @@ test("Wakebreak and Moonshot open the DadTube trailer helper, and Escape returns
       .find((frame) => frame.url().includes("/trailer"))
       ?.evaluate(() => window.commands);
   await expect.poll(commands).toContain("show");
+
+  await page.keyboard.press("Escape");
+  await expect(mode).toHaveCount(0);
+  await expect(wakebreak).toHaveAttribute("data-focused", "true");
+
+  await page.keyboard.press("Enter");
+  await expect(mode).toHaveAttribute("data-open", "true");
+  await expect(page.locator("[data-player-splash]")).toHaveAttribute("data-player-splash", "loading");
+  await expect(page.locator("[data-player-splash]")).toHaveCount(0, { timeout: 5000 });
 
   await page.keyboard.press("ArrowRight");
   await expect(mode).toHaveAttribute("data-open", "true");
@@ -51,6 +71,7 @@ test("Wakebreak and Moonshot open the DadTube trailer helper, and Escape returns
   const moonshot = page.locator('[data-game="moonshot"]');
   await expect(moonshot).toHaveAttribute("data-focused", "true");
   await moonshot.click();
+  await expect(page.locator("[data-player-poster]")).toHaveAttribute("src", "assets/games/moonshot.png");
   await expect(trailerFrame(page)).toHaveAttribute("src", "https://dadtube.vercel.app/trailer?v=1&id=PdT2prbcgBg");
   await page.keyboard.press("Escape");
   await expect(page.locator("#trailer-mode")).toHaveCount(0);
