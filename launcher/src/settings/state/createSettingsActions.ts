@@ -1,6 +1,7 @@
 import { colourToChannels, normalizeColour } from "../../backgrounds/colours";
 import { normalizeGradient } from "../../backgrounds/gradients";
 import type { SettingsStore, SettingsValues } from "../../contracts/preferences";
+import { GAME_IDS } from "../../games/gameCatalog";
 import {
   addedQuietTime,
   createQuietTimeId,
@@ -140,10 +141,36 @@ export const createSettingsActions = (
     setWeatherPhoto: (weatherPhoto) => commit({ weatherPhoto }, services.applyBackground),
     setScreensaverIdleMinutes: (screensaverIdleMinutes) => commit({ screensaverIdleMinutes }),
     setScreensaverPanel(panel, enabled) {
-      const chosen = settings.getSnapshot().screensaverPanels;
-      commit({
-        screensaverPanels: SCREENSAVER_PANELS.filter((id) => (id === panel ? enabled : chosen.includes(id))),
-      });
+      const snapshot = settings.getSnapshot();
+      const chosen = snapshot.screensaverPanels;
+      const screensaverPanels = SCREENSAVER_PANELS.filter((id) => (id === panel ? enabled : chosen.includes(id)));
+      if (panel === "games" && enabled && snapshot.screensaverGames.length === 0) {
+        commit({ screensaverGames: [...GAME_IDS], screensaverPanels });
+        return;
+      }
+      commit({ screensaverPanels });
+    },
+    setScreensaverGame(id, enabled) {
+      if (!GAME_IDS.includes(id)) {
+        return;
+      }
+      const snapshot = settings.getSnapshot();
+      const screensaverGames = GAME_IDS.filter((gameId) =>
+        gameId === id ? enabled : snapshot.screensaverGames.includes(gameId),
+      );
+      const chosen = snapshot.screensaverPanels;
+      if (screensaverGames.length === 0) {
+        commit({ screensaverGames, screensaverPanels: chosen.filter((panel) => panel !== "games") });
+        return;
+      }
+      if (enabled && !chosen.includes("games")) {
+        commit({
+          screensaverGames,
+          screensaverPanels: SCREENSAVER_PANELS.filter((panel) => panel === "games" || chosen.includes(panel)),
+        });
+        return;
+      }
+      commit({ screensaverGames });
     },
     setContinueWatching: (continueWatching) => commit({ continueWatching }),
     setContinueWatchingHeadingVisible: (showContinueWatchingHeading) => commit({ showContinueWatchingHeading }),

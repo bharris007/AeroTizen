@@ -1,6 +1,7 @@
 import { normalizeColour } from "../../backgrounds/colours";
 import { normalizeGradient } from "../../backgrounds/gradients";
 import type { RadarView, SettingsDefaults, SettingsPreferences, WeatherLocation } from "../../contracts/preferences";
+import { GAME_IDS } from "../../games/gameCatalog";
 import { normalizeQuietTimes } from "../../screensaver/quietTime";
 import { SCREENSAVER_IDLE_CHOICES_MINUTES, SCREENSAVER_PANELS } from "../../screensaver/screensaverSettings";
 import { normalizeCalendars } from "../calendar/calendarSources";
@@ -107,6 +108,9 @@ export const normalizeSettings = (
     screensaverPanels: Array.isArray(data.screensaverPanels)
       ? SCREENSAVER_PANELS.filter((panel) => (data.screensaverPanels as unknown[]).includes(panel))
       : [...defaults.screensaverPanels],
+    screensaverGames: Array.isArray(data.screensaverGames)
+      ? GAME_IDS.filter((id) => (data.screensaverGames as unknown[]).includes(id))
+      : [...defaults.screensaverGames],
     homeCardColumns: typeof columns === "number" && [3, 4, 5].includes(columns) ? columns : defaults.homeCardColumns,
     homeAppLayout: choice(data.homeAppLayout, ["grid", "scroll"], defaults.homeAppLayout),
     background: text(data.background, defaults.background),

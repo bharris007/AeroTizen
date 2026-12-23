@@ -57,6 +57,10 @@ const snapshot = (values: SettingsPreferences, previous?: SettingsSnapshot): Set
       previous && equalRecord(previous.screensaverPanels, values.screensaverPanels)
         ? previous.screensaverPanels
         : Object.freeze([...values.screensaverPanels]),
+    screensaverGames:
+      previous && equalRecord(previous.screensaverGames, values.screensaverGames)
+        ? previous.screensaverGames
+        : Object.freeze([...values.screensaverGames]),
     inputNames:
       previous && equalRecord(previous.inputNames, values.inputNames)
         ? previous.inputNames

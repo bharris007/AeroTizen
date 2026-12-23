@@ -36,6 +36,9 @@ interface PreviewIconHost {
 
 // A page can supply preview icons before this module loads. Absent icons stay blank.
 const previewIcon = (name: string) => {
+  if (typeof window === "undefined") {
+    return "";
+  }
   const icon = (window as Window & PreviewIconHost).__AERO_PREVIEW_ICONS?.[name];
   return typeof icon === "string" ? icon : "";
 };
