@@ -23,7 +23,12 @@ export const GAMES: readonly GameEntry[] = [
     titleKey: "games.islandRun",
     youtubeVideoId: "V4taCBHL7aE",
   },
-  { id: "rebound-king", poster: "assets/games/rebound-king.png", titleKey: "games.reboundKing", youtubeVideoId: null },
+  {
+    id: "rebound-king",
+    poster: "assets/games/rebound-king.png",
+    titleKey: "games.reboundKing",
+    youtubeVideoId: "e7ImlG-Fo_Q",
+  },
 ];
 
 export const GAME_IDS: readonly string[] = GAMES.map((game) => game.id);

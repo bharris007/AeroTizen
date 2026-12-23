@@ -17,7 +17,7 @@ test("the games library keeps Bryan's posters in console order", () => {
     "PdT2prbcgBg",
     "vC9Ne6VbfWE",
     "V4taCBHL7aE",
-    null,
+    "e7ImlG-Fo_Q",
   ]);
   for (const game of GAMES) {
     expect(game.poster).toBe("assets/games/" + game.id + ".png");
