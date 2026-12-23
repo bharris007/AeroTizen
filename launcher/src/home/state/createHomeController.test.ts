@@ -199,7 +199,7 @@ test("Games is a vertical poster stack, and OK without a trailer id stays on the
     press(home, KEY.DOWN);
     expect(home.state.getSnapshot().selected).toBe("game:moon-aliens");
     ok(home);
-    expect(openTrailer).toHaveBeenCalledWith("j4geFHVPiNY");
+    expect(openTrailer).toHaveBeenCalledWith("vC9Ne6VbfWE");
     press(home, KEY.DOWN);
     expect(home.state.getSnapshot().selected).toBe("game:island-run");
     ok(home);
