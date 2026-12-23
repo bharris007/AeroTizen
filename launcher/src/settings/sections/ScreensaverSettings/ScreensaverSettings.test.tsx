@@ -26,6 +26,7 @@ const quietActions = () => ({
   cycleQuietTimeDays: vi.fn(),
   removeQuietTime: vi.fn(),
   setQuietTimeEnabled: vi.fn(),
+  setScreensaverGame: vi.fn(),
   setScreensaverIdleMinutes: vi.fn(),
   setScreensaverPanel: vi.fn(),
   stepQuietTimeHour: vi.fn(),
@@ -51,7 +52,19 @@ test("it offers every idle time, Off and each of the screens, all on by default"
   for (const label of ["Off", "5 min", "10 min", "15 min", "20 min", "30 min", "1 hour"]) {
     expect(screen.getByRole("button", { name: label })).toBeTruthy();
   }
-  for (const label of ["Weather", "Calendar", "Christmas countdown", "Scouts", "Radar", "Games"]) {
+  for (const label of [
+    "Weather",
+    "Calendar",
+    "Christmas countdown",
+    "Scouts",
+    "Radar",
+    "Games",
+    "Wakebreak",
+    "Moonshot",
+    "Moon Aliens",
+    "Island Run",
+    "Rebound King",
+  ]) {
     expect(screen.getByRole("switch", { name: label }).getAttribute("aria-checked")).toBe("true");
   }
   expect(screen.getByRole("button", { name: "20 min" }).getAttribute("aria-pressed")).toBe("true");
@@ -65,6 +78,15 @@ test("choosing a time and toggling a screen report to the settings actions", () 
   expect(actions.setScreensaverPanel).toHaveBeenCalledWith("radar", true);
   fireEvent.click(screen.getByRole("switch", { name: "Weather" }));
   expect(actions.setScreensaverPanel).toHaveBeenCalledWith("weather", false);
+});
+
+test("each game thumbnail can be turned off or back on from the Screensaver page", () => {
+  const actions = render({ screensaverGames: ["wakebreak", "moonshot", "island-run"] });
+  expect(screen.getByRole("switch", { name: "Moon Aliens" }).getAttribute("aria-checked")).toBe("false");
+  fireEvent.click(screen.getByRole("switch", { name: "Moonshot" }));
+  expect(actions.setScreensaverGame).toHaveBeenCalledWith("moonshot", false);
+  fireEvent.click(screen.getByRole("switch", { name: "Moon Aliens" }));
+  expect(actions.setScreensaverGame).toHaveBeenCalledWith("moon-aliens", true);
 });
 
 test("it says so when nothing will run: no screens chosen, or the time is Off", () => {

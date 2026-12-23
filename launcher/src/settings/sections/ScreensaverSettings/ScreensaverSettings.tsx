@@ -1,4 +1,5 @@
 import type { ScreensaverPanelId } from "../../../contracts/preferences";
+import { GAMES } from "../../../games/gameCatalog";
 import { MAX_QUIET_TIMES } from "../../../screensaver/quietTime";
 import {
   SCREENSAVER_IDLE_CHOICES_MINUTES,
@@ -66,6 +67,16 @@ export const ScreensaverSettings = ({ settings, actions }: SettingsSectionProps)
             label={t(PANEL_LABELS[panel])}
             checked={settings.screensaverPanels.includes(panel)}
             onChange={(enabled) => actions.setScreensaverPanel(panel, enabled)}
+          />
+        </SettingsField>
+      ))}
+      {GAMES.map((game) => (
+        <SettingsField key={game.id} title={t(game.titleKey)}>
+          <SettingsToggle
+            focusKey={"screensaver-game:" + game.id}
+            label={t(game.titleKey)}
+            checked={settings.screensaverGames.includes(game.id)}
+            onChange={(enabled) => actions.setScreensaverGame(game.id, enabled)}
           />
         </SettingsField>
       ))}

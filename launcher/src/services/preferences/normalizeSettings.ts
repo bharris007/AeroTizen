@@ -1,6 +1,7 @@
 import { normalizeColour } from "../../backgrounds/colours";
 import { normalizeGradient } from "../../backgrounds/gradients";
 import type { RadarView, SettingsDefaults, SettingsPreferences, WeatherLocation } from "../../contracts/preferences";
+import { GAME_IDS } from "../../games/gameCatalog";
 import { normalizeQuietTimes } from "../../screensaver/quietTime";
 import { SCREENSAVER_IDLE_CHOICES_MINUTES, SCREENSAVER_PANELS } from "../../screensaver/screensaverSettings";
 import { normalizeCalendars } from "../calendar/calendarSources";
@@ -104,6 +105,9 @@ export const normalizeSettings = (
       ? data.screensaverIdleMinutes
       : defaults.screensaverIdleMinutes,
     // A saved empty list is a choice (everything off); anything that is not a list falls back to all on.
+    screensaverGames: Array.isArray(data.screensaverGames)
+      ? GAME_IDS.filter((id) => (data.screensaverGames as unknown[]).includes(id))
+      : [...defaults.screensaverGames],
     screensaverPanels: Array.isArray(data.screensaverPanels)
       ? SCREENSAVER_PANELS.filter((panel) => (data.screensaverPanels as unknown[]).includes(panel))
       : [...defaults.screensaverPanels],

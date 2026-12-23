@@ -1,6 +1,7 @@
 import { colourToChannels, normalizeColour } from "../../backgrounds/colours";
 import { normalizeGradient } from "../../backgrounds/gradients";
 import type { SettingsStore, SettingsValues } from "../../contracts/preferences";
+import { GAME_IDS } from "../../games/gameCatalog";
 import {
   addedQuietTime,
   createQuietTimeId,
@@ -143,6 +144,12 @@ export const createSettingsActions = (
       const chosen = settings.getSnapshot().screensaverPanels;
       commit({
         screensaverPanels: SCREENSAVER_PANELS.filter((id) => (id === panel ? enabled : chosen.includes(id))),
+      });
+    },
+    setScreensaverGame(gameId, enabled) {
+      const chosen = settings.getSnapshot().screensaverGames;
+      commit({
+        screensaverGames: GAME_IDS.filter((id) => (id === gameId ? enabled : chosen.includes(id))),
       });
     },
     setContinueWatching: (continueWatching) => commit({ continueWatching }),

@@ -1,6 +1,7 @@
 import { DEFAULT_CUSTOM_COLOUR } from "../../backgrounds/colours";
 import { DEFAULT_CUSTOM_GRADIENT } from "../../backgrounds/gradients";
 import type { SettingsDefaults } from "../../contracts/preferences";
+import { GAME_IDS } from "../../games/gameCatalog";
 import { DEFAULT_QUIET_TIMES } from "../../screensaver/quietTime";
 import { DEFAULT_SCREENSAVER_IDLE_MINUTES, SCREENSAVER_PANELS } from "../../screensaver/screensaverSettings";
 
@@ -13,6 +14,7 @@ export const DEFAULT_SETTINGS: SettingsDefaults = {
   pinnedHomeIds: null,
   quietTimes: DEFAULT_QUIET_TIMES.map((rule) => ({ ...rule })),
   radarView: null,
+  screensaverGames: [...GAME_IDS],
   screensaverIdleMinutes: DEFAULT_SCREENSAVER_IDLE_MINUTES,
   screensaverPanels: [...SCREENSAVER_PANELS],
   homeCardColumns: 3,
