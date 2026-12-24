@@ -199,7 +199,7 @@ test("Games is a vertical poster stack, and OK opens each game trailer", () => {
     press(home, KEY.DOWN);
     expect(home.state.getSnapshot().selected).toBe("game:moon-aliens");
     ok(home);
-    expect(openTrailer).toHaveBeenCalledWith("vC9Ne6VbfWE");
+    expect(openTrailer).toHaveBeenCalledWith("PemsImW0XlE");
     press(home, KEY.DOWN);
     expect(home.state.getSnapshot().selected).toBe("game:island-run");
     ok(home);
@@ -209,7 +209,7 @@ test("Games is a vertical poster stack, and OK opens each game trailer", () => {
     press(home, KEY.RIGHT);
     expect(home.state.getSnapshot().selected).toBe("game:rebound-king");
     ok(home);
-    expect(openTrailer).toHaveBeenCalledWith("e7ImlG-Fo_Q");
+    expect(openTrailer).toHaveBeenCalledWith("gKqB7yz0LiM");
     expect(openTrailer).toHaveBeenCalledTimes(5);
     expect(home.toasts).toEqual([]);
     expect(home.state.getSnapshot()).toMatchObject({ page: "games", selected: "game:rebound-king" });
