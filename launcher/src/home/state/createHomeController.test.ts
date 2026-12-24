@@ -203,7 +203,7 @@ test("Games is a vertical poster stack, and OK opens each game trailer", () => {
     press(home, KEY.DOWN);
     expect(home.state.getSnapshot().selected).toBe("game:island-run");
     ok(home);
-    expect(openTrailer).toHaveBeenCalledWith("V4taCBHL7aE");
+    expect(openTrailer).toHaveBeenCalledWith("fwLAJE0EkzU");
     press(home, KEY.DOWN);
     expect(home.state.getSnapshot().selected).toBe("game:rebound-king");
     press(home, KEY.RIGHT);
