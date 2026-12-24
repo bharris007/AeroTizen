@@ -7,7 +7,7 @@ export interface GameEntry {
   readonly youtubeVideoId: string | null;
 }
 
-// Console library order. A null youtubeVideoId keeps the Trailer coming soon toast.
+// Console library order. A null youtubeVideoId shows the Coming Soon badge and toast.
 export const GAMES: readonly GameEntry[] = [
   { id: "wakebreak", poster: "assets/games/wakebreak.png", titleKey: "games.wakebreak", youtubeVideoId: "tzX2x-EAsEE" },
   { id: "moonshot", poster: "assets/games/moonshot.png", titleKey: "games.moonshot", youtubeVideoId: "PdT2prbcgBg" },
@@ -29,7 +29,15 @@ export const GAMES: readonly GameEntry[] = [
     titleKey: "games.reboundKing",
     youtubeVideoId: "gKqB7yz0LiM",
   },
+  {
+    id: "quest-of-the-full-send",
+    poster: "assets/games/quest-of-the-full-send.png",
+    titleKey: "games.questOfTheFullSend",
+    youtubeVideoId: null,
+  },
 ];
+
+export const gameComingSoon = (game: GameEntry) => game.youtubeVideoId === null;
 
 export const GAME_IDS: readonly string[] = GAMES.map((game) => game.id);
 export const GAME_KEY_PREFIX = "game:";

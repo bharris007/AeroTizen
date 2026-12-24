@@ -16,9 +16,14 @@ test("the Games library stacks 16:9 posters and focuses the selected card", () =
     "moon-aliens",
     "island-run",
     "rebound-king",
+    "quest-of-the-full-send",
   ]);
   expect(screen.getByRole("button", { name: "Moonshot" }).getAttribute("data-focused")).toBe("true");
   expect(screen.getByRole("button", { name: "Wakebreak" }).querySelector("img")?.getAttribute("src")).toBe(
     "assets/games/wakebreak.png",
   );
+  expect(screen.getByRole("button", { name: "Island Run" }).querySelector("[data-coming-soon]")).toBeNull();
+  const comingSoon = screen.getByRole("button", { name: "Quest of the Full Send, Coming Soon" });
+  expect(comingSoon.querySelector("img")?.getAttribute("src")).toBe("assets/games/quest-of-the-full-send.png");
+  expect(comingSoon.querySelector("[data-coming-soon]")?.textContent).toBe("COMING SOON");
 });

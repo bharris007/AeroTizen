@@ -277,6 +277,7 @@ test("screensaver settings default to 20 minutes with every panel, persist, and 
     "moon-aliens",
     "island-run",
     "rebound-king",
+    "quest-of-the-full-send",
   ]);
   settings.update({
     screensaverIdleMinutes: 5,
@@ -307,13 +308,20 @@ test("screensaver settings default to 20 minutes with every panel, persist, and 
   }).settings.getSnapshot();
   assert.equal(junk.screensaverIdleMinutes, 20);
   assert.deepEqual(junk.screensaverPanels, ["weather", "calendar", "christmas", "scouts", "radar", "games"]);
-  assert.deepEqual(junk.screensaverGames, ["wakebreak", "moonshot", "moon-aliens", "island-run", "rebound-king"]);
+  assert.deepEqual(junk.screensaverGames, [
+    "wakebreak",
+    "moonshot",
+    "moon-aliens",
+    "island-run",
+    "rebound-king",
+    "quest-of-the-full-send",
+  ]);
   const legacy = loadSettings({
     [key]: JSON.stringify({ screensaverIdleMinutes: 10, screensaverPanels: ["radar", "games"] }),
   }).settings.getSnapshot();
   assert.deepEqual(
     legacy.screensaverGames,
-    ["wakebreak", "moonshot", "moon-aliens", "island-run", "rebound-king"],
+    ["wakebreak", "moonshot", "moon-aliens", "island-run", "rebound-king", "quest-of-the-full-send"],
     "missing per-game choices keep every poster on",
   );
 });
