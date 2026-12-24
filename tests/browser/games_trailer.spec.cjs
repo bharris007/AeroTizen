@@ -28,6 +28,15 @@ test("Games trailers open the DadTube helper, and Escape returns to the poster",
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
+  if ((await page.locator("#games-tab").count()) === 0) {
+    await expect(page.locator("[data-games-library]")).toHaveCount(0);
+    await expect(page.locator("[data-game]")).toHaveCount(0);
+    await expect(page.locator("#track-tab")).toHaveAttribute("data-focused", "true");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#track-tab")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("[data-game]")).toHaveCount(0);
+    return;
+  }
   await expect(page.locator("#games-tab")).toHaveAttribute("data-focused", "true");
   await page.keyboard.press("Enter");
   await page.keyboard.press("ArrowDown");

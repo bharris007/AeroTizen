@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
 
+import { SHOW_GAMES_TAB } from "../../games/showGamesTab";
 import { launcherConfig } from "../../launcherConfig";
 import { createStore } from "../../shared/state/createStore";
 import type { Inventory } from "../types";
@@ -168,13 +169,42 @@ test("the header remote walk has no Wi-Fi stop: gear to Track and back with no g
       press(home, key);
       return home.state.getSnapshot().selected;
     });
-  // No pins: Left holds at the gear. Right runs Home, Watch, Track, Games, then holds.
+  // No pins: Left holds at the gear. Right runs Home, Watch, Track, then Games when that tab is shown.
   expect(walk(KEY.LEFT, 3)).toEqual(["gear", "gear", "gear"]);
-  expect(walk(KEY.RIGHT, 5)).toEqual(["family-tab", "home-tab", "track-tab", "games-tab", "games-tab"]);
+  expect(walk(KEY.RIGHT, 5)).toEqual(
+    SHOW_GAMES_TAB
+      ? ["family-tab", "home-tab", "track-tab", "games-tab", "games-tab"]
+      : ["family-tab", "home-tab", "track-tab", "track-tab", "track-tab"],
+  );
   expect(home.state.getSnapshot().selected).not.toBe("network");
 });
 
-test("Games is a vertical poster stack, and OK opens each game trailer", () => {
+test.skipIf(SHOW_GAMES_TAB)("a hidden Games tab cannot be reached from the header or showPage", () => {
+  const home = controller();
+  const openTrailer = vi.fn();
+  window.Trailer = { close() {}, isOpen: () => false, open: openTrailer };
+  try {
+    home.bridge.focus();
+    home.showPage("games");
+    expect(home.state.getSnapshot()).toMatchObject({ page: "family", selected: "family-tab" });
+    home.activate("games-tab");
+    expect(home.state.getSnapshot().page).toBe("family");
+    home.activate("game:wakebreak");
+    expect(openTrailer).not.toHaveBeenCalled();
+    press(home, KEY.UP);
+    press(home, KEY.UP);
+    press(home, KEY.RIGHT);
+    press(home, KEY.RIGHT);
+    press(home, KEY.RIGHT);
+    expect(home.state.getSnapshot().selected).toBe("track-tab");
+    ok(home);
+    expect(home.state.getSnapshot()).toMatchObject({ page: "track", selected: "track-tab" });
+  } finally {
+    window.Trailer = undefined;
+  }
+});
+
+test.skipIf(!SHOW_GAMES_TAB)("Games is a vertical poster stack, and OK opens each game trailer", () => {
   const home = controller();
   const openTrailer = vi.fn();
   window.Trailer = { close() {}, isOpen: () => false, open: openTrailer };

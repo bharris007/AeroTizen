@@ -1,5 +1,6 @@
 import type { ScreensaverPanelId } from "../../../contracts/preferences";
 import { GAMES } from "../../../games/gameCatalog";
+import { SHOW_GAMES_TAB } from "../../../games/showGamesTab";
 import { MAX_QUIET_TIMES } from "../../../screensaver/quietTime";
 import {
   SCREENSAVER_IDLE_CHOICES_MINUTES,
@@ -60,7 +61,7 @@ export const ScreensaverSettings = ({ settings, actions }: SettingsSectionProps)
           ? t("screensaver.disabled")
           : t("screensaver.intro")}
       </SettingsHint>
-      {SCREENSAVER_PANELS.map((panel) => (
+      {SCREENSAVER_PANELS.filter((panel) => SHOW_GAMES_TAB || panel !== "games").map((panel) => (
         <SettingsField key={panel} title={t(PANEL_LABELS[panel])}>
           <SettingsToggle
             focusKey={"screensaver-panel:" + panel}
@@ -70,16 +71,17 @@ export const ScreensaverSettings = ({ settings, actions }: SettingsSectionProps)
           />
         </SettingsField>
       ))}
-      {GAMES.map((game) => (
-        <SettingsField key={game.id} title={t(game.titleKey)}>
-          <SettingsToggle
-            focusKey={"screensaver-game:" + game.id}
-            label={t(game.titleKey)}
-            checked={settings.screensaverGames.includes(game.id)}
-            onChange={(enabled) => actions.setScreensaverGame(game.id, enabled)}
-          />
-        </SettingsField>
-      ))}
+      {SHOW_GAMES_TAB &&
+        GAMES.map((game) => (
+          <SettingsField key={game.id} title={t(game.titleKey)}>
+            <SettingsToggle
+              focusKey={"screensaver-game:" + game.id}
+              label={t(game.titleKey)}
+              checked={settings.screensaverGames.includes(game.id)}
+              onChange={(enabled) => actions.setScreensaverGame(game.id, enabled)}
+            />
+          </SettingsField>
+        ))}
       <SettingsSection title={t("screensaver.quietTime.title")} description={t("screensaver.quietTime.hint")}>
         {settings.quietTimes.map((rule) => (
           <QuietTimeRule key={rule.id} actions={actions} rule={rule} timeFormat={timeFormat} />

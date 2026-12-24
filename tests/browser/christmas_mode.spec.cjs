@@ -78,7 +78,10 @@ test("the Track tab opens the Christmas countdown", async ({ page }) => {
   );
   expect(order).toEqual(["gear"]);
   expect(order).not.toContain("network");
-  await expect(page.locator("[data-header-tabs] [role=button]")).toHaveText(["Home", "Watch", "Track", "Games"]);
+  const gamesShown = (await page.locator("#games-tab").count()) > 0;
+  await expect(page.locator("[data-header-tabs] [role=button]")).toHaveText(
+    gamesShown ? ["Home", "Watch", "Track", "Games"] : ["Home", "Watch", "Track"],
+  );
 
   await page.keyboard.press("ArrowUp");
   await expect(page.locator("[data-family-radar]")).toHaveAttribute("data-focused", "true");
