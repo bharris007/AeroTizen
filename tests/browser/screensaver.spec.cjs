@@ -99,6 +99,7 @@ test("Settings > Screensaver is driven by the remote, saves, and the rotation fo
       "Moon Aliens",
       "Island Run",
       "Rebound King",
+      "Quest of the Full Send",
     ]) {
       await expect(panelSwitch(name)).toHaveAttribute("aria-checked", "true");
     }
@@ -222,7 +223,7 @@ test("Settings > Screensaver quiet time is edited from the remote and survives a
 
   await test.step("OK cycles the days and the arrows step the hours", async () => {
     await expect(page.getByRole("button", { name: "Off", exact: true })).toBeFocused();
-    await press(page, "ArrowDown", 14);
+    await press(page, "ArrowDown", 15);
     await expect(page.getByRole("button", { name: "Remove " + weekdayMorning })).toBeFocused();
     await page.keyboard.press("ArrowLeft");
     await expect(page.getByRole("button", { name: "Days, Weekdays" })).toBeFocused();
@@ -275,7 +276,7 @@ test("Settings > Screensaver quiet time is edited from the remote and survives a
 
   await test.step("removing the last window stays empty across a reload", async () => {
     await expect(page.getByRole("button", { name: "Off", exact: true })).toBeFocused();
-    await press(page, "ArrowDown", 14);
+    await press(page, "ArrowDown", 15);
     await expect(page.getByRole("button", { name: "Remove Weekdays · 6:00 AM – 9:00 AM" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(heading("Weekdays · 6:00 AM – 9:00 AM")).toHaveCount(0);

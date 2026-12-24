@@ -126,6 +126,18 @@ test("Games trailers open the DadTube helper, and Escape returns to the poster",
   await page.keyboard.press("Escape");
   await expect(page.locator("#trailer-mode")).toHaveCount(0);
   await expect(reboundKing).toHaveAttribute("data-focused", "true");
-  await page.keyboard.press("ArrowUp");
-  await expect(page.locator('[data-game="island-run"]')).toHaveAttribute("data-focused", "true");
+
+  await page.keyboard.press("ArrowDown");
+  const quest = page.locator('[data-game="quest-of-the-full-send"]');
+  await expect(quest).toHaveAttribute("data-focused", "true");
+  await expect(quest).toBeVisible();
+  await expect(quest.locator("img")).toHaveAttribute("src", "assets/games/quest-of-the-full-send.png");
+  await expect(quest.locator("[data-coming-soon]")).toHaveText("COMING SOON");
+  await quest.click();
+  await expect(page.locator("#trailer-mode")).toHaveCount(0);
+  await expect(page.locator("#toast")).toHaveText("No trailer yet — Coming Soon");
+  await expect(page.locator("#toast")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#toast")).toBeHidden();
+  await expect(page.locator("#family-tab")).toHaveAttribute("data-focused", "true");
 });

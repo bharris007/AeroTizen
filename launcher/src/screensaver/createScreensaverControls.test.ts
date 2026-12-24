@@ -8,6 +8,7 @@ import {
   createScreensaverTimings,
   expandScreensaverSlides,
   interleaveGameSlides,
+  nextExpandedSlide,
   nextScreensaverPanel,
   parseScreensaverTestMode,
   SCREENSAVER_EXIT_FADE_MS,
@@ -109,6 +110,13 @@ test("each panel stays about a minute and the enabled screens loop in order", ()
   controls.dispose();
 });
 
+test("a repeated weather slide still advances to the leftover game poster", () => {
+  const slides = expandScreensaverSlides(SCREENSAVER_PANELS, 1);
+  const secondWeather = slides.lastIndexOf("weather");
+  expect(secondWeather).toBeGreaterThan(slides.indexOf("weather"));
+  expect(nextExpandedSlide("weather", slides, secondWeather)).toBe("game-quest-of-the-full-send");
+});
+
 const adjacentGameSlides = (slides: readonly string[]) =>
   slides.some((slide, index) => {
     const next = slides[(index + 1) % slides.length];
@@ -134,6 +142,8 @@ test("game posters sit between the other screensaver slides instead of in one bl
     "game-island-run",
     "radar",
     "game-rebound-king",
+    "weather",
+    "game-quest-of-the-full-send",
   ]);
   expect(expandScreensaverSlides(["games"], 1)).toEqual([
     "game-wakebreak",
@@ -141,6 +151,7 @@ test("game posters sit between the other screensaver slides instead of in one bl
     "game-moon-aliens",
     "game-island-run",
     "game-rebound-king",
+    "game-quest-of-the-full-send",
   ]);
   expect(interleaveGameSlides(["calendar", "radar"])).toEqual([
     "calendar",
@@ -153,6 +164,8 @@ test("game posters sit between the other screensaver slides instead of in one bl
     "game-island-run",
     "calendar",
     "game-rebound-king",
+    "radar",
+    "game-quest-of-the-full-send",
   ]);
   expect(adjacentGameSlides(interleaveGameSlides(["calendar", "radar"]))).toBe(false);
   expect(expandScreensaverSlides(["calendar", "radar", "games"], 1, ["moonshot", "island-run"])).toEqual([

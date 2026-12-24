@@ -341,10 +341,21 @@ test("screensaver choices persist, keep rotation order, and can all be turned of
   assert.deepEqual(h.settings.getSnapshot().screensaverPanels, []);
   h.actions.setScreensaverGame("moonshot", false);
   h.actions.setScreensaverGame("island-run", false);
-  assert.deepEqual(h.settings.getSnapshot().screensaverGames, ["wakebreak", "moon-aliens", "rebound-king"]);
+  assert.deepEqual(h.settings.getSnapshot().screensaverGames, [
+    "wakebreak",
+    "moon-aliens",
+    "rebound-king",
+    "quest-of-the-full-send",
+  ]);
   assert.equal(Object.isFrozen(h.settings.getSnapshot().screensaverGames), true);
   h.actions.setScreensaverGame("moonshot", true);
-  assert.deepEqual(h.settings.getSnapshot().screensaverGames, ["wakebreak", "moonshot", "moon-aliens", "rebound-king"]);
+  assert.deepEqual(h.settings.getSnapshot().screensaverGames, [
+    "wakebreak",
+    "moonshot",
+    "moon-aliens",
+    "rebound-king",
+    "quest-of-the-full-send",
+  ]);
 });
 
 test("quiet time rules can be added, edited and removed without changing earlier snapshots", () => {

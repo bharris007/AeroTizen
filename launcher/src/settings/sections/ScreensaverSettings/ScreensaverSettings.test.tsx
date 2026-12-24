@@ -64,6 +64,7 @@ test("it offers every idle time, Off and each of the screens, all on by default"
     "Moon Aliens",
     "Island Run",
     "Rebound King",
+    "Quest of the Full Send",
   ]) {
     expect(screen.getByRole("switch", { name: label }).getAttribute("aria-checked")).toBe("true");
   }
