@@ -87,7 +87,7 @@ test("Games trailers open the DadTube helper, and Escape returns to the poster",
   await expect(page.locator("[data-player-spinner]")).toBeVisible();
   await expect(page.locator("[data-player-splash]")).toHaveCSS("width", "1920px");
   await expect(page.locator("[data-player-splash]")).toHaveCSS("height", "1080px");
-  await expect(trailerFrame(page)).toHaveAttribute("src", "https://dadtube.vercel.app/trailer?v=1&id=vC9Ne6VbfWE");
+  await expect(trailerFrame(page)).toHaveAttribute("src", "https://dadtube.vercel.app/trailer?v=1&id=m3gIxvF0pls");
   await expect.poll(commands).toContain("show");
   await page.keyboard.press("Escape");
   await expect(page.locator("#trailer-mode")).toHaveCount(0);
@@ -121,7 +121,7 @@ test("Games trailers open the DadTube helper, and Escape returns to the poster",
   await expect(page.locator("[data-player-spinner]")).toBeVisible();
   await expect(page.locator("[data-player-splash]")).toHaveCSS("width", "1920px");
   await expect(page.locator("[data-player-splash]")).toHaveCSS("height", "1080px");
-  await expect(trailerFrame(page)).toHaveAttribute("src", "https://dadtube.vercel.app/trailer?v=1&id=e7ImlG-Fo_Q");
+  await expect(trailerFrame(page)).toHaveAttribute("src", "https://dadtube.vercel.app/trailer?v=1&id=gKqB7yz0LiM");
   await expect.poll(commands).toContain("show");
   await page.keyboard.press("Escape");
   await expect(page.locator("#trailer-mode")).toHaveCount(0);
