@@ -15,7 +15,7 @@ test("the games library keeps Bryan's posters in console order", () => {
   expect(GAMES.map((game) => game.youtubeVideoId)).toEqual([
     "tzX2x-EAsEE",
     "PdT2prbcgBg",
-    "m3gIxvF0pls",
+    "PemsImW0XlE",
     "fwLAJE0EkzU",
     "gKqB7yz0LiM",
   ]);

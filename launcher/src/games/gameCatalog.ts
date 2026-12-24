@@ -15,7 +15,7 @@ export const GAMES: readonly GameEntry[] = [
     id: "moon-aliens",
     poster: "assets/games/moon-aliens.png",
     titleKey: "games.moonAliens",
-    youtubeVideoId: "m3gIxvF0pls",
+    youtubeVideoId: "PemsImW0XlE",
   },
   {
     id: "island-run",
