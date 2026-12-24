@@ -28,6 +28,7 @@ test("after twenty quiet minutes the screensaver rotates, and the key that wakes
   await page.clock.install({ time: outsideQuietHours() });
   await page.goto("/");
   await page.waitForFunction(() => AeroTizen.apps.getSnapshot().ready);
+  const gamesShown = (await page.locator("#games-tab").count()) > 0;
   const saver = page.locator("[data-screensaver]");
   const panel = (name) => page.locator('[data-screensaver-panel="' + name + '"][data-visible="true"]');
   const fullScreen = page.locator("[data-family-overlay]");
@@ -45,10 +46,13 @@ test("after twenty quiet minutes the screensaver rotates, and the key that wakes
     await expect(panel("weather")).toBeVisible();
   });
 
-  await test.step("a minute later a game poster has replaced the weather", async () => {
+  await test.step("a minute later the next chosen screen has replaced the weather", async () => {
     await page.clock.runFor(PANEL_MS);
-    await expect(panel("game-wakebreak")).toBeVisible();
+    await expect(panel(gamesShown ? "game-wakebreak" : "calendar")).toBeVisible();
     await expect(page.locator('[data-screensaver-panel="weather"]')).toHaveCount(0);
+    if (!gamesShown) {
+      await expect(page.locator('[data-screensaver-panel^="game-"]')).toHaveCount(0);
+    }
   });
 
   await test.step("OK wakes it back to exactly where it was and does not also open the focused weather card", async () => {
@@ -87,12 +91,9 @@ test("Settings > Screensaver is driven by the remote, saves, and the rotation fo
 
   await test.step("everything starts on, with twenty minutes selected", async () => {
     await expect(idle("20 min")).toHaveAttribute("aria-pressed", "true");
-    for (const name of [
-      "Weather",
-      "Calendar",
-      "Christmas countdown",
-      "Scouts",
-      "Radar",
+    const gamesShown = (await panelSwitch("Games").count()) > 0;
+    const screens = ["Weather", "Calendar", "Christmas countdown", "Scouts", "Radar"];
+    const games = [
       "Games",
       "Wakebreak",
       "Moonshot",
@@ -100,8 +101,14 @@ test("Settings > Screensaver is driven by the remote, saves, and the rotation fo
       "Island Run",
       "Rebound King",
       "Quest of the Full Send",
-    ]) {
+    ];
+    for (const name of gamesShown ? [...screens, ...games] : screens) {
       await expect(panelSwitch(name)).toHaveAttribute("aria-checked", "true");
+    }
+    if (!gamesShown) {
+      for (const name of games) {
+        await expect(panelSwitch(name)).toHaveCount(0);
+      }
     }
   });
 
@@ -125,14 +132,19 @@ test("Settings > Screensaver is driven by the remote, saves, and the rotation fo
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await expect(panelSwitch("Calendar")).toHaveAttribute("aria-checked", "false");
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("ArrowDown");
-    await expect(panelSwitch("Games")).toBeFocused();
-    await page.keyboard.press("Enter");
-    await expect(panelSwitch("Games")).toHaveAttribute("aria-checked", "false");
-    expect((await saved()).screensaverPanels).toEqual(["christmas", "scouts", "radar"]);
+    const gamesShown = (await panelSwitch("Games").count()) > 0;
+    if (gamesShown) {
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      await expect(panelSwitch("Games")).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(panelSwitch("Games")).toHaveAttribute("aria-checked", "false");
+      expect((await saved()).screensaverPanels).toEqual(["christmas", "scouts", "radar"]);
+    } else {
+      expect((await saved()).screensaverPanels).toEqual(["christmas", "scouts", "radar", "games"]);
+    }
   });
 
   await test.step("back on Home, it starts after five minutes on the first panel still ticked", async () => {
@@ -173,9 +185,10 @@ test("Settings > Screensaver is driven by the remote, saves, and the rotation fo
   await test.step("the choices survive a reload, and with every screen unticked it never starts", async () => {
     await page.reload();
     await page.waitForFunction(() => AeroTizen.apps.getSnapshot().ready);
+    const gamesShown = (await page.locator("#games-tab").count()) > 0;
     expect(await saved()).toMatchObject({
       screensaverIdleMinutes: 5,
-      screensaverPanels: ["christmas", "scouts", "radar"],
+      screensaverPanels: gamesShown ? ["christmas", "scouts", "radar"] : ["christmas", "scouts", "radar", "games"],
     });
     await page.evaluate(() => AeroTizen.settings.update({ screensaverPanels: [] }));
     await page.clock.fastForward(60 * 60 * 1000);
@@ -223,7 +236,8 @@ test("Settings > Screensaver quiet time is edited from the remote and survives a
 
   await test.step("OK cycles the days and the arrows step the hours", async () => {
     await expect(page.getByRole("button", { name: "Off", exact: true })).toBeFocused();
-    await press(page, "ArrowDown", 15);
+    const gamesShown = (await page.getByRole("switch", { name: "Games", exact: true }).count()) > 0;
+    await press(page, "ArrowDown", gamesShown ? 15 : 8);
     await expect(page.getByRole("button", { name: "Remove " + weekdayMorning })).toBeFocused();
     await page.keyboard.press("ArrowLeft");
     await expect(page.getByRole("button", { name: "Days, Weekdays" })).toBeFocused();
@@ -276,7 +290,8 @@ test("Settings > Screensaver quiet time is edited from the remote and survives a
 
   await test.step("removing the last window stays empty across a reload", async () => {
     await expect(page.getByRole("button", { name: "Off", exact: true })).toBeFocused();
-    await press(page, "ArrowDown", 15);
+    const gamesShown = (await page.getByRole("switch", { name: "Games", exact: true }).count()) > 0;
+    await press(page, "ArrowDown", gamesShown ? 15 : 8);
     await expect(page.getByRole("button", { name: "Remove Weekdays · 6:00 AM – 9:00 AM" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(heading("Weekdays · 6:00 AM – 9:00 AM")).toHaveCount(0);
@@ -303,6 +318,27 @@ test("game posters stay interleaved, and Screensaver settings can drop or restor
   await page.clock.install({ time: outsideQuietHours() });
   await page.goto("/");
   await page.waitForFunction(() => AeroTizen.apps.getSnapshot().ready);
+  if ((await page.locator("#games-tab").count()) === 0) {
+    await page.evaluate(() =>
+      AeroTizen.settings.update({
+        screensaverIdleMinutes: 5,
+        screensaverPanels: ["calendar", "radar", "games"],
+      }),
+    );
+    await page.clock.runFor(5 * 60 * 1000);
+    await expect(page.locator("[data-screensaver]")).toBeVisible();
+    await expect(page.locator('[data-screensaver-panel^="game-"]')).toHaveCount(0);
+    await expect(page.locator('[data-screensaver-panel="calendar"][data-visible="true"]')).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.clock.runFor(500);
+    await expect(page.locator("[data-screensaver]")).toHaveCount(0);
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.locator('[data-key="section:screensaver"]').click();
+    await expect(page.getByRole("switch", { name: "Games", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("switch", { name: "Moonshot", exact: true })).toHaveCount(0);
+    expect(errors).toEqual([]);
+    return;
+  }
   const saver = page.locator("[data-screensaver]");
   const panelSwitch = (name) => page.getByRole("switch", { name, exact: true });
   const seen = [];

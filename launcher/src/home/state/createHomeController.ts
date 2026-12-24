@@ -1,4 +1,5 @@
 import { GAME_IDS, gameById, gameIdFromKey, gameKey } from "../../games/gameCatalog";
+import { HOME_TAB_KEYS, SHOW_GAMES_TAB } from "../../games/showGamesTab";
 import { isYoutubeVideoId } from "../../games/trailerUrl";
 import { isTizenTv } from "../../platform/tizen/detectTizen";
 import {
@@ -34,7 +35,6 @@ import type {
 
 import { revealHorizontalItem } from "./horizontalScroll";
 
-const TAB_KEYS = ["family-tab", "home-tab", "track-tab", "games-tab"] as const;
 const FAMILY_CARD_KEYS = ["family-weather", "family-calendar"] as const;
 export const FAMILY_DAY_KEY = "family-day";
 export const FAMILY_RADAR_KEY = "family-radar";
@@ -56,7 +56,7 @@ const tabForPage = (page: Page) => {
     return "track-tab";
   }
   if (page === "games") {
-    return "games-tab";
+    return SHOW_GAMES_TAB ? "games-tab" : "family-tab";
   }
   return "home-tab";
 };
@@ -75,7 +75,7 @@ const pageForTab = (key: string): Page | null => {
     return "track";
   }
   if (key === "games-tab") {
-    return "games";
+    return SHOW_GAMES_TAB ? "games" : null;
   }
   return null;
 };
@@ -280,7 +280,7 @@ export const createHomeController = (
     orderedHomePanes(
       resolvePinnedHomeIds(settings.getSnapshot().pinnedHomeIds, settings.getSnapshot().pinnedHomeInitialized),
     );
-  const headerKeys = () => ["gear", ...headerPinIds().map((id) => pinKey(id)), ...TAB_KEYS];
+  const headerKeys = () => ["gear", ...headerPinIds().map((id) => pinKey(id)), ...HOME_TAB_KEYS];
   const notify = (key: MessageKey) => {
     const message = runtime.translate?.(key);
     if (message) {
@@ -293,7 +293,7 @@ export const createHomeController = (
       return trackChannelIds();
     }
     if (page === "games") {
-      return GAME_IDS;
+      return SHOW_GAMES_TAB ? GAME_IDS : [];
     }
     if (page === "home") {
       return watchTileIds(homeIds());
@@ -329,7 +329,7 @@ export const createHomeController = (
       return cards.length ? [header, cards, controls] : [header];
     }
     if (page === "games") {
-      return [header, ...GAME_IDS.map((id) => [gameKey(id)])];
+      return SHOW_GAMES_TAB ? [header, ...GAME_IDS.map((id) => [gameKey(id)])] : [header];
     }
     const columns = getAppGridColumns(settings.getSnapshot().homeCardColumns, page === "apps" ? "apps" : "home");
     const tileKeys = ids().map(tileKey);
@@ -456,15 +456,16 @@ export const createHomeController = (
     focus();
   };
   const showPage = (page: Page) => {
+    const nextPage = page === "games" && !SHOW_GAMES_TAB ? "family" : page;
     cancelPress();
     endMove();
     update({
-      page,
+      page: nextPage,
       appsEndOffset: 0,
       scroll: 0,
       menu: null,
       pinMenu: null,
-      selected: tabForPage(page),
+      selected: tabForPage(nextPage),
       expanded: null,
       radarFrame: null,
       radarPanning: false,
@@ -715,6 +716,9 @@ export const createHomeController = (
     } else if (key === ADD_APPS_KEY) {
       runtime.apps.openStore();
     } else if (key.startsWith("game:")) {
+      if (!SHOW_GAMES_TAB) {
+        return;
+      }
       const game = gameById(gameIdFromKey(key) || "");
       if (!game || !isYoutubeVideoId(game.youtubeVideoId)) {
         notify("games.trailerComingSoon");

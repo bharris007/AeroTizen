@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import type { QuietTime, ScreensaverPanelId } from "../contracts/preferences";
 import { GAME_IDS, gameIdFromSlide } from "../games/gameCatalog";
+import { SHOW_GAMES_TAB } from "../games/showGamesTab";
 
 import {
   createScreensaverControls,
@@ -316,10 +317,9 @@ test("the saved settings become the options; test mode overrides the idle time",
     panels: ["weather", "radar"],
     quietTimes: [],
   });
-  expect(screensaverOptions({ screensaverIdleMinutes: 10, screensaverPanels: ["games", "weather"] }).panels).toEqual([
-    "weather",
-    "games",
-  ]);
+  expect(screensaverOptions({ screensaverIdleMinutes: 10, screensaverPanels: ["games", "weather"] }).panels).toEqual(
+    SHOW_GAMES_TAB ? ["weather", "games"] : ["weather"],
+  );
   expect(
     screensaverOptions({
       screensaverGames: ["rebound-king", "bogus", "wakebreak"],
