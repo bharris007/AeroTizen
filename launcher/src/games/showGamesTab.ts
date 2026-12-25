@@ -1,5 +1,5 @@
 // Flip to true in the morning to restore the Games tab, library, and screensaver posters.
-export const SHOW_GAMES_TAB = false;
+export const SHOW_GAMES_TAB = true;
 
 const ALL_HOME_TAB_KEYS = ["family-tab", "home-tab", "track-tab", "games-tab"] as const;
 
