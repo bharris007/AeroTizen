@@ -229,7 +229,7 @@ test.skipIf(!SHOW_GAMES_TAB)("Games is a vertical poster stack, and OK opens eac
     press(home, KEY.DOWN);
     expect(home.state.getSnapshot().selected).toBe("game:moon-aliens");
     ok(home);
-    expect(openTrailer).toHaveBeenCalledWith("PemsImW0XlE");
+    expect(openTrailer).toHaveBeenCalledWith("kdzLyWEC_cs");
     press(home, KEY.DOWN);
     expect(home.state.getSnapshot().selected).toBe("game:island-run");
     ok(home);
