@@ -1,4 +1,6 @@
 import type { Translate } from "../../shared/i18n/createTranslations";
+import type { CountdownEventId } from "../christmasCountdown";
+import { COUNTDOWN_EVENT_COPY } from "../countdownEvents";
 import { Flourish } from "../Flourish";
 
 import styles from "./CountdownScene.module.css";
@@ -14,21 +16,25 @@ const SPARKLES = [
   { key: "s7", left: "92%", top: "46%", delay: "-1.2s" },
 ] as const;
 
-export const Celebration = ({ translate }: { translate: Translate }) => (
-  <div class={styles.celebrate}>
-    <span class={styles.celebrateGlow} />
-    {SPARKLES.map((sparkle) => (
-      <span
-        key={sparkle.key}
-        class={styles.sparkle}
-        style={{ left: sparkle.left, top: sparkle.top, animationDelay: sparkle.delay }}
-      />
-    ))}
-    <div class={styles.merryLine}>
-      <h1 class={styles.merry}>{translate("christmas.merry")}</h1>
-      <SantaHat class={styles.hatOnTitle} />
+export const Celebration = ({ eventId, translate }: { eventId: CountdownEventId; translate: Translate }) => {
+  const copy = COUNTDOWN_EVENT_COPY[eventId];
+  const festive = eventId === "christmas";
+  return (
+    <div class={styles.celebrate}>
+      <span class={styles.celebrateGlow} />
+      {SPARKLES.map((sparkle) => (
+        <span
+          key={sparkle.key}
+          class={styles.sparkle}
+          style={{ left: sparkle.left, top: sparkle.top, animationDelay: sparkle.delay }}
+        />
+      ))}
+      <div class={styles.merryLine}>
+        <h1 class={styles.merry}>{translate(copy.celebrate)}</h1>
+        {festive && <SantaHat class={styles.hatOnTitle} />}
+      </div>
+      {festive ? <Flourish class={styles.flourish} /> : <span class={styles.rule} />}
+      <p class={styles.subtitle}>{translate(copy.detail)}</p>
     </div>
-    <Flourish class={styles.flourish} />
-    <p class={styles.subtitle}>{translate("christmas.merryDetail")}</p>
-  </div>
-);
+  );
+};

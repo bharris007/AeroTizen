@@ -36,9 +36,10 @@ test("a game poster slide is the full-bleed 16:9 artwork", () => {
   );
 });
 
-test("the Christmas panel is the countdown scene", () => {
+test("the Countdown panel is the year-round countdown scene", () => {
   const { container } = show("christmas");
   expect(container.querySelector("[data-christmas-countdown]")).not.toBeNull();
+  expect(container.querySelector("[data-countdown-event]")).not.toBeNull();
 });
 
 test("each Scouts slide is one scout's full-screen trail, with no key hints", () => {

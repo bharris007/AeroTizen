@@ -84,12 +84,7 @@ test("Watch and Track pin to the header and Home, and five shortcuts is the maxi
     await page.keyboard.press("Enter");
     await page.keyboard.press("ArrowDown");
     await expect(page.locator('[data-channel="scouts"]')).toHaveAttribute("data-focused", "true");
-    await expect(page.locator("#grid [data-channel]")).toHaveText([
-      /Scouts/,
-      /Christmas Countdown/,
-      /Weather/,
-      /Calendar/,
-    ]);
+    await expect(page.locator("#grid [data-channel]")).toHaveText([/Scouts/, /Countdown/, /Weather/, /Calendar/]);
     await expect(page.locator("[data-channel-key-hint]")).toBeVisible();
     await shot(page, "track-tab.png");
   });

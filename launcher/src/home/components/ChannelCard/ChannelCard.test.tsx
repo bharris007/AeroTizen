@@ -22,7 +22,7 @@ test("a custom channel fills its tile with artwork and keeps the label and pin b
 test("Track channels use their own artwork", () => {
   const env = createCardEnvironment("channel:christmas");
   render(<ChannelCard env={env} id="christmas" registered headerPinned={false} homePinned />);
-  const card = screen.getByRole("button", { name: "Christmas Countdown" });
+  const card = screen.getByRole("button", { name: "Countdown" });
   expect(card.querySelector("img")?.getAttribute("src")).toBe("assets/channels/christmas.png");
   expect(card.querySelector("[data-home-badge]")).not.toBeNull();
   expect(card.querySelector("[data-pin-badge]")).toBeNull();

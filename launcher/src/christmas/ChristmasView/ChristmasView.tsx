@@ -2,7 +2,7 @@ import { useStore } from "../../shared/hooks/useStore";
 import type { Translate } from "../../shared/i18n/createTranslations";
 import type { Store } from "../../shared/state/createStore";
 import { BingoView } from "../BingoView/BingoView";
-import { getChristmasCountdown } from "../christmasCountdown";
+import { getCountdown } from "../christmasCountdown";
 import { ChristmasViewSwitch } from "../ChristmasViewSwitch/ChristmasViewSwitch";
 import { CountdownScene } from "../CountdownScene/CountdownScene";
 import type { ChristmasState } from "../createChristmasControls";
@@ -21,7 +21,7 @@ export const ChristmasView = ({ state, translate }: { state: Store<ChristmasStat
         <BingoView bingo={bingo} cardFocused={!switchFocused} translate={translate} />
       ) : (
         <div class={styles.stage}>
-          <CountdownScene countdown={getChristmasCountdown(new Date(now))} translate={translate} />
+          <CountdownScene countdown={getCountdown(new Date(now))} translate={translate} />
         </div>
       )}
       <ChristmasViewSwitch

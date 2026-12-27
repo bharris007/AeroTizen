@@ -53,7 +53,7 @@ test("it offers every idle time, Off and each of the screens, all on by default"
   for (const label of ["Off", "5 min", "10 min", "15 min", "20 min", "30 min", "1 hour"]) {
     expect(screen.getByRole("button", { name: label })).toBeTruthy();
   }
-  const screens = ["Weather", "Calendar", "Christmas countdown", "Scouts", "Radar"];
+  const screens = ["Weather", "Calendar", "Countdown", "Scouts", "Radar"];
   const games = [
     "Games",
     "Wakebreak",

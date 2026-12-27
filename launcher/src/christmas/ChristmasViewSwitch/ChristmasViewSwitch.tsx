@@ -8,7 +8,7 @@ import styles from "./ChristmasViewSwitch.module.css";
 
 const TARGETS = {
   bingo: { icon: ListChecks, label: "christmas.bingo" },
-  countdown: { icon: CalendarClock, label: "christmas.countdown" },
+  countdown: { icon: CalendarClock, label: "countdown.title" },
 } as const;
 
 // One switch in the same top-right spot on both screens, naming the screen it opens.
