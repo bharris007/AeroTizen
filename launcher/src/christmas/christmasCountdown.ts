@@ -8,16 +8,31 @@ const JANUARY = 0;
 const MARCH = 2;
 const MAY = 4;
 const JULY = 6;
+const AUGUST = 7;
+const OCTOBER = 9;
+const NOVEMBER = 10;
 const DECEMBER = 11;
 const NEW_YEARS_DAY = 1;
 const CHRISTMAS_DAY = 25;
 const FOURTH_OF_JULY = 4;
 const LAST_DAY_OF_MAY = 31;
 const MONDAY = 1;
+const THURSDAY = 4;
 const DAYS_IN_WEEK = 7;
+const SECOND_WEEK = 2;
+const THIRD_WEEK = 3;
+const FOURTH_WEEK = 4;
 
 export type CountdownEventId =
-  "cabinInTheWoods" | "christmas" | "endOfSchoolYear" | "fourthOfJuly" | "newYearsEve" | "springBreak";
+  | "backToSchool"
+  | "cabinInTheWoods"
+  | "christmas"
+  | "endOfSchoolYear"
+  | "fallBreak"
+  | "fourthOfJuly"
+  | "newYearsEve"
+  | "springBreak"
+  | "thanksgiving";
 
 export interface CountdownEvent {
   readonly eventId: CountdownEventId;
@@ -34,21 +49,28 @@ export type CountdownSnapshot =
     }
   | { readonly eventId: CountdownEventId; readonly kind: "celebration" };
 
-interface SchoolYearDates {
-  readonly lastDay: number;
-  readonly lastMonth: number;
-  readonly springDay: number;
-  readonly springMonth: number;
+interface PublishedSchoolDates {
+  readonly fallBreakDay?: number;
+  readonly lastDay?: number;
+  readonly springDay?: number;
+  readonly startDay?: number;
 }
 
-// Williamson County Schools student calendars, keyed by the spring year of that school year.
-const SCHOOL_YEARS: Readonly<Record<number, SchoolYearDates>> = {
-  2027: { springMonth: MARCH, springDay: 15, lastMonth: MAY, lastDay: 27 },
-  2028: { springMonth: MARCH, springDay: 13, lastMonth: MAY, lastDay: 25 },
-  2029: { springMonth: MARCH, springDay: 12, lastMonth: MAY, lastDay: 24 },
+// Williamson County Schools student calendars, keyed by calendar year.
+const PUBLISHED_SCHOOL_DATES: Readonly<Record<number, PublishedSchoolDates>> = {
+  2027: { springDay: 15, lastDay: 27, startDay: 9, fallBreakDay: 11 },
+  2028: { springDay: 13, lastDay: 25, startDay: 7, fallBreakDay: 9 },
+  2029: { springDay: 12, lastDay: 24 },
 };
 
 const localMidnight = (year: number, month: number, day: number) => new Date(year, month, day);
+
+// The nth weekday of a month, with Monday = 1 and Thursday = 4.
+export const nthWeekdayOfMonth = (year: number, month: number, weekday: number, n: number) => {
+  const first = localMidnight(year, month, 1);
+  const offset = (weekday - first.getDay() + DAYS_IN_WEEK) % DAYS_IN_WEEK;
+  return localMidnight(year, month, 1 + offset + (n - 1) * DAYS_IN_WEEK);
+};
 
 // Memorial Day is the last Monday in May.
 export const memorialDay = (year: number) => {
@@ -57,22 +79,40 @@ export const memorialDay = (year: number) => {
   return localMidnight(year, MAY, LAST_DAY_OF_MAY - daysSinceMonday);
 };
 
-const eventsForYear = (year: number): CountdownEvent[] => {
-  const events: CountdownEvent[] = [
-    { eventId: "newYearsEve", target: localMidnight(year, JANUARY, NEW_YEARS_DAY) },
-    { eventId: "cabinInTheWoods", target: memorialDay(year) },
-    { eventId: "fourthOfJuly", target: localMidnight(year, JULY, FOURTH_OF_JULY) },
-    { eventId: "christmas", target: localMidnight(year, DECEMBER, CHRISTMAS_DAY) },
-  ];
-  const school = SCHOOL_YEARS[year];
-  if (school) {
-    events.push(
-      { eventId: "springBreak", target: localMidnight(year, school.springMonth, school.springDay) },
-      { eventId: "endOfSchoolYear", target: localMidnight(year, school.lastMonth, school.lastDay) },
-    );
-  }
-  return events.sort((left, right) => left.target.getTime() - right.target.getTime());
+export const springBreakDay = (year: number) => {
+  const published = PUBLISHED_SCHOOL_DATES[year]?.springDay;
+  return published ? localMidnight(year, MARCH, published) : nthWeekdayOfMonth(year, MARCH, MONDAY, THIRD_WEEK);
 };
+
+export const lastSchoolDay = (year: number) => {
+  const published = PUBLISHED_SCHOOL_DATES[year]?.lastDay;
+  return published ? localMidnight(year, MAY, published) : nthWeekdayOfMonth(year, MAY, THURSDAY, FOURTH_WEEK);
+};
+
+export const backToSchoolDay = (year: number) => {
+  const published = PUBLISHED_SCHOOL_DATES[year]?.startDay;
+  return published ? localMidnight(year, AUGUST, published) : nthWeekdayOfMonth(year, AUGUST, MONDAY, SECOND_WEEK);
+};
+
+export const fallBreakDay = (year: number) => {
+  const published = PUBLISHED_SCHOOL_DATES[year]?.fallBreakDay;
+  return published ? localMidnight(year, OCTOBER, published) : nthWeekdayOfMonth(year, OCTOBER, MONDAY, SECOND_WEEK);
+};
+
+export const thanksgivingDay = (year: number) => nthWeekdayOfMonth(year, NOVEMBER, THURSDAY, FOURTH_WEEK);
+
+const eventsForYear = (year: number): CountdownEvent[] =>
+  [
+    { eventId: "newYearsEve" as const, target: localMidnight(year, JANUARY, NEW_YEARS_DAY) },
+    { eventId: "springBreak" as const, target: springBreakDay(year) },
+    { eventId: "endOfSchoolYear" as const, target: lastSchoolDay(year) },
+    { eventId: "cabinInTheWoods" as const, target: memorialDay(year) },
+    { eventId: "fourthOfJuly" as const, target: localMidnight(year, JULY, FOURTH_OF_JULY) },
+    { eventId: "backToSchool" as const, target: backToSchoolDay(year) },
+    { eventId: "fallBreak" as const, target: fallBreakDay(year) },
+    { eventId: "thanksgiving" as const, target: thanksgivingDay(year) },
+    { eventId: "christmas" as const, target: localMidnight(year, DECEMBER, CHRISTMAS_DAY) },
+  ].sort((left, right) => left.target.getTime() - right.target.getTime());
 
 const nearbyEvents = (now: Date) => {
   const year = now.getFullYear();

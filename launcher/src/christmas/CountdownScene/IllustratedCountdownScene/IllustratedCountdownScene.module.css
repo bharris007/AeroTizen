@@ -1,0 +1,398 @@
+@keyframes breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.025);
+  }
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.2;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0.2;
+    transform: scale(0.7);
+  }
+}
+
+@keyframes driftBokeh {
+  from {
+    transform: translate3d(0, 12px, 0);
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.7;
+  }
+  to {
+    transform: translate3d(18px, -28px, 0);
+    opacity: 0.2;
+  }
+}
+
+@keyframes pulseHalo {
+  from {
+    opacity: 0.18;
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 0.18;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes sunPulse {
+  from {
+    opacity: 0.28;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 0.28;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes moteDrift {
+  from {
+    transform: translate3d(0, 8px, 0);
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.7;
+  }
+  to {
+    transform: translate3d(24px, -36px, 0);
+    opacity: 0.1;
+  }
+}
+
+@keyframes confettiFall {
+  from {
+    transform: translate3d(0, -40px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  to {
+    transform: translate3d(28px, 1120px, 0) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+@keyframes firefly {
+  from {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.15;
+  }
+  40% {
+    opacity: 0.95;
+  }
+  to {
+    transform: translate3d(36px, -18px, 0);
+    opacity: 0.2;
+  }
+}
+
+@keyframes emberRise {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.85;
+  }
+  to {
+    transform: translate3d(12px, -90px, 0) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes glowPulse {
+  from {
+    opacity: 0.28;
+  }
+  50% {
+    opacity: 0.62;
+  }
+  to {
+    opacity: 0.28;
+  }
+}
+
+@keyframes lakeShimmer {
+  from {
+    opacity: 0.12;
+    transform: translate3d(-12px, 0, 0);
+  }
+  50% {
+    opacity: 0.32;
+  }
+  to {
+    opacity: 0.12;
+    transform: translate3d(12px, 0, 0);
+  }
+}
+
+@keyframes leafTumble {
+  from {
+    transform: translate3d(0, -80px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(80px, 520px, 0) rotate(160deg);
+  }
+  to {
+    transform: translate3d(-20px, 1140px, 0) rotate(320deg);
+  }
+}
+
+.scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  --countdown-kicker: #f3d9a4;
+  --countdown-numeral: #fff8ec;
+  --countdown-label: #e9cf98;
+  --countdown-subtitle: rgba(255, 248, 236, 0.92);
+  --countdown-rule: rgba(233, 207, 152, 0.7);
+  --countdown-glow: rgba(255, 190, 110, 0.38);
+  --countdown-kicker-shadow: 0 2px 18px rgba(0, 0, 0, 0.72), 0 0 28px rgba(0, 0, 0, 0.45);
+  --countdown-numeral-shadow: 0 0 44px var(--countdown-glow), 0 6px 22px rgba(0, 0, 0, 0.7);
+  --countdown-label-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+  --countdown-subtitle-shadow: 0 2px 16px rgba(0, 0, 0, 0.72);
+}
+
+.scene[data-countdown-event="springBreak"],
+.scene[data-countdown-event="endOfSchoolYear"],
+.scene[data-countdown-event="backToSchool"] {
+  --countdown-kicker: #fff8e8;
+  --countdown-numeral: #ffffff;
+  --countdown-label: #f4fbff;
+  --countdown-subtitle: rgba(255, 255, 255, 0.96);
+  --countdown-rule: rgba(255, 246, 216, 0.82);
+  --countdown-glow: rgba(12, 28, 48, 0.55);
+  --countdown-kicker-shadow: 0 2px 10px rgba(8, 18, 36, 0.9), 0 0 28px rgba(8, 18, 36, 0.7);
+  --countdown-numeral-shadow: 0 4px 18px rgba(8, 18, 36, 0.88), 0 0 32px rgba(8, 18, 36, 0.55);
+  --countdown-label-shadow: 0 2px 10px rgba(8, 18, 36, 0.88);
+  --countdown-subtitle-shadow: 0 2px 12px rgba(8, 18, 36, 0.9);
+}
+
+.scene[data-countdown-event="fallBreak"] {
+  --countdown-kicker: #ffe6b8;
+  --countdown-numeral: #fff8ec;
+  --countdown-label: #f0c27a;
+  --countdown-subtitle: rgba(255, 244, 224, 0.94);
+  --countdown-rule: rgba(240, 194, 122, 0.75);
+  --countdown-glow: rgba(224, 120, 48, 0.4);
+}
+
+.artworkWrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.artwork {
+  display: block;
+  width: 1920px;
+  height: 1080px;
+  object-fit: cover;
+  animation: breathe 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.scrim {
+  position: absolute;
+  top: 40px;
+  left: 360px;
+  width: 1200px;
+  height: 620px;
+  background: radial-gradient(
+    ellipse closest-side,
+    rgba(4, 8, 18, 0.42) 0%,
+    rgba(4, 8, 18, 0.18) 48%,
+    rgba(4, 8, 18, 0) 100%
+  );
+}
+
+.scene[data-countdown-event="springBreak"] .scrim,
+.scene[data-countdown-event="endOfSchoolYear"] .scrim,
+.scene[data-countdown-event="backToSchool"] .scrim {
+  background: radial-gradient(
+    ellipse closest-side,
+    rgba(8, 18, 36, 0.58) 0%,
+    rgba(8, 18, 36, 0.26) 50%,
+    rgba(8, 18, 36, 0) 100%
+  );
+}
+
+.atmosphere {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.sparkle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, #fff6dc 0%, #f0d48a 42%, rgba(240, 212, 138, 0) 100%);
+  animation: twinkle 2.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.bokeh {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, rgba(255, 220, 150, 0.55) 0%, rgba(255, 196, 110, 0) 100%);
+  animation: driftBokeh 11s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.halo {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  margin: -90px 0 0 -90px;
+  border-radius: 50%;
+  animation: pulseHalo 4.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.sunPulse {
+  position: absolute;
+  top: 80px;
+  right: 180px;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, rgba(255, 230, 150, 0.42) 0%, rgba(255, 196, 110, 0) 100%);
+  animation: sunPulse 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.sunbeam {
+  position: absolute;
+  top: -40px;
+  right: 40px;
+  width: 420px;
+  height: 520px;
+  background: radial-gradient(ellipse closest-side, rgba(255, 236, 180, 0.28) 0%, rgba(255, 220, 140, 0) 100%);
+  animation: sunPulse 8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.mote {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, rgba(255, 244, 210, 0.9) 0%, rgba(255, 220, 150, 0) 100%);
+  animation: moteDrift 12s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.confetti {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  animation: confettiFall 11s linear infinite;
+  will-change: transform, opacity;
+}
+
+.firefly {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, #ffe9a0 0%, rgba(240, 196, 80, 0) 100%);
+  animation: firefly 4.8s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.ember {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, #ffb15a 0%, rgba(255, 120, 40, 0) 100%);
+  animation: emberRise 3.6s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.cabinGlow {
+  position: absolute;
+  top: 430px;
+  right: 280px;
+  width: 220px;
+  height: 180px;
+  background: radial-gradient(ellipse closest-side, rgba(255, 186, 96, 0.38) 0%, rgba(255, 160, 70, 0) 100%);
+  animation: glowPulse 3.8s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.lakeShimmer {
+  position: absolute;
+  left: 280px;
+  bottom: 80px;
+  width: 1360px;
+  height: 220px;
+  background: radial-gradient(ellipse closest-side, rgba(255, 214, 140, 0.22) 0%, rgba(90, 126, 224, 0) 100%);
+  animation: lakeShimmer 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.leaf {
+  position: absolute;
+  top: 0;
+  width: 42px;
+  height: 42px;
+  animation: leafTumble 20s linear infinite;
+  will-change: transform;
+}
+
+.leafArt {
+  display: block;
+  width: 42px;
+  height: 42px;
+}
+
+.lanternGlow {
+  position: absolute;
+  top: 250px;
+  left: 250px;
+  width: 220px;
+  height: 220px;
+  background: radial-gradient(circle closest-side, rgba(255, 176, 80, 0.42) 0%, rgba(255, 140, 50, 0) 100%);
+  animation: glowPulse 2.8s ease-in-out infinite;
+  will-change: opacity;
+}
+
+[data-performance-mode="true"] .artwork,
+[data-performance-mode="true"] .atmosphere span {
+  animation-play-state: paused;
+}
