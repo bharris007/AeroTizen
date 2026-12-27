@@ -159,12 +159,12 @@ test("Games trailers open the DadTube helper, and Escape returns to the poster",
   await expect(page.locator("#toast")).toBeVisible();
 
   await page.keyboard.press("ArrowDown");
-  const willow = page.locator('[data-game="willow-puppy-world"]');
-  await expect(willow).toHaveAttribute("data-focused", "true");
-  await expect(willow).toBeVisible();
-  await expect(willow.locator("img")).toHaveAttribute("src", "assets/games/willow-puppy-world.png");
-  await expect(willow.locator("[data-coming-soon]")).toHaveCount(0);
-  await willow.click();
+  const zoomies = page.locator('[data-game="zoomies"]');
+  await expect(zoomies).toHaveAttribute("data-focused", "true");
+  await expect(zoomies).toBeVisible();
+  await expect(zoomies.locator("img")).toHaveAttribute("src", "assets/games/zoomies.png");
+  await expect(zoomies.locator("[data-coming-soon]")).toHaveCount(0);
+  await zoomies.click();
   await expect(page.locator("#trailer-mode")).toHaveCount(0);
   await expect(page.locator("#toast")).toHaveText("Live on harrisgames.com — trailer coming soon");
   await expect(page.locator("#toast")).toBeVisible();

@@ -18,7 +18,7 @@ test("the Games library stacks 16:9 posters and focuses the selected card", () =
     "rebound-king",
     "quest-of-the-full-send",
     "captain-black-feather",
-    "willow-puppy-world",
+    "zoomies",
   ]);
   expect(screen.getByRole("button", { name: "Moonshot" }).getAttribute("data-focused")).toBe("true");
   expect(screen.getByRole("button", { name: "Wakebreak" }).querySelector("img")?.getAttribute("src")).toBe(
@@ -31,7 +31,7 @@ test("the Games library stacks 16:9 posters and focuses the selected card", () =
   const captain = screen.getByRole("button", { name: "Adventures of Captain Black Feather" });
   expect(captain.querySelector("img")?.getAttribute("src")).toBe("assets/games/captain-black-feather.png");
   expect(captain.querySelector("[data-coming-soon]")).toBeNull();
-  const willow = screen.getByRole("button", { name: "Willow's Puppy World" });
-  expect(willow.querySelector("img")?.getAttribute("src")).toBe("assets/games/willow-puppy-world.png");
-  expect(willow.querySelector("[data-coming-soon]")).toBeNull();
+  const zoomies = screen.getByRole("button", { name: "Zoomies!" });
+  expect(zoomies.querySelector("img")?.getAttribute("src")).toBe("assets/games/zoomies.png");
+  expect(zoomies.querySelector("[data-coming-soon]")).toBeNull();
 });

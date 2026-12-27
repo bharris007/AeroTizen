@@ -254,9 +254,9 @@ test.skipIf(!SHOW_GAMES_TAB)("Games is a vertical poster stack, and OK opens eac
     expect(openTrailer).toHaveBeenCalledTimes(5);
     expect(home.toasts).toEqual(["games.trailerComingSoon", "games.liveTrailerComingSoon"]);
     press(home, KEY.DOWN);
-    expect(home.state.getSnapshot().selected).toBe("game:willow-puppy-world");
+    expect(home.state.getSnapshot().selected).toBe("game:zoomies");
     press(home, KEY.RIGHT);
-    expect(home.state.getSnapshot().selected).toBe("game:willow-puppy-world");
+    expect(home.state.getSnapshot().selected).toBe("game:zoomies");
     ok(home);
     expect(openTrailer).toHaveBeenCalledTimes(5);
     expect(home.toasts).toEqual([
@@ -264,7 +264,7 @@ test.skipIf(!SHOW_GAMES_TAB)("Games is a vertical poster stack, and OK opens eac
       "games.liveTrailerComingSoon",
       "games.liveTrailerComingSoon",
     ]);
-    expect(home.state.getSnapshot()).toMatchObject({ page: "games", selected: "game:willow-puppy-world" });
+    expect(home.state.getSnapshot()).toMatchObject({ page: "games", selected: "game:zoomies" });
     press(home, KEY.UP);
     press(home, KEY.UP);
     press(home, KEY.UP);

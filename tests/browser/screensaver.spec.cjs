@@ -102,7 +102,7 @@ test("Settings > Screensaver is driven by the remote, saves, and the rotation fo
       "Rebound King",
       "Quest of the Full Send",
       "Adventures of Captain Black Feather",
-      "Willow's Puppy World",
+      "Zoomies!",
     ];
     for (const name of gamesShown ? [...screens, ...games] : screens) {
       await expect(panelSwitch(name)).toHaveAttribute("aria-checked", "true");

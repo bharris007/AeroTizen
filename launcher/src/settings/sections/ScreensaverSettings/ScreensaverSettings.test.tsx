@@ -63,7 +63,7 @@ test("it offers every idle time, Off and each of the screens, all on by default"
     "Rebound King",
     "Quest of the Full Send",
     "Adventures of Captain Black Feather",
-    "Willow's Puppy World",
+    "Zoomies!",
   ];
   for (const label of SHOW_GAMES_TAB ? [...screens, ...games] : screens) {
     expect(screen.getByRole("switch", { name: label }).getAttribute("aria-checked")).toBe("true");
