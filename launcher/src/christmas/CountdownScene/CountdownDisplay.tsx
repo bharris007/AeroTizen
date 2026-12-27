@@ -14,16 +14,18 @@ const UNITS = [
 ] as const;
 
 export const CountdownDisplay = ({
+  class: className,
   countdown,
   translate,
 }: {
+  class?: string;
   countdown: Extract<CountdownSnapshot, { kind: "countdown" }>;
   translate: Translate;
 }) => {
   const copy = COUNTDOWN_EVENT_COPY[countdown.eventId];
   const festive = countdown.eventId === "christmas";
   return (
-    <div class={styles.countdown}>
+    <div class={className ? styles.countdown + " " + className : styles.countdown}>
       <p class={styles.kicker}>{translate(copy.title)}</p>
       {festive ? <Flourish class={styles.flourish} /> : <span class={styles.rule} />}
       <div class={styles.units}>

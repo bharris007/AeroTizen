@@ -16,11 +16,19 @@ const SPARKLES = [
   { key: "s7", left: "92%", top: "46%", delay: "-1.2s" },
 ] as const;
 
-export const Celebration = ({ eventId, translate }: { eventId: CountdownEventId; translate: Translate }) => {
+export const Celebration = ({
+  class: className,
+  eventId,
+  translate,
+}: {
+  class?: string;
+  eventId: CountdownEventId;
+  translate: Translate;
+}) => {
   const copy = COUNTDOWN_EVENT_COPY[eventId];
   const festive = eventId === "christmas";
   return (
-    <div class={styles.celebrate}>
+    <div class={className ? styles.celebrate + " " + className : styles.celebrate}>
       <span class={styles.celebrateGlow} />
       {SPARKLES.map((sparkle) => (
         <span

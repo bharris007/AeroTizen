@@ -319,7 +319,7 @@
   font-weight: 500;
   line-height: 1.1;
   color: var(--countdown-kicker);
-  text-shadow: 0 2px 26px rgba(0, 0, 0, 0.55);
+  text-shadow: var(--countdown-kicker-shadow, 0 2px 26px rgba(0, 0, 0, 0.55));
 
   [dir="rtl"] & {
     font-style: normal;
@@ -393,9 +393,7 @@
   letter-spacing: -4px;
   font-variant-numeric: tabular-nums;
   color: var(--countdown-numeral);
-  text-shadow:
-    0 0 44px var(--countdown-glow),
-    0 6px 26px rgba(0, 0, 0, 0.5);
+  text-shadow: var(--countdown-numeral-shadow, 0 0 44px var(--countdown-glow), 0 6px 26px rgba(0, 0, 0, 0.5));
   animation: tickIn 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
@@ -418,6 +416,7 @@
   text-indent: 0.42em;
   text-transform: uppercase;
   color: var(--countdown-label);
+  text-shadow: var(--countdown-label-shadow, none);
 
   [dir="rtl"] & {
     letter-spacing: 0;
@@ -432,7 +431,7 @@
   font-style: italic;
   font-weight: 400;
   color: var(--countdown-subtitle);
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
+  text-shadow: var(--countdown-subtitle-shadow, 0 2px 18px rgba(0, 0, 0, 0.6));
 
   [dir="rtl"] & {
     font-style: normal;
@@ -441,6 +440,17 @@
 
 .celebrate {
   top: 270px;
+}
+
+.centeredCountdown,
+.centeredCelebrate {
+  top: 108px;
+  left: 260px;
+  width: 1400px;
+}
+
+.centeredCelebrate {
+  top: 196px;
 }
 
 .celebrateGlow {
