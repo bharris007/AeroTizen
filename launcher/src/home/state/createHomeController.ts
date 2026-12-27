@@ -1,4 +1,11 @@
-import { GAME_IDS, gameById, gameIdFromKey, gameKey } from "../../games/gameCatalog";
+import {
+  GAME_IDS,
+  gameById,
+  gameComingSoon,
+  gameIdFromKey,
+  gameKey,
+  gameMissingTrailerToast,
+} from "../../games/gameCatalog";
 import { HOME_TAB_KEYS, SHOW_GAMES_TAB } from "../../games/showGamesTab";
 import { isYoutubeVideoId } from "../../games/trailerUrl";
 import { isTizenTv } from "../../platform/tizen/detectTizen";
@@ -720,8 +727,8 @@ export const createHomeController = (
         return;
       }
       const game = gameById(gameIdFromKey(key) || "");
-      if (!game || !isYoutubeVideoId(game.youtubeVideoId)) {
-        notify("games.trailerComingSoon");
+      if (!game || gameComingSoon(game) || !isYoutubeVideoId(game.youtubeVideoId)) {
+        notify(gameMissingTrailerToast(game));
         return;
       }
       window.Trailer?.open(game.youtubeVideoId);

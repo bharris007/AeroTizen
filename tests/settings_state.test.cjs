@@ -346,6 +346,8 @@ test("screensaver choices persist, keep rotation order, and can all be turned of
     "moon-aliens",
     "rebound-king",
     "quest-of-the-full-send",
+    "captain-black-feather",
+    "willow-puppy-world",
   ]);
   assert.equal(Object.isFrozen(h.settings.getSnapshot().screensaverGames), true);
   h.actions.setScreensaverGame("moonshot", true);
@@ -355,6 +357,8 @@ test("screensaver choices persist, keep rotation order, and can all be turned of
     "moon-aliens",
     "rebound-king",
     "quest-of-the-full-send",
+    "captain-black-feather",
+    "willow-puppy-world",
   ]);
 });
 

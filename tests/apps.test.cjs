@@ -199,7 +199,7 @@ test("preview IDs and sorted labels remain stable without native discovery", () 
   h.service.load();
   assert.equal(h.service.byId("demo0").name, "YouTube");
   assert.equal(h.service.byId("demo4").name, "Spotify - Music and Podcasts");
-  assert.equal(h.service.getSnapshot().all.length, 25);
+  assert.equal(h.service.getSnapshot().all.length, 26);
   assert.equal(h.service.getSnapshot().ready, true);
   assert.equal(h.requests.length, 0);
   const snapshot = h.service.getSnapshot();
