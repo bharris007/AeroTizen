@@ -45,9 +45,9 @@ export const GAMES: readonly GameEntry[] = [
     youtubeVideoId: null,
   },
   {
-    id: "willow-puppy-world",
-    poster: "assets/games/willow-puppy-world.png",
-    titleKey: "games.willowPuppyWorld",
+    id: "zoomies",
+    poster: "assets/games/zoomies.png",
+    titleKey: "games.zoomies",
     youtubeVideoId: null,
   },
 ];

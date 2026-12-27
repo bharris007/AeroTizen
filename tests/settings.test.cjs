@@ -279,7 +279,7 @@ test("screensaver settings default to 20 minutes with every panel, persist, and 
     "rebound-king",
     "quest-of-the-full-send",
     "captain-black-feather",
-    "willow-puppy-world",
+    "zoomies",
   ]);
   settings.update({
     screensaverIdleMinutes: 5,
@@ -318,7 +318,7 @@ test("screensaver settings default to 20 minutes with every panel, persist, and 
     "rebound-king",
     "quest-of-the-full-send",
     "captain-black-feather",
-    "willow-puppy-world",
+    "zoomies",
   ]);
   const legacy = loadSettings({
     [key]: JSON.stringify({ screensaverIdleMinutes: 10, screensaverPanels: ["radar", "games"] }),
@@ -333,7 +333,7 @@ test("screensaver settings default to 20 minutes with every panel, persist, and 
       "rebound-king",
       "quest-of-the-full-send",
       "captain-black-feather",
-      "willow-puppy-world",
+      "zoomies",
     ],
     "missing per-game choices keep every poster on",
   );

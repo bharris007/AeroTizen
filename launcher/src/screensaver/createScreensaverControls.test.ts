@@ -148,7 +148,7 @@ test("game posters sit between the other screensaver slides instead of in one bl
     "calendar",
     "game-captain-black-feather",
     "christmas",
-    "game-willow-puppy-world",
+    "game-zoomies",
   ]);
   expect(expandScreensaverSlides(["games"], 1)).toEqual([
     "game-wakebreak",
@@ -158,7 +158,7 @@ test("game posters sit between the other screensaver slides instead of in one bl
     "game-rebound-king",
     "game-quest-of-the-full-send",
     "game-captain-black-feather",
-    "game-willow-puppy-world",
+    "game-zoomies",
   ]);
   expect(interleaveGameSlides(["calendar", "radar"])).toEqual([
     "calendar",
@@ -176,7 +176,7 @@ test("game posters sit between the other screensaver slides instead of in one bl
     "calendar",
     "game-captain-black-feather",
     "radar",
-    "game-willow-puppy-world",
+    "game-zoomies",
   ]);
   expect(adjacentGameSlides(interleaveGameSlides(["calendar", "radar"]))).toBe(false);
   expect(expandScreensaverSlides(["calendar", "radar", "games"], 1, ["moonshot", "island-run"])).toEqual([

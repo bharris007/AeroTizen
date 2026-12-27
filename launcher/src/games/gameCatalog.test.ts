@@ -21,7 +21,7 @@ test("the games library keeps Bryan's posters in console order", () => {
     "rebound-king",
     "quest-of-the-full-send",
     "captain-black-feather",
-    "willow-puppy-world",
+    "zoomies",
   ]);
   expect(GAMES.map((game) => game.titleKey)).toEqual([
     "games.wakebreak",
@@ -31,7 +31,7 @@ test("the games library keeps Bryan's posters in console order", () => {
     "games.reboundKing",
     "games.questOfTheFullSend",
     "games.captainBlackFeather",
-    "games.willowPuppyWorld",
+    "games.zoomies",
   ]);
   expect(GAME_IDS).toEqual([
     "wakebreak",
@@ -41,7 +41,7 @@ test("the games library keeps Bryan's posters in console order", () => {
     "rebound-king",
     "quest-of-the-full-send",
     "captain-black-feather",
-    "willow-puppy-world",
+    "zoomies",
   ]);
   expect(GAMES.map((game) => game.youtubeVideoId)).toEqual([
     "tzX2x-EAsEE",
@@ -68,11 +68,11 @@ test("the games library keeps Bryan's posters in console order", () => {
 test("a live game without a trailer is not Coming Soon", () => {
   const quest = gameById("quest-of-the-full-send");
   const captain = gameById("captain-black-feather");
-  const willow = gameById("willow-puppy-world");
+  const zoomies = gameById("zoomies");
   expect(quest && gameComingSoon(quest)).toBe(true);
   expect(captain && gameComingSoon(captain)).toBe(false);
-  expect(willow && gameComingSoon(willow)).toBe(false);
+  expect(zoomies && gameComingSoon(zoomies)).toBe(false);
   expect(gameMissingTrailerToast(quest)).toBe("games.trailerComingSoon");
   expect(gameMissingTrailerToast(captain)).toBe("games.liveTrailerComingSoon");
-  expect(gameMissingTrailerToast(willow)).toBe("games.liveTrailerComingSoon");
+  expect(gameMissingTrailerToast(zoomies)).toBe("games.liveTrailerComingSoon");
 });
