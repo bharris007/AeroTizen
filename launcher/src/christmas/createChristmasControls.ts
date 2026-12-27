@@ -9,7 +9,7 @@ import {
   toggleBingoSquare,
 } from "./bingoCard";
 import { type BingoStorage, bingoStorageKey, parseBingoChecks, serializeBingoChecks } from "./bingoStorage";
-import { getChristmasCountdown, msUntilNextMinute } from "./christmasCountdown";
+import { getCountdown, msUntilNextMinute, shownCountdown as countdownIdentity } from "./christmasCountdown";
 
 export const BINGO_BURST_MS = 1100;
 export const BINGO_LINE_CELEBRATION_MS = 2600;
@@ -55,12 +55,7 @@ export interface ChristmasTimers {
 }
 
 // The countdown shows days, hours and minutes, so only a change in those needs a render.
-const shownCountdown = (time: number) => {
-  const countdown = getChristmasCountdown(new Date(time));
-  return countdown.kind === "christmas"
-    ? "christmas"
-    : countdown.days + ":" + countdown.hours + ":" + countdown.minutes;
-};
+const shownCountdown = (time: number) => countdownIdentity(getCountdown(new Date(time)));
 
 const EMPTY_BINGO: BingoState = { bursts: [], celebration: null, checked: [], focus: 0, glowing: [] };
 const CLOSED: ChristmasState = { bingo: EMPTY_BINGO, now: 0, open: false, screen: "bingo", switchFocused: false };

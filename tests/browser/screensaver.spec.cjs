@@ -92,7 +92,7 @@ test("Settings > Screensaver is driven by the remote, saves, and the rotation fo
   await test.step("everything starts on, with twenty minutes selected", async () => {
     await expect(idle("20 min")).toHaveAttribute("aria-pressed", "true");
     const gamesShown = (await panelSwitch("Games").count()) > 0;
-    const screens = ["Weather", "Calendar", "Christmas countdown", "Scouts", "Radar"];
+    const screens = ["Weather", "Calendar", "Countdown", "Scouts", "Radar"];
     const games = [
       "Games",
       "Wakebreak",

@@ -120,6 +120,12 @@
   right: 0;
   bottom: 0;
   overflow: hidden;
+  --countdown-kicker: #f3d9a4;
+  --countdown-numeral: #fff8ec;
+  --countdown-label: #e9cf98;
+  --countdown-subtitle: rgba(255, 248, 236, 0.88);
+  --countdown-rule: rgba(233, 207, 152, 0.7);
+  --countdown-glow: rgba(255, 190, 110, 0.38);
 
   /* Static glows live in the sky paint rather than in overlay elements: anything
      above an animated layer becomes its own composited layer, and every full-screen
@@ -312,7 +318,7 @@
   font-style: italic;
   font-weight: 500;
   line-height: 1.1;
-  color: #f3d9a4;
+  color: var(--countdown-kicker);
   text-shadow: 0 2px 26px rgba(0, 0, 0, 0.55);
 
   [dir="rtl"] & {
@@ -320,11 +326,23 @@
   }
 }
 
-.flourish {
+.flourish,
+.rule {
   display: block;
   width: 525px;
   height: 55px;
   margin: 6px 0 10px;
+}
+
+.rule {
+  height: 2px;
+  margin: 28px 0 24px;
+  background: linear-gradient(
+    to right,
+    rgba(233, 207, 152, 0) 0%,
+    var(--countdown-rule) 50%,
+    rgba(233, 207, 152, 0) 100%
+  );
 }
 
 .units {
@@ -351,7 +369,7 @@
   background: linear-gradient(
     to bottom,
     rgba(233, 207, 152, 0) 0%,
-    rgba(233, 207, 152, 0.7) 50%,
+    var(--countdown-rule) 50%,
     rgba(233, 207, 152, 0) 100%
   );
 }
@@ -374,9 +392,9 @@
   line-height: 1;
   letter-spacing: -4px;
   font-variant-numeric: tabular-nums;
-  color: #fff8ec;
+  color: var(--countdown-numeral);
   text-shadow:
-    0 0 44px rgba(255, 190, 110, 0.38),
+    0 0 44px var(--countdown-glow),
     0 6px 26px rgba(0, 0, 0, 0.5);
   animation: tickIn 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
@@ -399,7 +417,7 @@
   letter-spacing: 0.42em;
   text-indent: 0.42em;
   text-transform: uppercase;
-  color: #e9cf98;
+  color: var(--countdown-label);
 
   [dir="rtl"] & {
     letter-spacing: 0;
@@ -413,7 +431,7 @@
   font-size: 42px;
   font-style: italic;
   font-weight: 400;
-  color: rgba(255, 248, 236, 0.88);
+  color: var(--countdown-subtitle);
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
 
   [dir="rtl"] & {

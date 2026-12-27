@@ -1,14 +1,14 @@
 import type { Translate } from "../../shared/i18n/createTranslations";
-import type { ChristmasCountdown } from "../christmasCountdown";
+import type { CountdownSnapshot } from "../christmasCountdown";
 import styles from "../ChristmasView/ChristmasView.module.css";
 import { CountdownScene } from "../CountdownScene/CountdownScene";
 
-// The countdown scene on its night-sky backdrop, as Christmas Mode and the screensaver both show it.
+// The countdown scene on its full-screen backdrop, as Christmas Mode and the screensaver both show it.
 export const ChristmasCountdownScreen = ({
   countdown,
   translate,
 }: {
-  countdown: ChristmasCountdown;
+  countdown: CountdownSnapshot;
   translate: Translate;
 }) => (
   <div class={styles.christmas}>
