@@ -15,13 +15,14 @@ const DECEMBER = 11;
 const NEW_YEARS_DAY = 1;
 const CHRISTMAS_DAY = 25;
 const FOURTH_OF_JULY = 4;
-const LAST_DAY_OF_MAY = 31;
 const MONDAY = 1;
 const THURSDAY = 4;
 const DAYS_IN_WEEK = 7;
 const SECOND_WEEK = 2;
 const THIRD_WEEK = 3;
 const FOURTH_WEEK = 4;
+const DAYS_BEFORE_MLK_WEEKEND = 3;
+const CABIN_LEAVE_HOUR = 21;
 
 export type CountdownEventId =
   | "backToSchool"
@@ -72,11 +73,10 @@ export const nthWeekdayOfMonth = (year: number, month: number, weekday: number, 
   return localMidnight(year, month, 1 + offset + (n - 1) * DAYS_IN_WEEK);
 };
 
-// Memorial Day is the last Monday in May.
-export const memorialDay = (year: number) => {
-  const lastOfMay = localMidnight(year, MAY, LAST_DAY_OF_MAY);
-  const daysSinceMonday = (lastOfMay.getDay() - MONDAY + DAYS_IN_WEEK) % DAYS_IN_WEEK;
-  return localMidnight(year, MAY, LAST_DAY_OF_MAY - daysSinceMonday);
+// MLK Day is the third Monday in January; the family leaves the Friday before at 21:00.
+export const cabinInTheWoodsEvening = (year: number) => {
+  const mlkDay = nthWeekdayOfMonth(year, JANUARY, MONDAY, THIRD_WEEK);
+  return new Date(year, JANUARY, mlkDay.getDate() - DAYS_BEFORE_MLK_WEEKEND, CABIN_LEAVE_HOUR);
 };
 
 export const springBreakDay = (year: number) => {
@@ -104,9 +104,9 @@ export const thanksgivingDay = (year: number) => nthWeekdayOfMonth(year, NOVEMBE
 const eventsForYear = (year: number): CountdownEvent[] =>
   [
     { eventId: "newYearsEve" as const, target: localMidnight(year, JANUARY, NEW_YEARS_DAY) },
+    { eventId: "cabinInTheWoods" as const, target: cabinInTheWoodsEvening(year) },
     { eventId: "springBreak" as const, target: springBreakDay(year) },
     { eventId: "endOfSchoolYear" as const, target: lastSchoolDay(year) },
-    { eventId: "cabinInTheWoods" as const, target: memorialDay(year) },
     { eventId: "fourthOfJuly" as const, target: localMidnight(year, JULY, FOURTH_OF_JULY) },
     { eventId: "backToSchool" as const, target: backToSchoolDay(year) },
     { eventId: "fallBreak" as const, target: fallBreakDay(year) },
@@ -131,7 +131,7 @@ const remainingUnits = (target: Date, now: Date) => {
 };
 
 // Pick the first event whose celebration window is still open. Each event counts
-// down to local midnight, celebrates for 24 hours, then yields to the next one.
+// down to its local target, celebrates for 24 hours, then yields to the next one.
 export const getCountdown = (now: Date): CountdownSnapshot => {
   const time = now.getTime();
   const event =

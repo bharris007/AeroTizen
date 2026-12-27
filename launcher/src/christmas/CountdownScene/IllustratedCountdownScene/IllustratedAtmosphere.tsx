@@ -43,20 +43,27 @@ const CONFETTI = [
   { key: "c6", left: "86%", delay: "-6s", color: "#e8a0d0" },
 ] as const;
 
-const FIREFLIES = [
-  { key: "f1", left: "10%", top: "68%", delay: "0s" },
-  { key: "f2", left: "18%", top: "78%", delay: "-1.4s" },
-  { key: "f3", left: "26%", top: "72%", delay: "-2.8s" },
-  { key: "f4", left: "34%", top: "82%", delay: "-0.6s" },
-  { key: "f5", left: "14%", top: "86%", delay: "-3.5s" },
-  { key: "f6", left: "42%", top: "76%", delay: "-2.1s" },
-] as const;
-
 const EMBERS = [
   { key: "e1", left: "46%", top: "78%", delay: "0s" },
   { key: "e2", left: "49%", top: "80%", delay: "-1.2s" },
   { key: "e3", left: "52%", top: "77%", delay: "-2.4s" },
   { key: "e4", left: "48%", top: "82%", delay: "-0.7s" },
+] as const;
+
+const CABIN_EMBERS = [
+  { key: "ce1", left: "74.2%", top: "90.4%", delay: "0s" },
+  { key: "ce2", left: "75.6%", top: "91.2%", delay: "-1.1s" },
+  { key: "ce3", left: "76.8%", top: "89.8%", delay: "-2.2s" },
+  { key: "ce4", left: "73.8%", top: "91.6%", delay: "-0.6s" },
+] as const;
+
+const WINTER_STARS = [
+  { key: "ws1", left: "18%", top: "10%", delay: "0s" },
+  { key: "ws2", left: "31%", top: "16%", delay: "-1.2s" },
+  { key: "ws3", left: "44%", top: "8%", delay: "-0.5s" },
+  { key: "ws4", left: "57%", top: "14%", delay: "-1.8s" },
+  { key: "ws5", left: "22%", top: "22%", delay: "-2.4s" },
+  { key: "ws6", left: "49%", top: "20%", delay: "-0.9s" },
 ] as const;
 
 const HALOS = [
@@ -152,15 +159,17 @@ export const IllustratedAtmosphere = ({ eventId }: { eventId: IllustratedEventId
   if (eventId === "cabinInTheWoods") {
     return (
       <div class={styles.atmosphere} aria-hidden="true">
-        <span class={styles.cabinGlow} />
-        {FIREFLIES.map((fly) => (
+        {WINTER_STARS.map((star) => (
           <span
-            key={fly.key}
-            class={styles.firefly}
-            style={{ left: fly.left, top: fly.top, animationDelay: fly.delay }}
+            key={star.key}
+            class={styles.winterStar}
+            style={{ left: star.left, top: star.top, animationDelay: star.delay }}
           />
         ))}
-        {EMBERS.map((ember) => (
+        <span class={styles.cabinGlow} />
+        <span class={styles.chimneyGlow} />
+        <span class={styles.firepitGlow} />
+        {CABIN_EMBERS.map((ember) => (
           <span
             key={ember.key}
             class={styles.ember}

@@ -3,7 +3,7 @@ import { afterEach, expect, test } from "vitest";
 
 import type { MessageKey } from "../../shared/i18n/catalogues";
 import { renderWithEnglish } from "../../test/renderWithEnglish";
-import type { CountdownEventId, CountdownSnapshot } from "../christmasCountdown";
+import { type CountdownEventId, type CountdownSnapshot, getCountdown } from "../christmasCountdown";
 
 import { CountdownScene } from "./CountdownScene";
 
@@ -32,9 +32,9 @@ const ARTWORK = {
 
 const YEAR_ROUND_EVENTS = [
   "newYearsEve",
+  "cabinInTheWoods",
   "springBreak",
   "endOfSchoolYear",
-  "cabinInTheWoods",
   "fourthOfJuly",
   "backToSchool",
   "fallBreak",
@@ -62,6 +62,22 @@ test.each(YEAR_ROUND_EVENTS)("the %s celebration keeps the same illustrated scen
   );
   expect(container.querySelector("img")?.getAttribute("src")).toBe(ARTWORK[eventId]);
   expect(container.textContent).toContain("countdown.celebrate." + eventId);
+});
+
+test.each([
+  [new Date(2027, 0, 2, 0, 0), "cabinInTheWoods", "countdown"],
+  [new Date(2027, 0, 15, 20, 59), "cabinInTheWoods", "countdown"],
+  [new Date(2027, 0, 15, 21, 0), "cabinInTheWoods", "celebration"],
+  [new Date(2027, 0, 16, 20, 59), "cabinInTheWoods", "celebration"],
+  [new Date(2027, 0, 16, 21, 0), "springBreak", "countdown"],
+  [new Date(2028, 0, 14, 21, 0), "cabinInTheWoods", "celebration"],
+  [new Date(2029, 0, 12, 21, 0), "cabinInTheWoods", "celebration"],
+  [new Date(2027, 4, 28, 0, 0), "fourthOfJuly", "countdown"],
+] as const)("the live schedule at %s renders the %s %s scene", (now, eventId, kind) => {
+  const { container } = renderWithEnglish(<CountdownScene countdown={getCountdown(now)} translate={translate} />);
+  expect(container.querySelector("[data-countdown-event]")?.getAttribute("data-countdown-event")).toBe(eventId);
+  expect(container.querySelector("[data-christmas-countdown]")?.getAttribute("data-christmas-countdown")).toBe(kind);
+  expect(container.querySelector("img")?.getAttribute("src")).toBe(ARTWORK[eventId]);
 });
 
 test("Christmas still uses the original illustrated midnight scene", () => {
