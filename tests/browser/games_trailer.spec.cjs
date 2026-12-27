@@ -146,6 +146,28 @@ test("Games trailers open the DadTube helper, and Escape returns to the poster",
   await expect(page.locator("#trailer-mode")).toHaveCount(0);
   await expect(page.locator("#toast")).toHaveText("No trailer yet — Coming Soon");
   await expect(page.locator("#toast")).toBeVisible();
+
+  await page.keyboard.press("ArrowDown");
+  const captain = page.locator('[data-game="captain-black-feather"]');
+  await expect(captain).toHaveAttribute("data-focused", "true");
+  await expect(captain).toBeVisible();
+  await expect(captain.locator("img")).toHaveAttribute("src", "assets/games/captain-black-feather.png");
+  await expect(captain.locator("[data-coming-soon]")).toHaveCount(0);
+  await captain.click();
+  await expect(page.locator("#trailer-mode")).toHaveCount(0);
+  await expect(page.locator("#toast")).toHaveText("Live on harrisgames.com — trailer coming soon");
+  await expect(page.locator("#toast")).toBeVisible();
+
+  await page.keyboard.press("ArrowDown");
+  const willow = page.locator('[data-game="willow-puppy-world"]');
+  await expect(willow).toHaveAttribute("data-focused", "true");
+  await expect(willow).toBeVisible();
+  await expect(willow.locator("img")).toHaveAttribute("src", "assets/games/willow-puppy-world.png");
+  await expect(willow.locator("[data-coming-soon]")).toHaveCount(0);
+  await willow.click();
+  await expect(page.locator("#trailer-mode")).toHaveCount(0);
+  await expect(page.locator("#toast")).toHaveText("Live on harrisgames.com — trailer coming soon");
+  await expect(page.locator("#toast")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator("#toast")).toBeHidden();
   await expect(page.locator("#family-tab")).toHaveAttribute("data-focused", "true");

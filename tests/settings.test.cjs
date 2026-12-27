@@ -278,6 +278,8 @@ test("screensaver settings default to 20 minutes with every panel, persist, and 
     "island-run",
     "rebound-king",
     "quest-of-the-full-send",
+    "captain-black-feather",
+    "willow-puppy-world",
   ]);
   settings.update({
     screensaverIdleMinutes: 5,
@@ -315,13 +317,24 @@ test("screensaver settings default to 20 minutes with every panel, persist, and 
     "island-run",
     "rebound-king",
     "quest-of-the-full-send",
+    "captain-black-feather",
+    "willow-puppy-world",
   ]);
   const legacy = loadSettings({
     [key]: JSON.stringify({ screensaverIdleMinutes: 10, screensaverPanels: ["radar", "games"] }),
   }).settings.getSnapshot();
   assert.deepEqual(
     legacy.screensaverGames,
-    ["wakebreak", "moonshot", "moon-aliens", "island-run", "rebound-king", "quest-of-the-full-send"],
+    [
+      "wakebreak",
+      "moonshot",
+      "moon-aliens",
+      "island-run",
+      "rebound-king",
+      "quest-of-the-full-send",
+      "captain-black-feather",
+      "willow-puppy-world",
+    ],
     "missing per-game choices keep every poster on",
   );
 });
