@@ -2,10 +2,10 @@ import { expect, test } from "vitest";
 
 import {
   backToSchoolDay,
+  cabinInTheWoodsEvening,
   fallBreakDay,
   getCountdown,
   lastSchoolDay,
-  memorialDay,
   msUntilNextMinute,
   padCountdownUnit,
   shownCountdown,
@@ -56,7 +56,11 @@ test.each([
   [new Date(2026, 11, 31, 23, 0), { kind: "countdown", eventId: "newYearsEve" }],
   [new Date(2027, 0, 1, 0, 0), { kind: "celebration", eventId: "newYearsEve" }],
   [new Date(2027, 0, 1, 23, 59), { kind: "celebration", eventId: "newYearsEve" }],
-  [new Date(2027, 0, 2, 0, 0), { kind: "countdown", eventId: "springBreak" }],
+  [new Date(2027, 0, 2, 0, 0), { kind: "countdown", eventId: "cabinInTheWoods" }],
+  [new Date(2027, 0, 15, 20, 59), { kind: "countdown", eventId: "cabinInTheWoods" }],
+  [new Date(2027, 0, 15, 21, 0), { kind: "celebration", eventId: "cabinInTheWoods" }],
+  [new Date(2027, 0, 16, 20, 59), { kind: "celebration", eventId: "cabinInTheWoods" }],
+  [new Date(2027, 0, 16, 21, 0), { kind: "countdown", eventId: "springBreak" }],
   [new Date(2027, 2, 14, 23, 59), { kind: "countdown", eventId: "springBreak" }],
   [new Date(2027, 2, 15, 0, 0), { kind: "celebration", eventId: "springBreak" }],
   [new Date(2027, 2, 15, 23, 59), { kind: "celebration", eventId: "springBreak" }],
@@ -64,10 +68,7 @@ test.each([
   [new Date(2027, 4, 26, 23, 59), { kind: "countdown", eventId: "endOfSchoolYear" }],
   [new Date(2027, 4, 27, 0, 0), { kind: "celebration", eventId: "endOfSchoolYear" }],
   [new Date(2027, 4, 27, 23, 59), { kind: "celebration", eventId: "endOfSchoolYear" }],
-  [new Date(2027, 4, 28, 0, 0), { kind: "countdown", eventId: "cabinInTheWoods" }],
-  [new Date(2027, 4, 30, 23, 59), { kind: "countdown", eventId: "cabinInTheWoods" }],
-  [new Date(2027, 4, 31, 0, 0), { kind: "celebration", eventId: "cabinInTheWoods" }],
-  [new Date(2027, 4, 31, 23, 59), { kind: "celebration", eventId: "cabinInTheWoods" }],
+  [new Date(2027, 4, 28, 0, 0), { kind: "countdown", eventId: "fourthOfJuly" }],
   [new Date(2027, 5, 1, 0, 0), { kind: "countdown", eventId: "fourthOfJuly" }],
   [new Date(2027, 6, 3, 23, 59), { kind: "countdown", eventId: "fourthOfJuly" }],
   [new Date(2027, 6, 4, 0, 0), { kind: "celebration", eventId: "fourthOfJuly" }],
@@ -93,10 +94,44 @@ test.each([
   expect(getCountdown(now)).toMatchObject(expected);
 });
 
-test("Memorial Day is the last Monday in May", () => {
-  expect(memorialDay(2027)).toEqual(new Date(2027, 4, 31));
-  expect(memorialDay(2028)).toEqual(new Date(2028, 4, 29));
-  expect(memorialDay(2029)).toEqual(new Date(2029, 4, 28));
+test("Cabin in the Woods is the Friday before MLK Day at 21:00 local time", () => {
+  expect(cabinInTheWoodsEvening(2027)).toEqual(new Date(2027, 0, 15, 21, 0, 0, 0));
+  expect(cabinInTheWoodsEvening(2028)).toEqual(new Date(2028, 0, 14, 21, 0, 0, 0));
+  expect(cabinInTheWoodsEvening(2029)).toEqual(new Date(2029, 0, 12, 21, 0, 0, 0));
+});
+
+test("the cabin countdown targets 21:00 rather than midnight", () => {
+  expect(getCountdown(new Date(2027, 0, 14, 21, 0))).toEqual({
+    kind: "countdown",
+    eventId: "cabinInTheWoods",
+    days: 1,
+    hours: 0,
+    minutes: 0,
+  });
+  expect(getCountdown(new Date(2027, 0, 15, 18, 0))).toEqual({
+    kind: "countdown",
+    eventId: "cabinInTheWoods",
+    days: 0,
+    hours: 3,
+    minutes: 0,
+  });
+  expect(getCountdown(new Date(2027, 0, 15, 20, 59, 59, 500))).toEqual({
+    kind: "countdown",
+    eventId: "cabinInTheWoods",
+    days: 0,
+    hours: 0,
+    minutes: 1,
+  });
+  expect(getCountdown(new Date(2028, 0, 14, 18, 30))).toMatchObject({
+    eventId: "cabinInTheWoods",
+    hours: 2,
+    minutes: 30,
+  });
+  expect(getCountdown(new Date(2029, 0, 12, 20, 0))).toMatchObject({
+    eventId: "cabinInTheWoods",
+    hours: 1,
+    minutes: 0,
+  });
 });
 
 test("Thanksgiving is the fourth Thursday in November", () => {
@@ -106,12 +141,18 @@ test("Thanksgiving is the fourth Thursday in November", () => {
 });
 
 test("later school years keep the published Williamson County dates", () => {
-  expect(getCountdown(new Date(2028, 0, 2))).toMatchObject({ kind: "countdown", eventId: "springBreak" });
+  expect(getCountdown(new Date(2028, 0, 2))).toMatchObject({ kind: "countdown", eventId: "cabinInTheWoods" });
+  expect(getCountdown(new Date(2028, 0, 14, 20, 59))).toMatchObject({ kind: "countdown", eventId: "cabinInTheWoods" });
+  expect(getCountdown(new Date(2028, 0, 14, 21, 0))).toMatchObject({ kind: "celebration", eventId: "cabinInTheWoods" });
+  expect(getCountdown(new Date(2028, 0, 15, 20, 59))).toMatchObject({
+    kind: "celebration",
+    eventId: "cabinInTheWoods",
+  });
+  expect(getCountdown(new Date(2028, 0, 15, 21, 0))).toMatchObject({ kind: "countdown", eventId: "springBreak" });
   expect(getCountdown(new Date(2028, 2, 13))).toMatchObject({ kind: "celebration", eventId: "springBreak" });
   expect(getCountdown(new Date(2028, 2, 14))).toMatchObject({ kind: "countdown", eventId: "endOfSchoolYear" });
   expect(getCountdown(new Date(2028, 4, 25))).toMatchObject({ kind: "celebration", eventId: "endOfSchoolYear" });
-  expect(getCountdown(new Date(2028, 4, 26))).toMatchObject({ kind: "countdown", eventId: "cabinInTheWoods" });
-  expect(getCountdown(new Date(2028, 4, 29))).toMatchObject({ kind: "celebration", eventId: "cabinInTheWoods" });
+  expect(getCountdown(new Date(2028, 4, 26))).toMatchObject({ kind: "countdown", eventId: "fourthOfJuly" });
   expect(getCountdown(new Date(2028, 6, 5))).toMatchObject({ kind: "countdown", eventId: "backToSchool" });
   expect(getCountdown(new Date(2028, 7, 7))).toMatchObject({ kind: "celebration", eventId: "backToSchool" });
   expect(getCountdown(new Date(2028, 7, 8))).toMatchObject({ kind: "countdown", eventId: "fallBreak" });
@@ -119,9 +160,11 @@ test("later school years keep the published Williamson County dates", () => {
   expect(getCountdown(new Date(2028, 9, 10))).toMatchObject({ kind: "countdown", eventId: "thanksgiving" });
   expect(getCountdown(new Date(2028, 10, 23))).toMatchObject({ kind: "celebration", eventId: "thanksgiving" });
   expect(getCountdown(new Date(2028, 10, 24))).toMatchObject({ kind: "countdown", eventId: "christmas" });
+  expect(getCountdown(new Date(2029, 0, 12, 21, 0))).toMatchObject({ kind: "celebration", eventId: "cabinInTheWoods" });
+  expect(getCountdown(new Date(2029, 0, 13, 21, 0))).toMatchObject({ kind: "countdown", eventId: "springBreak" });
   expect(getCountdown(new Date(2029, 2, 12))).toMatchObject({ kind: "celebration", eventId: "springBreak" });
   expect(getCountdown(new Date(2029, 4, 24))).toMatchObject({ kind: "celebration", eventId: "endOfSchoolYear" });
-  expect(getCountdown(new Date(2029, 4, 28))).toMatchObject({ kind: "celebration", eventId: "cabinInTheWoods" });
+  expect(getCountdown(new Date(2029, 4, 25))).toMatchObject({ kind: "countdown", eventId: "fourthOfJuly" });
   expect(getCountdown(new Date(2029, 10, 22))).toMatchObject({ kind: "celebration", eventId: "thanksgiving" });
 });
 
@@ -139,7 +182,9 @@ test("unpublished school years fall back to the usual weekday rules", () => {
 test("the shown identity changes when the event or the celebration window changes", () => {
   expect(shownCountdown(getCountdown(new Date(2026, 11, 27, 14, 7)))).toBe("newYearsEve:4:9:53");
   expect(shownCountdown(getCountdown(new Date(2027, 0, 1, 12, 0)))).toBe("newYearsEve:celebration");
-  expect(shownCountdown(getCountdown(new Date(2027, 0, 2, 0, 0)))).toMatch(/^springBreak:/);
+  expect(shownCountdown(getCountdown(new Date(2027, 0, 2, 0, 0)))).toMatch(/^cabinInTheWoods:/);
+  expect(shownCountdown(getCountdown(new Date(2027, 0, 15, 21, 0)))).toBe("cabinInTheWoods:celebration");
+  expect(shownCountdown(getCountdown(new Date(2027, 0, 16, 21, 0)))).toMatch(/^springBreak:/);
   expect(shownCountdown(getCountdown(new Date(2027, 6, 5, 0, 0)))).toMatch(/^backToSchool:/);
 });
 
