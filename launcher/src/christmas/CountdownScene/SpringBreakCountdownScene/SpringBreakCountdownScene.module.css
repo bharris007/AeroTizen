@@ -1,0 +1,221 @@
+@keyframes shimmer {
+  from {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.55;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(-36px, 0, 0);
+  }
+  to {
+    transform: translate3d(36px, 0, 0);
+  }
+}
+
+@keyframes waveFar {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-90px, 0, 0);
+  }
+}
+
+@keyframes waveNear {
+  from {
+    transform: translate3d(-40px, 0, 0);
+  }
+  to {
+    transform: translate3d(50px, 0, 0);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.8deg);
+  }
+}
+
+@keyframes fly {
+  from {
+    transform: translate3d(-80px, 8px, 0);
+  }
+  to {
+    transform: translate3d(1980px, -18px, 0);
+  }
+}
+
+.scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  --countdown-kicker: #fff6d8;
+  --countdown-numeral: #ffffff;
+  --countdown-label: #e7fbff;
+  --countdown-subtitle: rgba(255, 255, 255, 0.92);
+  --countdown-rule: rgba(255, 246, 216, 0.78);
+  --countdown-glow: rgba(255, 236, 170, 0.42);
+
+  background:
+    radial-gradient(ellipse 1400px 900px at 50% 44%, rgba(8, 28, 36, 0) 52%, rgba(6, 22, 30, 0.42) 100%),
+    radial-gradient(ellipse 700px 380px at 710px 470px, rgba(8, 36, 48, 0.55) 0%, rgba(8, 36, 48, 0) 100%),
+    radial-gradient(
+      circle 280px at 1540px 168px,
+      rgba(255, 230, 150, 0.55) 0%,
+      rgba(255, 196, 110, 0.18) 42%,
+      rgba(255, 196, 110, 0) 100%
+    ),
+    linear-gradient(to bottom, #4eb8d4 0%, #2a9fbe 28%, #1f8aa8 52%, #f0a070 78%, #e88858 100%);
+}
+
+.sun {
+  position: absolute;
+  top: 78px;
+  left: 1458px;
+  width: 164px;
+  height: 164px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #fff8dc 0%, #ffe08a 48%, #f0b24a 100%);
+  box-shadow: 0 0 70px 18px rgba(255, 214, 120, 0.45);
+}
+
+.sunShimmer {
+  position: absolute;
+  top: 58px;
+  left: 1438px;
+  width: 204px;
+  height: 204px;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, rgba(255, 236, 180, 0.38) 0%, rgba(255, 236, 180, 0) 100%);
+  animation: shimmer 4.2s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.clouds {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 280px;
+}
+
+.cloud {
+  position: absolute;
+  animation: drift 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.cloudArt {
+  display: block;
+}
+
+.birds {
+  position: absolute;
+  top: 168px;
+  left: 0;
+  width: 80px;
+  height: 28px;
+  animation: fly 28s linear infinite;
+  will-change: transform;
+}
+
+.birdArt {
+  display: block;
+  width: 80px;
+  height: 28px;
+}
+
+.ocean {
+  position: absolute;
+  top: 620px;
+  left: -80px;
+  width: 2080px;
+  height: 280px;
+}
+
+.wave {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2080px;
+  height: 280px;
+  will-change: transform;
+}
+
+.waveFar {
+  animation: waveFar 16s ease-in-out infinite alternate;
+}
+
+.waveMid {
+  top: 36px;
+  animation: waveNear 12s ease-in-out infinite alternate;
+}
+
+.waveNear {
+  top: 78px;
+  animation: waveFar 9s ease-in-out infinite alternate;
+}
+
+.waveArt {
+  display: block;
+  width: 2080px;
+  height: 280px;
+}
+
+.beach {
+  position: absolute;
+  top: 820px;
+  left: -40px;
+  width: 2000px;
+  height: 280px;
+}
+
+.beachArt {
+  display: block;
+  width: 2000px;
+  height: 280px;
+}
+
+.palmLeft,
+.palmRight {
+  position: absolute;
+  bottom: 20px;
+  width: 400px;
+  height: 700px;
+  transform-origin: 50% 100%;
+  animation: sway 7.5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.palmLeft {
+  left: -70px;
+}
+
+.palmRight {
+  right: -50px;
+  animation-duration: 8.4s;
+  animation-delay: -2.2s;
+}
+
+.palmArt {
+  display: block;
+  width: 400px;
+  height: 700px;
+}
+
+.scene[data-christmas-countdown="celebration"] .sunShimmer {
+  animation-duration: 2.8s;
+}
