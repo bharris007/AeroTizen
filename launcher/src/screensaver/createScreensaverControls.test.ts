@@ -2,12 +2,14 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import type { QuietTime, ScreensaverPanelId } from "../contracts/preferences";
 import { GAME_IDS, gameIdFromSlide } from "../games/gameCatalog";
+import { SHOW_GAMES_TAB } from "../games/showGamesTab";
 
 import {
   createScreensaverControls,
   createScreensaverTimings,
   expandScreensaverSlides,
   interleaveGameSlides,
+  nextExpandedSlide,
   nextScreensaverPanel,
   parseScreensaverTestMode,
   SCREENSAVER_EXIT_FADE_MS,
@@ -109,6 +111,13 @@ test("each panel stays about a minute and the enabled screens loop in order", ()
   controls.dispose();
 });
 
+test("a repeated weather slide still advances to the leftover game poster", () => {
+  const slides = expandScreensaverSlides(SCREENSAVER_PANELS, 1);
+  const secondWeather = slides.lastIndexOf("weather");
+  expect(secondWeather).toBeGreaterThan(slides.indexOf("weather"));
+  expect(nextExpandedSlide("weather", slides, secondWeather)).toBe("game-quest-of-the-full-send");
+});
+
 const adjacentGameSlides = (slides: readonly string[]) =>
   slides.some((slide, index) => {
     const next = slides[(index + 1) % slides.length];
@@ -134,6 +143,12 @@ test("game posters sit between the other screensaver slides instead of in one bl
     "game-island-run",
     "radar",
     "game-rebound-king",
+    "weather",
+    "game-quest-of-the-full-send",
+    "calendar",
+    "game-captain-black-feather",
+    "christmas",
+    "game-zoomies",
   ]);
   expect(expandScreensaverSlides(["games"], 1)).toEqual([
     "game-wakebreak",
@@ -141,6 +156,9 @@ test("game posters sit between the other screensaver slides instead of in one bl
     "game-moon-aliens",
     "game-island-run",
     "game-rebound-king",
+    "game-quest-of-the-full-send",
+    "game-captain-black-feather",
+    "game-zoomies",
   ]);
   expect(interleaveGameSlides(["calendar", "radar"])).toEqual([
     "calendar",
@@ -153,6 +171,12 @@ test("game posters sit between the other screensaver slides instead of in one bl
     "game-island-run",
     "calendar",
     "game-rebound-king",
+    "radar",
+    "game-quest-of-the-full-send",
+    "calendar",
+    "game-captain-black-feather",
+    "radar",
+    "game-zoomies",
   ]);
   expect(adjacentGameSlides(interleaveGameSlides(["calendar", "radar"]))).toBe(false);
   expect(expandScreensaverSlides(["calendar", "radar", "games"], 1, ["moonshot", "island-run"])).toEqual([
@@ -167,7 +191,7 @@ test("game posters sit between the other screensaver slides instead of in one bl
   ]);
 });
 
-test("two non-game panels and five games keep rotating through every poster", () => {
+test("two non-game panels and every enabled game keep rotating through every poster", () => {
   const { controls } = setup({
     initial: {
       games: GAME_IDS,
@@ -322,10 +346,9 @@ test("the saved settings become the options; test mode overrides the idle time",
     panels: ["weather", "radar"],
     quietTimes: [],
   });
-  expect(screensaverOptions({ screensaverIdleMinutes: 10, screensaverPanels: ["games", "weather"] }).panels).toEqual([
-    "weather",
-    "games",
-  ]);
+  expect(screensaverOptions({ screensaverIdleMinutes: 10, screensaverPanels: ["games", "weather"] }).panels).toEqual(
+    SHOW_GAMES_TAB ? ["weather", "games"] : ["weather"],
+  );
   expect(
     screensaverOptions({
       screensaverGames: ["rebound-king", "bogus", "wakebreak"],

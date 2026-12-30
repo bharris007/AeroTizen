@@ -28,6 +28,15 @@ test("Games trailers open the DadTube helper, and Escape returns to the poster",
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
+  if ((await page.locator("#games-tab").count()) === 0) {
+    await expect(page.locator("[data-games-library]")).toHaveCount(0);
+    await expect(page.locator("[data-game]")).toHaveCount(0);
+    await expect(page.locator("#track-tab")).toHaveAttribute("data-focused", "true");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#track-tab")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("[data-game]")).toHaveCount(0);
+    return;
+  }
   await expect(page.locator("#games-tab")).toHaveAttribute("data-focused", "true");
   await page.keyboard.press("Enter");
   await page.keyboard.press("ArrowDown");
@@ -87,7 +96,7 @@ test("Games trailers open the DadTube helper, and Escape returns to the poster",
   await expect(page.locator("[data-player-spinner]")).toBeVisible();
   await expect(page.locator("[data-player-splash]")).toHaveCSS("width", "1920px");
   await expect(page.locator("[data-player-splash]")).toHaveCSS("height", "1080px");
-  await expect(trailerFrame(page)).toHaveAttribute("src", "https://dadtube.vercel.app/trailer?v=1&id=j4geFHVPiNY");
+  await expect(trailerFrame(page)).toHaveAttribute("src", "https://dadtube.vercel.app/trailer?v=1&id=kdzLyWEC_cs");
   await expect.poll(commands).toContain("show");
   await page.keyboard.press("Escape");
   await expect(page.locator("#trailer-mode")).toHaveCount(0);
@@ -103,7 +112,7 @@ test("Games trailers open the DadTube helper, and Escape returns to the poster",
   await expect(page.locator("[data-player-spinner]")).toBeVisible();
   await expect(page.locator("[data-player-splash]")).toHaveCSS("width", "1920px");
   await expect(page.locator("[data-player-splash]")).toHaveCSS("height", "1080px");
-  await expect(trailerFrame(page)).toHaveAttribute("src", "https://dadtube.vercel.app/trailer?v=1&id=V4taCBHL7aE");
+  await expect(trailerFrame(page)).toHaveAttribute("src", "https://dadtube.vercel.app/trailer?v=1&id=Y6OLKKtkons");
   await expect.poll(commands).toContain("show");
   await page.keyboard.press("Escape");
   await expect(page.locator("#trailer-mode")).toHaveCount(0);
@@ -114,9 +123,52 @@ test("Games trailers open the DadTube helper, and Escape returns to the poster",
   await expect(reboundKing).toHaveAttribute("data-focused", "true");
   await expect(reboundKing).toBeVisible();
   await expect(reboundKing.locator("img")).toHaveAttribute("src", "assets/games/rebound-king.png");
-  await page.keyboard.press("Enter");
+  await reboundKing.click();
+  await expect(page.locator("#trailer-mode")).toHaveAttribute("data-open", "true");
+  await expect(page.locator("[data-player-splash]")).toHaveAttribute("data-player-splash", "loading");
+  await expect(page.locator("[data-player-poster]")).toHaveAttribute("src", "assets/games/rebound-king.png");
+  await expect(page.locator("[data-player-spinner]")).toBeVisible();
+  await expect(page.locator("[data-player-splash]")).toHaveCSS("width", "1920px");
+  await expect(page.locator("[data-player-splash]")).toHaveCSS("height", "1080px");
+  await expect(trailerFrame(page)).toHaveAttribute("src", "https://dadtube.vercel.app/trailer?v=1&id=gKqB7yz0LiM");
+  await expect.poll(commands).toContain("show");
+  await page.keyboard.press("Escape");
   await expect(page.locator("#trailer-mode")).toHaveCount(0);
-  await expect(page.getByText("Trailer coming soon")).toBeVisible();
-  await page.keyboard.press("ArrowUp");
-  await expect(page.locator('[data-game="island-run"]')).toHaveAttribute("data-focused", "true");
+  await expect(reboundKing).toHaveAttribute("data-focused", "true");
+
+  await page.keyboard.press("ArrowDown");
+  const quest = page.locator('[data-game="quest-of-the-full-send"]');
+  await expect(quest).toHaveAttribute("data-focused", "true");
+  await expect(quest).toBeVisible();
+  await expect(quest.locator("img")).toHaveAttribute("src", "assets/games/quest-of-the-full-send.png");
+  await expect(quest.locator("[data-coming-soon]")).toHaveText("COMING SOON");
+  await quest.click();
+  await expect(page.locator("#trailer-mode")).toHaveCount(0);
+  await expect(page.locator("#toast")).toHaveText("No trailer yet — Coming Soon");
+  await expect(page.locator("#toast")).toBeVisible();
+
+  await page.keyboard.press("ArrowDown");
+  const captain = page.locator('[data-game="captain-black-feather"]');
+  await expect(captain).toHaveAttribute("data-focused", "true");
+  await expect(captain).toBeVisible();
+  await expect(captain.locator("img")).toHaveAttribute("src", "assets/games/captain-black-feather.png");
+  await expect(captain.locator("[data-coming-soon]")).toHaveCount(0);
+  await captain.click();
+  await expect(page.locator("#trailer-mode")).toHaveCount(0);
+  await expect(page.locator("#toast")).toHaveText("Live on harrisgames.com — trailer coming soon");
+  await expect(page.locator("#toast")).toBeVisible();
+
+  await page.keyboard.press("ArrowDown");
+  const zoomies = page.locator('[data-game="zoomies"]');
+  await expect(zoomies).toHaveAttribute("data-focused", "true");
+  await expect(zoomies).toBeVisible();
+  await expect(zoomies.locator("img")).toHaveAttribute("src", "assets/games/zoomies.png");
+  await expect(zoomies.locator("[data-coming-soon]")).toHaveCount(0);
+  await zoomies.click();
+  await expect(page.locator("#trailer-mode")).toHaveCount(0);
+  await expect(page.locator("#toast")).toHaveText("Live on harrisgames.com — trailer coming soon");
+  await expect(page.locator("#toast")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#toast")).toBeHidden();
+  await expect(page.locator("#family-tab")).toHaveAttribute("data-focused", "true");
 });

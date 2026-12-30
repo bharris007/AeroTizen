@@ -2,6 +2,7 @@ import { cleanup, fireEvent, screen } from "@testing-library/preact";
 import { expect, test, vi } from "vitest";
 
 import type { QuietTime, SettingsSnapshot } from "../../../contracts/preferences";
+import { SHOW_GAMES_TAB } from "../../../games/showGamesTab";
 import { DEFAULT_QUIET_TIME_ID, MAX_QUIET_TIMES } from "../../../screensaver/quietTime";
 import { DEFAULT_SETTINGS } from "../../../services/preferences/defaults";
 import { InputScopeContext } from "../../../shared/input/context";
@@ -52,20 +53,25 @@ test("it offers every idle time, Off and each of the screens, all on by default"
   for (const label of ["Off", "5 min", "10 min", "15 min", "20 min", "30 min", "1 hour"]) {
     expect(screen.getByRole("button", { name: label })).toBeTruthy();
   }
-  for (const label of [
-    "Weather",
-    "Calendar",
-    "Christmas countdown",
-    "Scouts",
-    "Radar",
+  const screens = ["Weather", "Calendar", "Countdown", "Scouts", "Radar"];
+  const games = [
     "Games",
     "Wakebreak",
     "Moonshot",
     "Moon Aliens",
     "Island Run",
     "Rebound King",
-  ]) {
+    "Quest of the Full Send",
+    "Adventures of Captain Black Feather",
+    "Zoomies!",
+  ];
+  for (const label of SHOW_GAMES_TAB ? [...screens, ...games] : screens) {
     expect(screen.getByRole("switch", { name: label }).getAttribute("aria-checked")).toBe("true");
+  }
+  if (!SHOW_GAMES_TAB) {
+    for (const label of games) {
+      expect(screen.queryByRole("switch", { name: label })).toBeNull();
+    }
   }
   expect(screen.getByRole("button", { name: "20 min" }).getAttribute("aria-pressed")).toBe("true");
 });
@@ -78,17 +84,22 @@ test("choosing a time and toggling a screen report to the settings actions", () 
   expect(actions.setScreensaverPanel).toHaveBeenCalledWith("radar", true);
   fireEvent.click(screen.getByRole("switch", { name: "Weather" }));
   expect(actions.setScreensaverPanel).toHaveBeenCalledWith("weather", false);
-  fireEvent.click(screen.getByRole("switch", { name: "Moonshot" }));
-  expect(actions.setScreensaverGame).toHaveBeenCalledWith("moonshot", false);
+  if (SHOW_GAMES_TAB) {
+    fireEvent.click(screen.getByRole("switch", { name: "Moonshot" }));
+    expect(actions.setScreensaverGame).toHaveBeenCalledWith("moonshot", false);
+  }
 });
 
-test("a TV that saved screens before Games existed still shows Games off and easy to turn on", () => {
-  render({ screensaverPanels: ["weather", "calendar", "christmas", "scouts", "radar"] });
-  expect(screen.getByRole("switch", { name: "Games" }).getAttribute("aria-checked")).toBe("false");
-  expect(screen.getByRole("switch", { name: "Wakebreak" }).getAttribute("aria-checked")).toBe("true");
-});
+test.skipIf(!SHOW_GAMES_TAB)(
+  "a TV that saved screens before Games existed still shows Games off and easy to turn on",
+  () => {
+    render({ screensaverPanels: ["weather", "calendar", "christmas", "scouts", "radar"] });
+    expect(screen.getByRole("switch", { name: "Games" }).getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByRole("switch", { name: "Wakebreak" }).getAttribute("aria-checked")).toBe("true");
+  },
+);
 
-test("each game thumbnail can be turned off or back on from the Screensaver page", () => {
+test.skipIf(!SHOW_GAMES_TAB)("each game thumbnail can be turned off or back on from the Screensaver page", () => {
   const actions = render({ screensaverGames: ["wakebreak", "moonshot", "island-run"] });
   expect(screen.getByRole("switch", { name: "Moon Aliens" }).getAttribute("aria-checked")).toBe("false");
   fireEvent.click(screen.getByRole("switch", { name: "Moonshot" }));

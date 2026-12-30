@@ -341,39 +341,58 @@ test("screensaver choices persist, keep rotation order, and can all be turned of
   assert.deepEqual(h.settings.getSnapshot().screensaverPanels, []);
   h.actions.setScreensaverGame("moonshot", false);
   h.actions.setScreensaverGame("island-run", false);
-  assert.deepEqual(h.settings.getSnapshot().screensaverGames, ["wakebreak", "moon-aliens", "rebound-king"]);
+  assert.deepEqual(h.settings.getSnapshot().screensaverGames, [
+    "wakebreak",
+    "moon-aliens",
+    "rebound-king",
+    "quest-of-the-full-send",
+    "captain-black-feather",
+    "zoomies",
+  ]);
   assert.equal(Object.isFrozen(h.settings.getSnapshot().screensaverGames), true);
   h.actions.setScreensaverGame("moonshot", true);
-  assert.deepEqual(h.settings.getSnapshot().screensaverGames, ["wakebreak", "moonshot", "moon-aliens", "rebound-king"]);
+  assert.deepEqual(h.settings.getSnapshot().screensaverGames, [
+    "wakebreak",
+    "moonshot",
+    "moon-aliens",
+    "rebound-king",
+    "quest-of-the-full-send",
+    "captain-black-feather",
+    "zoomies",
+  ]);
 });
 
 test("screensaver game choices persist, keep library order, and keep the Games toggle in sync", () => {
   const h = harness();
   const before = h.settings.getSnapshot();
+  const allGames = [...before.screensaverGames];
   h.actions.setScreensaverGame("moonshot", false);
   h.actions.setScreensaverGame("rebound-king", false);
-  assert.deepEqual(h.settings.getSnapshot().screensaverGames, ["wakebreak", "moon-aliens", "island-run"]);
+  assert.deepEqual(
+    h.settings.getSnapshot().screensaverGames,
+    allGames.filter((id) => id !== "moonshot" && id !== "rebound-king"),
+  );
   assert.equal(Object.isFrozen(h.settings.getSnapshot().screensaverGames), true);
   h.actions.setScreensaverGame("moonshot", true);
-  assert.deepEqual(h.settings.getSnapshot().screensaverGames, ["wakebreak", "moonshot", "moon-aliens", "island-run"]);
-  assert.equal(before.screensaverGames.length, 5, "earlier snapshots are not changed");
+  assert.deepEqual(
+    h.settings.getSnapshot().screensaverGames,
+    allGames.filter((id) => id !== "rebound-king"),
+  );
+  assert.equal(before.screensaverGames.length, allGames.length, "earlier snapshots are not changed");
   h.actions.setScreensaverPanel("games", false);
-  assert.deepEqual(h.settings.getSnapshot().screensaverGames, ["wakebreak", "moonshot", "moon-aliens", "island-run"]);
+  assert.deepEqual(
+    h.settings.getSnapshot().screensaverGames,
+    allGames.filter((id) => id !== "rebound-king"),
+  );
   h.actions.setScreensaverGame("island-run", true);
   assert.equal(h.settings.getSnapshot().screensaverPanels.includes("games"), true, "choosing a game turns Games on");
-  for (const id of ["wakebreak", "moonshot", "moon-aliens", "island-run", "rebound-king"]) {
+  for (const id of allGames) {
     h.actions.setScreensaverGame(id, false);
   }
   assert.deepEqual(h.settings.getSnapshot().screensaverGames, []);
   assert.equal(h.settings.getSnapshot().screensaverPanels.includes("games"), false, "the last game turns Games off");
   h.actions.setScreensaverPanel("games", true);
-  assert.deepEqual(h.settings.getSnapshot().screensaverGames, [
-    "wakebreak",
-    "moonshot",
-    "moon-aliens",
-    "island-run",
-    "rebound-king",
-  ]);
+  assert.deepEqual(h.settings.getSnapshot().screensaverGames, allGames);
 });
 
 test("quiet time rules can be added, edited and removed without changing earlier snapshots", () => {

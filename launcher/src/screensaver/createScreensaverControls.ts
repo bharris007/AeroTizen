@@ -73,23 +73,17 @@ export const expandScreensaverSlides = (
   return panels.includes("games") ? interleaveGameSlides(slides, gameIds) : slides;
 };
 
-export const nextExpandedSlideIndex = (index: number, slides: readonly ScreensaverPanel[]): number =>
-  slides.length === 0 ? 0 : (index + 1) % slides.length;
-
 export const nextExpandedSlide = (
   current: ScreensaverPanel,
   slides: readonly ScreensaverPanel[],
-  currentIndex?: number,
+  fromIndex?: number,
 ): ScreensaverPanel => {
   if (slides.length === 0) {
     return current;
   }
-  if (currentIndex !== undefined && slides[currentIndex] === current) {
-    return slides[nextExpandedSlideIndex(currentIndex, slides)];
-  }
-  const index = slides.indexOf(current);
+  const index = fromIndex !== undefined && slides[fromIndex] === current ? fromIndex : slides.indexOf(current);
   if (index >= 0) {
-    return slides[nextExpandedSlideIndex(index, slides)];
+    return slides[(index + 1) % slides.length];
   }
   let family: ScreensaverPanelId = current as ScreensaverPanelId;
   if (scoutsSlideIndex(current) !== null) {
@@ -222,9 +216,17 @@ export const createScreensaverControls = ({
   let quietTimer: number | undefined;
   let lastActivity = now();
   let disposed = false;
+  // Interleaving can repeat a non-game slide, so the next panel follows this index rather than the first match.
   let slideIndex = 0;
   const slidesFor = (current: ScreensaverOptions) =>
     expandScreensaverSlides(current.panels, scoutsSlideCount(), current.games);
+  const syncSlideIndex = (slides: readonly ScreensaverPanel[], shown: ScreensaverPanel) => {
+    if (slides[slideIndex] === shown) {
+      return;
+    }
+    const found = slides.indexOf(shown);
+    slideIndex = found >= 0 ? found : 0;
+  };
   const quietNow = () => isInQuietTime(options().quietTimes ?? [], new Date(now()));
 
   const clearTimer = (id: number | undefined) => {
@@ -289,23 +291,14 @@ export const createScreensaverControls = ({
       }
       const shown = state.getSnapshot().current;
       const slides = slidesFor(current);
-      if (slides.length === 0) {
-        wake();
-        return;
-      }
-      if (slides[slideIndex] !== shown) {
-        slideIndex = slides.indexOf(shown);
-      }
-      const recovered =
-        slideIndex < 0 ? nextExpandedSlide(shown, slides) : slides[nextExpandedSlideIndex(slideIndex, slides)];
-      const nextIndex =
-        slideIndex < 0 ? Math.max(0, slides.indexOf(recovered)) : nextExpandedSlideIndex(slideIndex, slides);
-      const next = slides[nextIndex] ?? recovered;
+      syncSlideIndex(slides, shown);
+      const next = nextExpandedSlide(shown, slides, slideIndex);
       if (next === shown) {
         // Only one panel is chosen: it simply stays.
         planNextPanel();
         return;
       }
+      const nextIndex = slides.length === 0 ? 0 : (slideIndex + 1) % slides.length;
       update({ blending: false, incoming: next });
       step(timings.preloadMs, () => {
         update({ blending: true });

@@ -1,22 +1,56 @@
 import { expect, test } from "vitest";
 
-import { GAME_IDS, gameById, gameByYoutubeVideoId, gameIdFromSlide, gameKey, GAMES, gameSlideId } from "./gameCatalog";
+import {
+  GAME_IDS,
+  gameById,
+  gameByYoutubeVideoId,
+  gameComingSoon,
+  gameIdFromSlide,
+  gameKey,
+  gameMissingTrailerToast,
+  GAMES,
+  gameSlideId,
+} from "./gameCatalog";
 
 test("the games library keeps Bryan's posters in console order", () => {
-  expect(GAMES.map((game) => game.id)).toEqual(["wakebreak", "moonshot", "moon-aliens", "island-run", "rebound-king"]);
+  expect(GAMES.map((game) => game.id)).toEqual([
+    "wakebreak",
+    "moonshot",
+    "moon-aliens",
+    "island-run",
+    "rebound-king",
+    "quest-of-the-full-send",
+    "captain-black-feather",
+    "zoomies",
+  ]);
   expect(GAMES.map((game) => game.titleKey)).toEqual([
     "games.wakebreak",
     "games.moonshot",
     "games.moonAliens",
     "games.islandRun",
     "games.reboundKing",
+    "games.questOfTheFullSend",
+    "games.captainBlackFeather",
+    "games.zoomies",
   ]);
-  expect(GAME_IDS).toEqual(["wakebreak", "moonshot", "moon-aliens", "island-run", "rebound-king"]);
+  expect(GAME_IDS).toEqual([
+    "wakebreak",
+    "moonshot",
+    "moon-aliens",
+    "island-run",
+    "rebound-king",
+    "quest-of-the-full-send",
+    "captain-black-feather",
+    "zoomies",
+  ]);
   expect(GAMES.map((game) => game.youtubeVideoId)).toEqual([
     "tzX2x-EAsEE",
     "PdT2prbcgBg",
-    "j4geFHVPiNY",
-    "V4taCBHL7aE",
+    "kdzLyWEC_cs",
+    "Y6OLKKtkons",
+    "gKqB7yz0LiM",
+    null,
+    null,
     null,
   ]);
   for (const game of GAMES) {
@@ -25,7 +59,20 @@ test("the games library keeps Bryan's posters in console order", () => {
     if (game.youtubeVideoId) {
       expect(gameByYoutubeVideoId(game.youtubeVideoId)).toBe(game);
     }
+    expect(gameComingSoon(game)).toBe(game.id === "quest-of-the-full-send");
     expect(gameIdFromSlide(gameSlideId(game.id))).toBe(game.id);
     expect(gameKey(game.id)).toBe("game:" + game.id);
   }
+});
+
+test("a live game without a trailer is not Coming Soon", () => {
+  const quest = gameById("quest-of-the-full-send");
+  const captain = gameById("captain-black-feather");
+  const zoomies = gameById("zoomies");
+  expect(quest && gameComingSoon(quest)).toBe(true);
+  expect(captain && gameComingSoon(captain)).toBe(false);
+  expect(zoomies && gameComingSoon(zoomies)).toBe(false);
+  expect(gameMissingTrailerToast(quest)).toBe("games.trailerComingSoon");
+  expect(gameMissingTrailerToast(captain)).toBe("games.liveTrailerComingSoon");
+  expect(gameMissingTrailerToast(zoomies)).toBe("games.liveTrailerComingSoon");
 });

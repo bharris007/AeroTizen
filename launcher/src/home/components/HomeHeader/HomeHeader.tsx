@@ -1,6 +1,7 @@
 import { Settings } from "lucide-preact";
 import { useEffect } from "preact/hooks";
 
+import { HOME_TAB_KEYS, SHOW_GAMES_TAB } from "../../../games/showGamesTab";
 import { pinKey } from "../../../services/channels/channelRegistry";
 import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
@@ -16,8 +17,6 @@ import { HomeControl } from "../HomeControl/HomeControl";
 import { HeaderPinMark } from "./HeaderPinMark";
 import { headerPinSources } from "./headerPinSources";
 import styles from "./HomeHeader.module.css";
-
-const TAB_KEYS = ["family-tab", "home-tab", "track-tab", "games-tab"] as const;
 
 export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
   const { t } = useTranslation();
@@ -97,7 +96,7 @@ export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
         })}
       </div>
       <nav class={styles.tabs} data-header-tabs aria-label={t("home.views")}>
-        <HeaderFocusIndicator env={env} group="tabs" keys={TAB_KEYS} theme={settings.theme} />
+        <HeaderFocusIndicator env={env} group="tabs" keys={HOME_TAB_KEYS} theme={settings.theme} />
         <HomeControl
           env={env}
           id="family-tab"
@@ -128,16 +127,18 @@ export const HomeHeader = ({ env }: { env: HomeEnvironment }) => {
         >
           {t("channels.track")}
         </HomeControl>
-        <HomeControl
-          env={env}
-          id="games-tab"
-          controlKey="games-tab"
-          className={styles.tab}
-          title={t("home.games")}
-          pressed={page === "games"}
-        >
-          {t("home.games")}
-        </HomeControl>
+        {SHOW_GAMES_TAB && (
+          <HomeControl
+            env={env}
+            id="games-tab"
+            controlKey="games-tab"
+            className={styles.tab}
+            title={t("home.games")}
+            pressed={page === "games"}
+          >
+            {t("home.games")}
+          </HomeControl>
+        )}
       </nav>
       <HeaderStatus settings={env.settings} status={env.status} clock={env.runtime.clock} />
     </header>

@@ -1,5 +1,6 @@
 import type { QuietTime, ScreensaverPanelId } from "../contracts/preferences";
 import { GAME_IDS } from "../games/gameCatalog";
+import { SHOW_GAMES_TAB } from "../games/showGamesTab";
 
 // Rotation order. Settings keep the enabled ones in this order.
 export const SCREENSAVER_PANELS: readonly ScreensaverPanelId[] = [
@@ -36,7 +37,9 @@ export const screensaverOptions = (
   },
   testIdleMs?: number,
 ): ScreensaverOptions => {
-  const panels = SCREENSAVER_PANELS.filter((panel) => settings.screensaverPanels.includes(panel));
+  const panels = SCREENSAVER_PANELS.filter(
+    (panel) => settings.screensaverPanels.includes(panel) && (SHOW_GAMES_TAB || panel !== "games"),
+  );
   const savedGames = settings.screensaverGames;
   return {
     games: GAME_IDS.filter((id) => (savedGames ?? GAME_IDS).includes(id)),

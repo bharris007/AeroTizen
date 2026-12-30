@@ -1,6 +1,7 @@
 import { ArrowUp } from "lucide-preact";
 import { useLayoutEffect } from "preact/hooks";
 
+import { SHOW_GAMES_TAB } from "../../../games/showGamesTab";
 import {
   orderedHomePanes,
   resolvePinnedHomeIds,
@@ -136,7 +137,7 @@ export const Home = ({ env }: { env: HomeEnvironment }) => {
                   shown={page === "family"}
                   timeFormat={settings.timeFormat}
                 />
-                <GamesLibrary env={env} shown={page === "games"} />
+                {SHOW_GAMES_TAB && <GamesLibrary env={env} shown={page === "games"} />}
                 <ContinueWatchingRow
                   env={env}
                   items={items}

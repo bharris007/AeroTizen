@@ -8,7 +8,7 @@ import { mountChristmas } from "./mountChristmas";
 
 const translate = (key: MessageKey) => key;
 
-const createHarness = async (onTestFinished: (fn: () => void) => void, start = new Date(2026, 11, 24, 23, 59, 58)) => {
+const createHarness = async (onTestFinished: (fn: () => void) => void, start = new Date(2026, 11, 31, 23, 59, 58)) => {
   const host = document.createElement("div");
   document.body.append(host);
   let now = start.getTime();
@@ -58,7 +58,7 @@ test("Christmas Mode opens on Bingo without building the countdown, which the sw
   expect(host.querySelector("[data-christmas-countdown]")).toBeNull();
   expect(
     host.querySelector('[data-christmas-view-switch="countdown"] [role="button"]')?.getAttribute("aria-label"),
-  ).toBe("christmas.countdown");
+  ).toBe("countdown.title");
   await act(() => {
     christmas.bridge.move("up");
     christmas.bridge.select();
@@ -130,10 +130,14 @@ test("the Bingo card shows saved checks calm, then stamps, glows and clears each
 test("the owner wakes on the next minute boundary and celebrates at midnight", async ({ onTestFinished }) => {
   const { host, timers, fire, openCountdown } = await createHarness(onTestFinished);
   await openCountdown();
+  expect(host.querySelector("[data-countdown-event]")?.getAttribute("data-countdown-event")).toBe("newYearsEve");
+  expect(host.textContent).toContain("countdown.event.newYearsEve");
   expect(timers.setTimeout).toHaveBeenLastCalledWith(expect.any(Function), 2000);
   await fire(2000);
-  expect(host.querySelector("[data-christmas-countdown]")?.getAttribute("data-christmas-countdown")).toBe("christmas");
-  expect(host.textContent).toContain("christmas.merry");
+  expect(host.querySelector("[data-christmas-countdown]")?.getAttribute("data-christmas-countdown")).toBe(
+    "celebration",
+  );
+  expect(host.textContent).toContain("countdown.celebrate.newYearsEve");
   expect(timers.setTimeout).toHaveBeenLastCalledWith(expect.any(Function), 60000);
 });
 
@@ -142,7 +146,7 @@ test("the shown minute turns over exactly on the boundary and an early wake-up c
 }) => {
   const { host, timers, fire, minutes, openCountdown } = await createHarness(
     onTestFinished,
-    new Date(2026, 11, 24, 23, 57, 30),
+    new Date(2026, 11, 31, 23, 57, 30),
   );
   await openCountdown();
   expect(minutes()).toContain("03");

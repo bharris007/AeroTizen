@@ -12,6 +12,8 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("aerotizen.settings.v1", JSON.stringify({ background: "black", language: "en" }));
   });
+  // Keep the live countdown on New Year's Eve for this family schedule check.
+  await page.clock.install({ time: new Date(2026, 11, 27, 14, 7, 0) });
 });
 test.afterEach(async ({ page }) => {
   expect(errors.get(page)).toEqual([]);
@@ -68,7 +70,7 @@ test("Christmas Mode opens from the Settings badge and is driven entirely by the
   expect(await page.evaluate(() => window.Christmas.isOpen())).toBe(false);
 });
 
-test("the Track tab opens the Christmas countdown", async ({ page }) => {
+test("the Track tab opens the Countdown", async ({ page }) => {
   await page.goto("/");
   await page.waitForFunction(() => window.AeroTizen?.settingsUi && window.Christmas);
   await expect(page.locator("#christmas-shortcut")).toHaveCount(0);
@@ -78,7 +80,10 @@ test("the Track tab opens the Christmas countdown", async ({ page }) => {
   );
   expect(order).toEqual(["gear"]);
   expect(order).not.toContain("network");
-  await expect(page.locator("[data-header-tabs] [role=button]")).toHaveText(["Home", "Watch", "Track", "Games"]);
+  const gamesShown = (await page.locator("#games-tab").count()) > 0;
+  await expect(page.locator("[data-header-tabs] [role=button]")).toHaveText(
+    gamesShown ? ["Home", "Watch", "Track", "Games"] : ["Home", "Watch", "Track"],
+  );
 
   await page.keyboard.press("ArrowUp");
   await expect(page.locator("[data-family-radar]")).toHaveAttribute("data-focused", "true");
@@ -98,6 +103,9 @@ test("the Track tab opens the Christmas countdown", async ({ page }) => {
   await expect(mode).toBeVisible();
   await expect(mode.locator('[data-christmas-countdown="countdown"]')).toBeVisible();
   await expect(mode.locator("[data-christmas-bingo]")).toHaveCount(0);
+  await expect(mode.locator('[data-countdown-event="newYearsEve"]')).toBeVisible();
+  await expect(mode.getByText("New Year's Eve", { exact: true })).toBeVisible();
+  await expect(mode.getByText("until New Year's Eve")).toBeVisible();
 
   await page.keyboard.press("Escape");
   await expect(mode).toBeHidden();
