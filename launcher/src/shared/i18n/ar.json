@@ -81,6 +81,7 @@
   "screensaver.panel.scouts": "الكشافة",
   "screensaver.panel.radar": "الرادار",
   "screensaver.panel.games": "ألعاب",
+  "screensaver.panel.gamesHint": "تتناوب ملصقات الألعاب مع الشاشات الأخرى. اختر الألعاب التي تريد تضمينها.",
   "screensaver.quietTime.title": "وقت الهدوء",
   "screensaver.quietTime.hint": "تبقى شاشة التوقف متوقفة خلال هذه الساعات. موافق يبدّل الأيام. اليسار واليمين يغيّران الساعات.",
   "screensaver.quietTime.another": "نافذة أخرى",

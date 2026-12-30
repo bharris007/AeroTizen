@@ -84,7 +84,20 @@ test("choosing a time and toggling a screen report to the settings actions", () 
   expect(actions.setScreensaverPanel).toHaveBeenCalledWith("radar", true);
   fireEvent.click(screen.getByRole("switch", { name: "Weather" }));
   expect(actions.setScreensaverPanel).toHaveBeenCalledWith("weather", false);
+  if (SHOW_GAMES_TAB) {
+    fireEvent.click(screen.getByRole("switch", { name: "Moonshot" }));
+    expect(actions.setScreensaverGame).toHaveBeenCalledWith("moonshot", false);
+  }
 });
+
+test.skipIf(!SHOW_GAMES_TAB)(
+  "a TV that saved screens before Games existed still shows Games off and easy to turn on",
+  () => {
+    render({ screensaverPanels: ["weather", "calendar", "christmas", "scouts", "radar"] });
+    expect(screen.getByRole("switch", { name: "Games" }).getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByRole("switch", { name: "Wakebreak" }).getAttribute("aria-checked")).toBe("true");
+  },
+);
 
 test.skipIf(!SHOW_GAMES_TAB)("each game thumbnail can be turned off or back on from the Screensaver page", () => {
   const actions = render({ screensaverGames: ["wakebreak", "moonshot", "island-run"] });

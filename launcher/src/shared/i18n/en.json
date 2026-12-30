@@ -81,6 +81,7 @@
   "screensaver.panel.scouts": "Scouts",
   "screensaver.panel.radar": "Radar",
   "screensaver.panel.games": "Games",
+  "screensaver.panel.gamesHint": "Game posters rotate between the other screens. Choose which games to include.",
   "screensaver.quietTime.title": "Quiet Time",
   "screensaver.quietTime.hint": "The screensaver stays off during these hours. OK cycles the days. Left and right change the hours.",
   "screensaver.quietTime.another": "Another window",

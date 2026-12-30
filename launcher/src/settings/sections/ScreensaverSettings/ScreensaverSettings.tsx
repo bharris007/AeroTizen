@@ -31,7 +31,8 @@ const MINUTES_PER_HOUR = 60;
 
 export const ScreensaverSettings = ({ settings, actions }: SettingsSectionProps) => {
   const { t } = useTranslation();
-  const noPanels = settings.screensaverPanels.length === 0;
+  const gamesOnly = settings.screensaverPanels.length === 1 && settings.screensaverPanels[0] === "games";
+  const noPanels = settings.screensaverPanels.length === 0 || (gamesOnly && settings.screensaverGames.length === 0);
   const timeFormat = settings.timeFormat === "24" ? "24" : "12";
   const quietTimeFull = settings.quietTimes.length >= MAX_QUIET_TIMES;
   const describeIdle = (minutes: number) => {
@@ -62,7 +63,11 @@ export const ScreensaverSettings = ({ settings, actions }: SettingsSectionProps)
           : t("screensaver.intro")}
       </SettingsHint>
       {SCREENSAVER_PANELS.filter((panel) => SHOW_GAMES_TAB || panel !== "games").map((panel) => (
-        <SettingsField key={panel} title={t(PANEL_LABELS[panel])}>
+        <SettingsField
+          key={panel}
+          title={t(PANEL_LABELS[panel])}
+          description={panel === "games" ? t("screensaver.panel.gamesHint") : undefined}
+        >
           <SettingsToggle
             focusKey={"screensaver-panel:" + panel}
             label={t(PANEL_LABELS[panel])}
